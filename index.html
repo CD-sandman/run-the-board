@@ -1313,9 +1313,9 @@ let PADS=[],drainT=0,padDwell={};
 function updateUnlocks(dt){
   PADS=padSpots();
   for(const [u,p] of PADS){
-    if(!onPad(p[0],p[1])){padDwell[u.id]=0;continue;}
+    if(Math.hypot(P.x-p[0],P.y-p[1])>((padDwell[u.id]||0)>=0.35?34:28)){padDwell[u.id]=0;continue;}
     // only pay once you stop on the pad, so walking across one costs nothing
-    if(Math.hypot(P.vx,P.vy)<70)padDwell[u.id]=(padDwell[u.id]||0)+dt;else padDwell[u.id]=0;
+    const d=padDwell[u.id]||0;if(d>=0.35||Math.hypot(P.vx,P.vy)<150)padDwell[u.id]=d+dt;else padDwell[u.id]=0; // once paying starts it sticks until you step off
     if(padDwell[u.id]<0.35||S.money<=0)continue;
     const paid=S.paid[u.id]||0,left=u.cost-paid;
     const take=Math.min(left,S.money,Math.max(u.cost/1.4,90)*dt);
