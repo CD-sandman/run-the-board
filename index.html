@@ -1089,7 +1089,7 @@ function roomFurniture(r){
   if(r.cash>0&&!MOD.auto)add(ty+20,()=>cashPile(d.cx+46,ty+16,r.cashN));
 }
 const STROW={c:568,h:Y_H+568,a:Y_A+896},STSLOT={staff:[70,130],equip:[280,340],bldg:[500,560]},STLAB={staff:100,equip:310,bldg:530},STATION_COL={staff:'rgba(162,155,254,.28)',equip:'rgba(116,185,255,.28)',bldg:'rgba(253,203,110,.32)'};
-function padSpots(){const used={};return nextUpgrades().map(u=>{if(u.pos)return [u,u.pos];const row=CAT_ROW[u.cat],key=u.b+row,slot=used[key]||0;used[key]=slot+1;return [u,[STSLOT[u.cat][Math.min(slot,1)],STROW[u.b]]];});}
+function padSpots(){const used={};return nextUpgrades().map(u=>{if(u.pos)return [u,u.pos];const row=CAT_ROW[u.cat],key=u.b+row,slot=used[key]||0;used[key]=slot+1;return [u,[STSLOT[u.cat][Math.min(slot,1)],STROW[u.b]],slot];});}
 function decorBuilding(b){
   const y0=b.y0,open=bOpen(b.id);
   if(visible(200,y0+20,200,40))add(y0+56,()=>{fillRR(212,y0+30,160,24,8,'#1e3a5f');fillRR(215,y0+32,154,20,6,'#27497a');txt(b.id==='a'?'Academic Medical Center':b.name,292,y0+42.5,11.5,'#ffffff',800);});
@@ -1239,7 +1239,7 @@ function draw(){
   helicopter();
   for(const k in BLD){if(!bOpen(k))continue;const sy=STROW[k];if(!visible(30,sy-60,600,40))continue;['staff','equip','bldg'].forEach(c=>chip(STLAB[c],sy-44,CAT_NAME[c],'rgba(30,58,95,.85)',9));}
   // purchase names (on top)
-  PADS.forEach(([u,p])=>{if(visible(p[0]-90,p[1]-60,180,60))chip(p[0],p[1]+(u.cat==='room'||u.cat==='gate'?-33:33),u.name,'rgba(90,61,0,.88)',9);});
+  PADS.forEach(([u,p,slot])=>{if(visible(p[0]-90,p[1]-60,180,60))chip(p[0],p[1]+(u.cat==='room'||u.cat==='gate'||slot===1?-33:33),u.name,'rgba(90,61,0,.88)',9);});
   // room chips
   rooms.forEach(r=>{if(!roomOpen(r))return;const c=r.d.chip;if(!visible(c[0]-80,c[1]-20,160,40))return;
     let s,bg='#64748b';
@@ -1304,11 +1304,14 @@ function drawActor(a){
 
 // ================= UNLOCKS =================
 function nextUpgrades(){return UPG.filter(u=>!has(u.id)).slice(0,2);}
-let PADS=[],drainT=0;
+let PADS=[],drainT=0,padDwell={};
 function updateUnlocks(dt){
   PADS=padSpots();
   for(const [u,p] of PADS){
-    if(!onPad(p[0],p[1])||S.money<=0)continue;
+    if(!onPad(p[0],p[1])){padDwell[u.id]=0;continue;}
+    // only pay once you stop on the pad, so walking across one costs nothing
+    if(Math.hypot(P.vx,P.vy)<70)padDwell[u.id]=(padDwell[u.id]||0)+dt;else padDwell[u.id]=0;
+    if(padDwell[u.id]<0.35||S.money<=0)continue;
     const paid=S.paid[u.id]||0,left=u.cost-paid;
     const take=Math.min(left,S.money,Math.max(u.cost/1.4,90)*dt);
     S.paid[u.id]=paid+take;S.money-=take;
