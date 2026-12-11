@@ -127,7 +127,7 @@ const BLD={
   h:{id:'h',y0:Y_H,name:'Community hospital',exit:[-55,Y_H+150],spawn:'side',home:[470,Y_H+730],boardBy:'ordir2',boardLab:'OR director',gate:'affil'},
   a:{id:'a',y0:Y_A,name:'Academic medical center',exit:[-55,Y_A+150],spawn:'side',home:[340,Y_A+1110],boardBy:'chief',boardLab:'Chief resident',gate:'merger'},
 };
-Object.values(BLD).forEach(b=>{const y=b.y0;b.board={x:382,y:y+14,w:176,h:62,px:470,py:y+118};b.q0=[430,y+182];b.preop=[[48,y+198],[108,y+198],[168,y+198]];b.clearPad=[218,y+128];});
+Object.values(BLD).forEach(b=>{const y=b.y0;b.board={x:382,y:y+14,w:176,h:62,px:470,py:y+118};b.q0=[370,y+188];b.preop=[[48,y+198],[108,y+198],[168,y+198]];b.clearPad=[218,y+128];});
 BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[420,Y_A+896];
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
@@ -794,7 +794,7 @@ function coverageHTML(){
 function upcomingHTML(){
   const nx=UPG.filter(u=>!has(u.id)).slice(0,6);
   if(!nx.length)return '<div class="cr">Everything bought! More next update.</div>';
-  return nx.map((u,i)=>'<div class="cr"><b>'+(i<2?'▶ ':'')+u.name+' · '+fmt(u.cost)+'</b>'+BLD[u.b].name+' · '+(u.cat==='room'?'at its door':u.cat==='gate'?'at the skybridge':CAT_NAME[u.cat]+' station in the lobby')+'</div>').join('');
+  return nx.map((u,i)=>'<div class="cr"><b>'+(i<2?'▶ ':'')+u.name+' · '+fmt(u.cost)+'</b>'+BLD[u.b].name+' · '+(u.cat==='room'?'at its door':u.cat==='gate'?'at the skybridge':'the Department office ('+CAT_NAME[u.cat]+')')+'</div>').join('');
 }
 let toastT=0;
 function toast(t,s){$('tt').textContent=t;$('ts').textContent=s||'';$('toast').classList.add('on');toastT=3.2;}
@@ -1089,18 +1089,14 @@ function roomFurniture(r){
   if(has('ecmo')&&d.id==='hearttx')add(ty+164,()=>ecmoCart(d.cx+50,ty+150,r));
   if(r.cash>0&&!MOD.auto)add(ty+20,()=>cashPile(d.cx+46,ty+16,r.cashN));
 }
-const ST_X={staff:522,equip:594,bldg:666},ST_DY=162,ST_STEP=52,STATION_COL={staff:'rgba(162,155,254,.28)',equip:'rgba(116,185,255,.28)',bldg:'rgba(253,203,110,.32)'};
-function stationBusy(b,c){return PADS.some(([u])=>u.b===b&&u.cat===c);}
-function stationCount(b,c){return PADS.filter(([u])=>u.b===b&&u.cat===c).length;}
-function padSpots(){const used={};return nextUpgrades().map(u=>{if(u.pos)return [u,u.pos];const row=CAT_ROW[u.cat],key=u.b+row,slot=used[key]||0;used[key]=slot+1;return [u,[ST_X[u.cat],BLD[u.b].y0+ST_DY+Math.min(slot,1)*ST_STEP],slot];});}
+const OFF_X=[598,656],OFF_DY=62,CAT_COL={staff:'#6c5ce7',equip:'#2e86de',bldg:'#e67e22'};
+function officeBusy(b){return PADS.some(([u,p,s,o])=>o&&u.b===b);}
+function padSpots(){let n=0;return nextUpgrades().map(u=>{if(u.pos)return [u,u.pos,0,false];const slot=n++;return [u,[OFF_X[Math.min(slot,1)],BLD[u.b].y0+OFF_DY],slot,true];});}
 function decorBuilding(b){
   const y0=b.y0,open=bOpen(b.id);
   if(visible(200,y0+20,200,40))add(y0+56,()=>{fillRR(212,y0+30,160,24,8,'#1e3a5f');fillRR(215,y0+32,154,20,6,'#27497a');txt(b.id==='a'?'Academic Medical Center':b.name,292,y0+42.5,11.5,'#ffffff',800);});
-  // purchase stations
-  const sy=y0+ST_DY;
-  if(open&&visible(480,sy-40,230,140)){const busy=['staff','equip','bldg'].filter(c=>stationBusy(b.id,c));
-    if(busy.length)txt('Department office',594,sy-48,9,'rgba(40,50,80,.55)',800);
-    busy.forEach(c=>{const n=stationCount(b.id,c);fillRR(ST_X[c]-34,sy-28,68,56+(n-1)*ST_STEP,10,STATION_COL[c]);});}
+  // department office: top-right corner beside the OR board
+  if(open&&officeBusy(b.id)&&visible(580,y0+10,130,120))fillRR(566,y0+18,122,82,12,'rgba(253,203,110,.25)');
   if(visible(12,y0+120,260,160)){
     b.preop.forEach(p=>{
       fillRR(p[0]-27,p[1]-36,54,58,6,'rgba(255,225,235,.45)');
@@ -1120,7 +1116,7 @@ function decorBuilding(b){
     if(b.id==='c'&&has('desk'))add(y0+70,()=>person(150,y0+62,{body:'#ff8fab',cap:'#ff8fab',skin:SKINS[1],seed:3}));
     if(b.id!=='c'&&open)add(y0+70,()=>person(150,y0+62,{body:'#ffb86b',cap:'#ffeaa7',skin:SKINS[3],seed:4}));
   }
-  [[24,y0+34],[700,y0+34]].forEach(p=>{if(visible(p[0]-20,p[1]-30,40,60))add(p[1]+10,()=>{shadow(p[0],p[1]+10,10,4);fillRR(p[0]-8,p[1],16,12,3,'#c9794f');circ(p[0],p[1]-4,10,'#4fae5a');circ(p[0]-4,p[1]-8,6,'#69c56e');});});
+  [[24,y0+34]].forEach(p=>{if(visible(p[0]-20,p[1]-30,40,60))add(p[1]+10,()=>{shadow(p[0],p[1]+10,10,4);fillRR(p[0]-8,p[1],16,12,3,'#c9794f');circ(p[0],p[1]-4,10,'#4fae5a');circ(p[0]-4,p[1]-8,6,'#69c56e');});});
   const pa=AREA[b.id+'_pacu'];
   if(visible(pa.x,pa.y,pa.w,pa.h)){
     txt('PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
@@ -1242,9 +1238,11 @@ function draw(){
   DL.sort((a,b)=>a.y-b.y);for(const d of DL)d.f();DL=[];
   rooms.forEach(r=>{if(roomOpen(r)&&r.d.kind!=='endo'&&r.d.kind!=='cathlab'&&visible(r.d.x0,r.d.ty,150,240))lights(r);});
   helicopter();
-  for(const k in BLD){if(!bOpen(k))continue;const sy=BLD[k].y0+ST_DY;if(!visible(480,sy-40,230,160))continue;['staff','equip','bldg'].filter(c=>stationBusy(k,c)).forEach(c=>{if(stationCount(k,c)===1)chip(ST_X[c],sy+35,CAT_NAME[c],'rgba(30,58,95,.85)',8.5);});}
+
   // purchase names (on top)
-  PADS.forEach(([u,p,slot])=>{if(visible(p[0]-90,p[1]-60,180,60))chip(p[0],p[1]+(slot===1?33:-33),u.name,'rgba(90,61,0,.88)',9);});
+  PADS.forEach(([u,p,slot,off])=>{if(!visible(p[0]-90,p[1]-60,180,110))return;
+    if(off){chip(p[0],p[1]-33,CAT_NAME[u.cat],CAT_COL[u.cat],8.5);chip(p[0],p[1]+33+(slot===1?17:0),u.name,'rgba(90,61,0,.88)',9);}
+    else chip(p[0],p[1]-33,u.name,'rgba(90,61,0,.88)',9);});
   // room chips
   rooms.forEach(r=>{if(!roomOpen(r))return;const c=r.d.chip;if(!visible(c[0]-80,c[1]-20,160,40))return;
     let s,bg='#64748b';

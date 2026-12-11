@@ -50,7 +50,7 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 - If PACU is full, the room pauses with the patient; it never deadlocks.
 
 ## Purchases
-- Only the next 2 upgrades are shown. Rooms are bought at their door, skybridges at the gate, everything else at the **Department office** corner under each lobby's OR board: Staff / Equipment / Building stations, shown only while they hold a purchase.
+- Only the next 2 upgrades are shown. Rooms are bought at their door, skybridges at the gate, everything else at the **Department office**: two spots in the top-right corner of each lobby beside the OR board, each tagged Staff / Equipment / Building. The surgeon line sits left of the Send pad so its bubble doesn't cover it.
 - Paying starts only after you stop on a pad for about a third of a second (walking across costs nothing), then keeps going smoothly until you step off.
 - Every upgrade also raises prices 2%. The menu shows a "Coming up" list.
 
