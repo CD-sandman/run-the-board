@@ -128,7 +128,7 @@ const BLD={
   a:{id:'a',y0:Y_A,name:'Academic medical center',exit:[-55,Y_A+150],spawn:'side',home:[340,Y_A+1110],boardBy:'chief',boardLab:'Chief resident',gate:'merger'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0;b.board={x:382,y:y+14,w:176,h:62,px:470,py:y+118};b.q0=[430,y+182];b.preop=[[48,y+222],[108,y+222],[168,y+222]];b.clearPad=[240,y+228];});
-BLD.c.pacuPad=[148,738];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[420,Y_A+896];
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[420,Y_A+896];
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -175,25 +175,26 @@ const UPG=[
  U('clogs','Comfy clogs',500,'bldg','c','You walk faster.'),
  U('preop','Pre-op bay',610,'bldg','c','Cleared patients roll to the OR faster.'),
  U('ortho','Ortho room',700,'room','c','Knee and shoulder scopes, with a CRNA.',doorPos('ortho')),
- U('pacu4','PACU beds 3–4',890,'bldg','c','Two more recovery beds.'),
- U('vl','Video laryngoscope',1100,'equip','c','Faster inductions.'),
- U('eye','Eye room',1000,'room','c','Quick cataracts, with an AA. You now direct 4 of 4.',doorPos('eye')),
+ U('pacu4','Second PACU nurse',890,'staff','c','PACU beds 3–4 open, one nurse for every two patients.'),
+ U('vl','Video laryngoscope',1000,'equip','c','Faster inductions.'),
+ U('eye','Eye room',1100,'room','c','Quick cataracts, with an AA. You now direct 4 of 4.',doorPos('eye')),
  U('coffee','Lounge coffee machine',1200,'bldg','c','Caffeine! You walk faster.'),
  U('ordir1','OR director',1300,'staff','c','An attending runs the surgery center board for you.'),
  U('tech','Anesthesia tech',1400,'staff','c','Restocks rooms. Faster turnovers.'),
  U('preopnp','Pre-op nurse practitioner',1600,'staff','c','Clears surgery center patients in pre-op for you.'),
  U('billing','Billing office',2000,'bldg','c','Cash goes straight to your wallet. Admin meetings start popping up.'),
+ U('pacu6','Third PACU nurse',2150,'staff','c','PACU beds 5–6 open. The surgery center PACU is full size.'),
  U('ponv','Ondansetron + dexamethasone',2300,'equip','c','Less nausea, faster PACU discharge.'),
  U('vocera','Vocera badges',2500,'equip','c','CRNAs call you the moment they\'re ready. Quicker inductions and wake-ups.'),
  U('block','Ultrasound + block room',3100,'room','c','Nerve blocks: ortho and joints pay more and leave PACU sooner.',[340,700]),
  U('desk','Front desk scheduler',3800,'bldg','c','More surgeons and longer case lists.'),
  U('partner1','First partner',4100,'staff','c','A partner directs the surgery center and does its PACU post-op checks.'),
- U('affil','Hospital affiliation',4300,'gate','c','Opens the skybridge to the community hospital.',[340,960]),
+ U('affil','Hospital affiliation',4100,'gate','c','Opens the skybridge to the community hospital.',[340,960]),
  // community hospital
- U('gen','General surgery OR',4100,'room','h','Lap choles and hernias, with a CRNA.',doorPos('gen')),
+ U('gen','General surgery OR',4300,'room','h','Lap choles and hernias, with a CRNA.',doorPos('gen')),
  U('sugammadex','Sugammadex',4500,'equip','h','Much faster wake-ups.'),
  U('ent','ENT room',5000,'room','h','Tonsillectomies, with a CRNA.',doorPos('ent')),
- U('pacu8','PACU expansion',6000,'bldg','h','The hospital PACU grows to 8 beds.'),
+ U('pacu8','Two more PACU nurses',6000,'staff','h','The hospital PACU grows from 4 to 8 beds.'),
  U('csec','C-section room',7400,'room','h','An OB attending covers L&D and helps with hospital post-op checks.',[340,Y_H+860]),
  U('epicart','Labor epidural cart',10000,'equip','h','Labor epidurals in L&D: steady pay.'),
  U('joints','Total joints room',13000,'room','h','Knees and hips, with an AA.',doorPos('joints')),
@@ -346,7 +347,7 @@ function route(x,y,tx,ty){
   pts.push([tx,ty]);return pts.map(p=>[p[0],p[1]]);
 }
 const BEDS={
-  c:[[70,690],[225,690],[70,790],[225,790],[70,890],[225,890],[70,985],[225,985]],
+  c:[[70,690],[225,690],[70,825],[225,825],[70,960],[225,960]],
   h:[[70,Y_H+690],[225,Y_H+690],[70,Y_H+790],[225,Y_H+790],[70,Y_H+890],[225,Y_H+890],[70,Y_H+985],[225,Y_H+985]],
   a:[[50,Y_A+1000],[118,Y_A+1000],[186,Y_A+1000],[254,Y_A+1000],[50,Y_A+1095],[118,Y_A+1095],[186,Y_A+1095],[254,Y_A+1095]],
   icu:[[50,Y_A+1215],[118,Y_A+1215],[186,Y_A+1215],[254,Y_A+1215],[50,Y_A+1310],[118,Y_A+1310],[186,Y_A+1310],[254,Y_A+1310]],
@@ -372,7 +373,7 @@ function calcMods(){
   m.emerge=1.8*(has('sugammadex')?0.55:1)*(has('bis')?0.8:1)*(has('vocera')?0.85:1);
   m.turnover=5*(has('tech')?0.6:1)*(has('evs')?0.7:1);
   m.pacu=10*(has('ponv')?0.65:1)*(has('tiva')?0.8:1)*(has('warm')?0.85:1);
-  m.beds={c:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8};
+  m.beds={c:has('pacu6')?6:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8};
   m.prep=has('preop')?0.15:0.8;m.patSpeed=has('preop')?165:115;
   m.moodDrain=has('preanes')?0.55:1;
   m.unit=22*Math.pow(1.02,nOwned())*(has('payer')?1.25:1);
@@ -1120,7 +1121,7 @@ function decorBuilding(b){
   if(visible(pa.x,pa.y,pa.w,pa.h)){
     txt('PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
     drawBeds(b.id,MOD.beds[b.id]);
-    if(b.id!=='a'){const nx=152,ny=y0+800;add(ny+12,()=>{shadow(nx,ny+12,26,6);fillRR(nx-26,ny-16,52,26,8,'#9fb4cc');fillRR(nx-26,ny-20,52,24,8,'#d8e4f2');fillRR(nx-12,ny-26,20,10,3,'#2d3442');});add(ny,()=>person(nx,ny,{body:'#7cc4ff',cap:'#ffd166',pat:'dots',skin:SKINS[2],seed:5}));}
+    const bd=BEDS[b.id],nN=Math.floor(MOD.beds[b.id]/2);for(let i=0;i<nN;i++){const L=bd[i*2],Rt=bd[i*2+1];const nx=b.id==='a'?(i<2?84+136*i:84+136*(i-2)):148,ny=b.id==='a'?(i<2?L[1]+48:L[1]+48):L[1]+14;if(b.id==='a'&&i>=2)continue;add(ny,()=>person(nx,ny,{body:'#7cc4ff',cap:['#ffd166','#ff9ff3','#81ecec','#a29bfe'][i%4],pat:'dots',skin:SKINS[(i*2+2)%6],seed:5+i}));}
   }
   const pp=b.pacuPad;if(open&&visible(pp[0]-30,pp[1]-30,60,60)){const n=readyIn(b.id).length;padDraw(pp[0],pp[1],n?'#7c8cf0':'#b9c4d2',pacuProg[b.id],n?'pulse':'idle');txt('Post-op',pp[0],pp[1],10,'#fff',800);badge(pp[0]+19,pp[1]-15,n);}
 }
