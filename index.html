@@ -127,7 +127,7 @@ const BLD={
   h:{id:'h',y0:Y_H,name:'Community hospital',exit:[-55,Y_H+150],spawn:'side',home:[470,Y_H+730],boardBy:'ordir2',boardLab:'OR director',gate:'affil'},
   a:{id:'a',y0:Y_A,name:'Academic medical center',exit:[-55,Y_A+150],spawn:'side',home:[340,Y_A+1110],boardBy:'chief',boardLab:'Chief resident',gate:'merger'},
 };
-Object.values(BLD).forEach(b=>{const y=b.y0;b.board={x:382,y:y+14,w:176,h:62,px:470,py:y+118};b.q0=[430,y+182];b.preop=[[48,y+222],[108,y+222],[168,y+222]];b.clearPad=[240,y+228];});
+Object.values(BLD).forEach(b=>{const y=b.y0;b.board={x:382,y:y+14,w:176,h:62,px:470,py:y+118};b.q0=[430,y+182];b.preop=[[48,y+198],[108,y+198],[168,y+198]];b.clearPad=[218,y+128];});
 BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[420,Y_A+896];
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
@@ -654,7 +654,7 @@ function recentIncome(){const n=incomeHist.length;if(n<2)return 60;const a=incom
 function jobsTick(dt){
   // meetings (after billing) and teaching (residents in the academic center)
   jobT.meeting-=dt;
-  if(!jobs.meeting&&has('billing')&&jobT.meeting<=0){const b=playerBld();jobs.meeting={b,x:262,y:BLD[b].y0+128,until:gameT+70,prog:0};toast('Meeting request','The C-suite wants a word. Stand on the meeting pad.');}
+  if(!jobs.meeting&&has('billing')&&jobT.meeting<=0){const b=playerBld();jobs.meeting={b,x:300,y:BLD[b].y0+88,until:gameT+70,prog:0};toast('Meeting request','The C-suite wants a word. Stand on the meeting pad.');}
   if(jobs.meeting){const m=jobs.meeting;if(gameT>m.until){jobs.meeting=null;jobT.meeting=150+Math.random()*60;}
     else if(onPad(m.x,m.y)){m.prog+=dt/2.5;sfx('pad');if(m.prog>=1){jobs.meeting=null;jobT.meeting=170+Math.random()*60;
       if(Math.random()<0.5){const v=Math.round(recentIncome()*0.75);S.money+=v;S.earned+=v;toast('Budget approved!','Bonus '+fmt(v)+' for the department.');}
@@ -1101,7 +1101,7 @@ function decorBuilding(b){
   if(open&&visible(480,sy-40,230,140)){const busy=['staff','equip','bldg'].filter(c=>stationBusy(b.id,c));
     if(busy.length)txt('Department office',594,sy-48,9,'rgba(40,50,80,.55)',800);
     busy.forEach(c=>{const n=stationCount(b.id,c);fillRR(ST_X[c]-34,sy-28,68,56+(n-1)*ST_STEP,10,STATION_COL[c]);});}
-  if(visible(12,y0+150,260,130)){
+  if(visible(12,y0+120,260,160)){
     b.preop.forEach(p=>{
       fillRR(p[0]-27,p[1]-36,54,58,6,'rgba(255,225,235,.45)');
       ctx.strokeStyle='#e58fb0';ctx.lineWidth=3;
@@ -1110,7 +1110,7 @@ function decorBuilding(b){
       ctx.beginPath();for(let k=0;k<=13;k++)ctx.lineTo(p[0]-27+k*4.15,p[1]-36+Math.sin(k*1.6)*1.5);ctx.stroke();
       shadow(p[0],p[1]+16,14,4);fillRR(p[0]-12,p[1]-24,24,40,6,'#c3ccd8');fillRR(p[0]-11,p[1]-23,22,37,5,'#ffffff');fillRR(p[0]-8,p[1]-21,16,7,3,'#e8f0fa');
     });
-    txt(has('preop')?'Pre-op bay':'Pre-op',108,y0+170,12,'rgba(90,70,60,.6)',800);
+    txt(has('preop')?'Pre-op bay':'Pre-op',108,y0+146,12,'rgba(90,70,60,.6)',800);
     if(open){const p=b.clearPad,n=waitingInBay(b.id).length;padDraw(p[0],p[1],n?'#2fbf71':'#b9c4d2',clearProg[b.id],n&&!has(PRE_AUTO[b.id])?'pulse':'idle');txt('Clear',p[0],p[1],11,'#fff',800);badge(p[0]+19,p[1]-15,n);}
   }
   if(visible(60,y0+40,160,90)){
