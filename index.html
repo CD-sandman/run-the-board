@@ -461,6 +461,8 @@ function sendToRoom(s,r){
 function bringPatient(r){
   r.cs=r.list.shift();
   const b=r.d.b;r.pat=null;r.flight=false;
+  const s=r.surg,pre=s&&s.prePat&&actors.includes(s.prePat)?s.prePat:null;
+  if(pre){s.prePat=null;pre.room=r;r.pat=pre;if(pre.cleared)rollToRoom(pre,r);return;}
   if(r.d.spec==='trauma'&&has('helipad')&&Math.random()<0.6){ // emergencies skip pre-op
     heliLand();r.flight=true;const p=actor('patient',HELI[0]-20,HELI[1],{speed:MOD.patSpeed,mode:'stretcher',skin:rskin(),asleep:false,flight:true});r.pat=p;
     later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),1.5);return;}
@@ -468,17 +470,22 @@ function bringPatient(r){
 }
 // pre-op: each patient waits in a bay until an anesthesia clinician clears them
 function bayFree(b){const used=new Set(actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b).map(a=>a.bay));for(let i=0;i<3;i++)if(!used.has(i))return i;return -1;}
-function waitingInBay(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b).sort((x,y)=>x.t0-y.t0);}
+function waitingInBay(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.cleared).sort((x,y)=>(x.room?0:1)-(y.room?0:1)||x.t0-y.t0);}
+function rollToRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep);}
 function preopTick(dt){
   for(const b in BLD){
     while(preQ[b].length){const i=bayFree(b);if(i<0)break;const r=preQ[b].shift();if(r.st!=='incoming')continue;const bp=BLD[b].preop[i];
       r.pat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:r,skin:rskin(),asleep:false,t0:gameT});}
+    // waiting surgeons' patients arrive early (at most 2 bays, so one is always free for running rooms)
+    if(!preQ[b].length){const early=actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.room).length;
+      if(early<2){const s=queues[b].find(s=>s.st==='queue'&&!s.prePat);const i=bayFree(b);
+        if(s&&i>=0){const bp=BLD[b].preop[i];s.prePat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:null,skin:rskin(),asleep:false,t0:gameT});}}}
     const w=waitingInBay(b),pad=BLD[b].clearPad,auto=has(PRE_AUTO[b])&&actors.some(a=>a.type==='preop'&&a.b===b&&!a.path.length);
     const me=onPad(pad[0],pad[1]);
     if(w.length&&(me||auto)){clearProg[b]+=dt/(me?1.0:1.2);if(me)sfx('pad');
-      if(clearProg[b]>=1){clearProg[b]=0;const p=w[0],r=p.room;p.mode='stretcher';p.bay=null;sfx('send');
+      if(clearProg[b]>=1){clearProg[b]=0;const p=w[0];p.cleared=true;sfx('send');
         floats.push({x:p.x,y:p.y-30,t:0,txt:'Cleared ✓',sub:'',col:'#16a34a'});
-        later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep);}}
+        if(p.room)rollToRoom(p,p.room);}}
     else clearProg[b]=Math.max(0,clearProg[b]-dt);
   }
 }
@@ -1283,7 +1290,7 @@ function drawActor(a){
   }else if(a.type==='patient'){
     if(a.mode==='stretcher')stretcher(a.x,a.y,a);
     else if(a.mode==='bed'){const b=BEDS[a.pool][a.bed];patientBody(b[0],b[1]-4,a,true);if(a.ready)chip(b[0],b[1]-38,'Ready ✓','#16a34a',8);else if(Math.sin(gameT*2+a.id)>0.6)txt('z',b[0]+10,b[1]-24-((gameT*8)%6),10,'#6b88b8',800);}
-    else if(a.mode==='bay'){patientBody(a.x,a.y-4,a,true);if(visible(a.x-20,a.y-60,40,40)){fillRR(a.x+6,a.y-40,16,19,3,'#ffffff');ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;rr(a.x+6,a.y-40,16,19,3);ctx.stroke();fillRR(a.x+10,a.y-42,8,4,1.5,'#7f8c8d');for(let i=0;i<3;i++)fillRR(a.x+9,a.y-35+i*4.5,10,1.6,0.8,'#b2bec3');}}
+    else if(a.mode==='bay'){patientBody(a.x,a.y-4,a,true);if(a.cleared){circ(a.x+14,a.y-32,8,'#ffffff');circ(a.x+14,a.y-32,6.8,'#2fbf71');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x+10.5,a.y-32);ctx.lineTo(a.x+13,a.y-29.5);ctx.lineTo(a.x+17.5,a.y-35);ctx.stroke();}else if(visible(a.x-20,a.y-60,40,40)){fillRR(a.x+6,a.y-40,16,19,3,'#ffffff');ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;rr(a.x+6,a.y-40,16,19,3);ctx.stroke();fillRR(a.x+10,a.y-42,8,4,1.5,'#7f8c8d');for(let i=0;i<3;i++)fillRR(a.x+9,a.y-35+i*4.5,10,1.6,0.8,'#b2bec3');}}
     else if(a.mode==='walk')person(a.x,a.y,{body:'#bfe0f5',cap:'#dfeefa',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id});
   }else if(a.type==='staff'){
     const r=a.room,sit=r&&r.st==='case'&&!a.path.length,col=STAFF_COL[a.kind];

@@ -38,7 +38,7 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 | Job | Required? | Who automates it |
 |---|---|---|
 | Send surgeons from the board | Yes | A **doctor**, mid-building: OR director (surgery center, hospital), chief resident (academic), standing beside the Send pad. The owner: "should always be a doctor". The Send pad stays so you can still step in, same as Clear and Post-op. |
-| Pre-op clearance (~1 s per patient) | Yes, patients wait in a pre-op bay until cleared | Pre-op nurse practitioner (center), Pre-anesthesia clinic (hospital), Pre-op resident team (academic). Trauma flights skip pre-op. |
+| Pre-op clearance (~1 s per patient) | Yes, patients wait in a pre-op bay until cleared. A waiting surgeon's first patient arrives in pre-op early and can be cleared before the surgeon is sent (green check); running rooms get bay priority and early patients use at most 2 of 3 bays, so pre-op can't jam | Pre-op nurse practitioner (center), Pre-anesthesia clinic (hospital), Pre-op resident team (academic). Trauma flights skip pre-op. |
 | Induction / emergence presence | Yes, in rooms you cover | Partners and team attendings |
 | PACU post-op check (~1 s per patient, one at a time) | Yes: the **anesthesia post-op check is a CMS condition of participation**, so it must be a doctor, not a protocol | Any partner/attending in that building between their room work. **ICU transfers stay automatic.** |
 | Meetings (purple pad, C-suite) | Optional bonus | - |
