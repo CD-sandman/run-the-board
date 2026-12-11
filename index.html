@@ -1090,13 +1090,14 @@ function roomFurniture(r){
   if(r.cash>0&&!MOD.auto)add(ty+20,()=>cashPile(d.cx+46,ty+16,r.cashN));
 }
 const STROW={c:568,h:Y_H+568,a:Y_A+896},STSLOT={staff:[70,130],equip:[280,340],bldg:[500,560]},STLAB={staff:100,equip:310,bldg:530},STATION_COL={staff:'rgba(162,155,254,.28)',equip:'rgba(116,185,255,.28)',bldg:'rgba(253,203,110,.32)'};
+function stationBusy(b,c){return PADS.some(([u])=>u.b===b&&u.cat===c);}
 function padSpots(){const used={};return nextUpgrades().map(u=>{if(u.pos)return [u,u.pos];const row=CAT_ROW[u.cat],key=u.b+row,slot=used[key]||0;used[key]=slot+1;return [u,[STSLOT[u.cat][Math.min(slot,1)],STROW[u.b]],slot];});}
 function decorBuilding(b){
   const y0=b.y0,open=bOpen(b.id);
   if(visible(200,y0+20,200,40))add(y0+56,()=>{fillRR(212,y0+30,160,24,8,'#1e3a5f');fillRR(215,y0+32,154,20,6,'#27497a');txt(b.id==='a'?'Academic Medical Center':b.name,292,y0+42.5,11.5,'#ffffff',800);});
   // purchase stations
   const sy=STROW[b.id];
-  if(open&&visible(30,sy-40,600,80))['staff','equip','bldg'].forEach(c=>{const x=STSLOT[c];fillRR(x[0]-34,sy-26,x[1]-x[0]+68,52,10,STATION_COL[c]);});
+  if(open&&visible(30,sy-40,600,80))['staff','equip','bldg'].filter(c=>stationBusy(b.id,c)).forEach(c=>{const x=STSLOT[c];fillRR(x[0]-34,sy-26,x[1]-x[0]+68,52,10,STATION_COL[c]);});
   if(visible(12,y0+150,260,130)){
     b.preop.forEach(p=>{
       fillRR(p[0]-27,p[1]-36,54,58,6,'rgba(255,225,235,.45)');
@@ -1238,7 +1239,7 @@ function draw(){
   DL.sort((a,b)=>a.y-b.y);for(const d of DL)d.f();DL=[];
   rooms.forEach(r=>{if(roomOpen(r)&&r.d.kind!=='endo'&&r.d.kind!=='cathlab'&&visible(r.d.x0,r.d.ty,150,240))lights(r);});
   helicopter();
-  for(const k in BLD){if(!bOpen(k))continue;const sy=STROW[k];if(!visible(30,sy-60,600,40))continue;['staff','equip','bldg'].forEach(c=>chip(STLAB[c],sy-44,CAT_NAME[c],'rgba(30,58,95,.85)',9));}
+  for(const k in BLD){if(!bOpen(k))continue;const sy=STROW[k];if(!visible(30,sy-60,600,40))continue;['staff','equip','bldg'].filter(c=>stationBusy(k,c)).forEach(c=>chip(STLAB[c],sy-44,CAT_NAME[c],'rgba(30,58,95,.85)',9));}
   // purchase names (on top)
   PADS.forEach(([u,p,slot])=>{if(visible(p[0]-90,p[1]-60,180,60))chip(p[0],p[1]+(u.cat==='room'||u.cat==='gate'||slot===1?-33:33),u.name,'rgba(90,61,0,.88)',9);});
   // room chips
