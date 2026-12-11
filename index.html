@@ -740,7 +740,7 @@ function movePlayer(dt){
   if(bx&&Math.abs(P.vx)>40){for(const g of doorsV){if(!doorOpen(g))continue;const wx=g.x+T/2;if(Math.abs(wx-nx)<30&&Math.sign(wx-nx)===Math.sign(P.vx)){const c=(g.y1+g.y2)/2;if(Math.abs(c-ny)<72&&Math.abs(c-ny)>2){ny+=Math.sign(c-ny)*Math.min(Math.abs(c-ny),Math.abs(P.vx)*dt*0.9);[nx,ny]=collide(nx,ny,R);break;}}}}
   nx=Math.max(-60,Math.min(780,nx));ny=Math.max(-165,Math.min(maxY(),ny));
   const moved=Math.hypot(nx-P.x,ny-P.y);
-  P.mov=moved>dt*25;if(P.mov)P.ph+=moved*0.09;if(Math.abs(P.vx)>20)P.dir=P.vx>0?1:-1;
+  P.spd=moved/Math.max(dt,1e-6);P.mov=moved>dt*25;if(P.mov)P.ph+=moved*0.09;if(Math.abs(P.vx)>20)P.dir=P.vx>0?1:-1;
   P.x=nx;P.y=ny;
 }
 function onPad(x,y){return Math.hypot(P.x-x,P.y-y)<26;}
@@ -1318,12 +1318,12 @@ let PADS=[],drainT=0,padDwell={};
 function updateUnlocks(dt){
   PADS=padSpots();
   for(const [u,p] of PADS){
-    if(Math.hypot(P.x-p[0],P.y-p[1])>((padDwell[u.id]||0)>=0.35?34:28)){padDwell[u.id]=0;continue;}
+    if(Math.hypot(P.x-p[0],P.y-p[1])>((padDwell[u.id]||0)>=0.25?34:28)){padDwell[u.id]=0;continue;}
     // only pay once you stop on the pad, so walking across one costs nothing
-    const d=padDwell[u.id]||0;if(d>=0.35||Math.hypot(P.vx,P.vy)<150)padDwell[u.id]=d+dt;else padDwell[u.id]=0; // once paying starts it sticks until you step off
-    if(padDwell[u.id]<0.35||S.money<=0)continue;
+    const d=padDwell[u.id]||0;if(d>=0.25||(P.spd||0)<70)padDwell[u.id]=d+dt;else padDwell[u.id]=0; // actually stopped (pushing on a door counts); once paying starts it sticks until you step off
+    if(padDwell[u.id]<0.25||S.money<=0)continue;
     const paid=S.paid[u.id]||0,left=u.cost-paid;
-    const take=Math.min(left,S.money,Math.max(u.cost/1.4,90)*dt);
+    const take=Math.min(left,S.money,Math.max(u.cost/0.9,150)*dt);
     S.paid[u.id]=paid+take;S.money-=take;
     drainT-=dt;if(drainT<=0){drainT=0.07;sfx('drain',(paid+take)/u.cost);}
     if(S.paid[u.id]>=u.cost-0.01)unlock(u);
