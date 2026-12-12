@@ -320,7 +320,7 @@ area('a_corr2',12,Y_A+859,696,73,{floor:'hall'});
   hwall(12,295,Y_A+1150);hwall(385,708,Y_A+1150);hwall(12,295,Y_A+1360);hwall(385,708,Y_A+1360);
   area('a_pacu',12,y+12,283,206,{floor:'pacu'});
   area('a_icu',12,Y_A+1162,283,198,{floor:'pacu',lock:'icu'});
-  area('a_admin',12,Y_A+1372,283,208,{floor:'office'});
+  area('a_admin',12,Y_A+1372,283,208,{floor:'office'}); // education wing: sim lab (left) + lecture hall (right)
   area('a_hallS',307,y,66,bot-y,{floor:'hall'});
   area('a_cath',385,y+12,323,206,{floor:'or2',lock:'cath'});
   area('a_resus',385,Y_A+1162,323,198,{floor:'resus',lock:'resus'});
@@ -734,7 +734,7 @@ function jobsTick(dt){
       else{boost.priceUntil=gameT+120;toast('Contract win!','Every case pays 25% more for 2 minutes.');}
       sfx('unlock');}}}
   jobT.teach-=dt;
-  if(!jobs.teach&&has('residency')&&has('merger')&&jobT.teach<=0){jobs.teach={x:330,y:Y_A+246,until:gameT+60,prog:0};toast('Teaching time','Residents are waiting for your lecture in the academic lobby.');}
+  if(!jobs.teach&&has('residency')&&has('merger')&&jobT.teach<=0){jobs.teach={x:TEACH_PAD[0],y:TEACH_PAD[1],until:gameT+75,prog:0};toast('Teaching time','Residents are waiting for your lecture in the lecture hall, down by the ICU.');}
   if(jobs.teach){const m=jobs.teach;if(gameT>m.until){jobs.teach=null;jobT.teach=140+Math.random()*60;}
     else if(onPad(m.x,m.y)){m.prog+=dt/3;sfx('pad');if(m.prog>=1){jobs.teach=null;jobT.teach=170+Math.random()*60;boost.teachUntil=gameT+120;toast('Great lecture!','Residents and fellows work 20% faster for 2 minutes.');sfx('unlock');}}}
 }
@@ -1181,6 +1181,36 @@ function cathControl(r){
   add(Y+184,()=>{const x=404,y=Y+172;shadow(x,y+10,12,3);fillRR(x-12,y-26,24,3,1,'#8b99ad');fillRR(x-1.5,y-26,3,36,1,'#8b99ad');['#2e86de','#e67e22','#6ab04c'].forEach((c,k)=>fillRR(x-11+k*8,y-23,7,18,2,c));txt('LEAD',x,y+16,5,'#5b6b88',800);});
   add(Y+176,()=>{const x=540,y=Y+164;shadow(x,y+12,8,3);fillRR(x-1.5,y-12,3,24,1,'#8b99ad');fillRR(x-7,y-20,14,10,3,'#e8edf2');fillRR(x-3,y-27,6,9,2,'rgba(200,230,255,.9)');circ(x,y-15,2,on?'#2fbf71':'#94a3b8');txt('INJECTOR',x,y+18,5,'#5b6b88',800);});
 }
+const TEACH_PAD=[172,Y_A+1462];
+function eduWing(y){
+  const Y=y+1372,lect=!!jobs.teach||(boost.teachUntil&&gameT<boost.teachUntil);
+  // divider: glass partition between the sim lab and the lecture hall, open at the bottom
+  add(Y+150,()=>{ctx.fillStyle='rgba(170,215,245,.55)';ctx.fillRect(140,Y-10,5,160);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(141,Y+4,1.3,40);ctx.fillRect(141,Y+80,1.3,30);fillRR(139,Y+146,7,7,2,'#b4c2d4');});
+  // ---- sim lab ----
+  txt('Sim lab',76,Y+16,12,'rgba(110,60,140,.55)',800);
+  if(has('sim')){
+    add(Y+52,()=>{fillRR(18,Y+34,44,22,3,'#c9b49a');fillRR(18,Y+32,44,20,3,'#e3d3bd');fillRR(24,Y+22,16,12,2,'#1b2230');fillRR(42,Y+22,14,12,2,'#1b2230');ctx.strokeStyle='#39ff88';ctx.lineWidth=0.8;ctx.beginPath();for(let j=0;j<12;j++){const yy=Y+28-Math.sin(j*0.9+gameT*4)*2.5;if(j)ctx.lineTo(26+j,yy);else ctx.moveTo(26,yy);}ctx.stroke();txt('SIM',49,Y+29,5,'#7fdbff',800);});
+    add(Y+62,()=>person(40,Y+70,{body:'#8e7cc3',cap:'#d6c8ff',pat:'dots',skin:SKINS[2],mov:false,ph:0,dir:-1,seed:71,coat:true}));
+    const bx=82,by=Y+138;
+    add(by+18,()=>{shadow(bx,by+18,18,6);fillRR(bx-14,by-26,28,44,6,'#c3ccd8');fillRR(bx-12,by-24,24,40,5,'#ffffff');
+      const cpr=Math.sin(gameT*10)>0?1.5:0;circ(bx,by-14,6.5,'#ffeaa7');fillRR(bx-9,by-6+cpr*0.3,18,18,5,'#dfe6e9');});
+    add(by-30,()=>{fillRR(bx+20,by-46,18,13,2,'#1b2230');ctx.strokeStyle='#39ff88';ctx.lineWidth=0.8;ctx.beginPath();for(let j=0;j<14;j++){const q=((j/14)+gameT*0.9)%1,e=q>0.85&&q<0.9?-4:0;if(j)ctx.lineTo(bx+22+j,by-38+e);else ctx.moveTo(bx+22,by-38+e);}ctx.stroke();});
+    const cpr=Math.sin(gameT*10)>0?2:0;
+    [[bx-28,by-2,1],[bx+28,by-6,-1],[bx+26,by+30,-1]].forEach((q,i)=>add(q[1],()=>person(q[0],q[1]-(i===0?cpr:0),{body:STAFF_COL.res[0],cap:STAFF_COL.res[1],pat:'dots',skin:SKINS[(i*2+1)%6],mov:false,ph:0,dir:q[2],seed:80+i,coat:true})));
+  }else txt('Coming soon',76,Y+110,10,'rgba(90,90,100,.45)',700);
+  // ---- lecture hall / grand rounds ----
+  txt(has('grand')?'Grand rounds':'Lecture hall',218,Y+16,12,'rgba(30,58,95,.6)',800);
+  add(Y+58,()=>{fillRR(196,Y+28,92,32,3,'#5b6b88');fillRR(198,Y+30,88,28,2,has('grand')?'#1e3a5f':'#eef2f7');
+    if(has('grand')){txt('GRAND ROUNDS',242,Y+40,8,'#ffd54a',800);txt(lect?'today: you!':'next: you',242,Y+51,6.5,'#fff',700);}
+    else if(lect){txt('Airway update',242,Y+44,7.5,'#1e3a5f',800);}});
+  add(Y+70,()=>{const x=TEACH_PAD[0],yy=Y+58;shadow(x,yy+12,10,3);fillRR(x-9,yy-2,18,14,3,'#a0714a');fillRR(x-10,yy-4,20,5,2,'#c99467');});
+  const rows=[Y+118,Y+152,Y+186],cols=[204,230,256,282];
+  rows.forEach((ry,ri)=>cols.forEach((cx,ci)=>{
+    add(ry+6,()=>{fillRR(cx-9,ry-2,18,10,3,'#8e9fb8');fillRR(cx-9,ry-6,18,5,2,'#a9b8cc');});
+    const seat=lect?((ri*4+ci)%5!==4):((ri*4+ci)%7===2);
+    if(seat)add(ry+4,()=>person(cx,ry-2,{body:(ri*5+ci)%5===0?'#24396b':STAFF_COL.res[0],cap:(ri*5+ci)%5===0?'#ff9f43':STAFF_COL.res[1],pat:'dots',skin:SKINS[(ri*3+ci)%6],mov:false,ph:0,dir:1,seed:90+ri*5+ci,coat:(ri*5+ci)%5!==0}));
+  }));
+}
 function bloodCooler(x,y){shadow(x,y+12,11,4);fillRR(x-10,y-12,20,24,4,'#dfe6e9');fillRR(x-8,y-10,16,14,2,'#bfe3ff');for(let k=0;k<3;k++)fillRR(x-6+k*4.5,y-8,3.2,9,1,['#c0392b','#f6c95b','#c0392b'][k]);fillRR(x-8,y+6,16,3,1,'#b2bec3');txt('BLOOD',x,y+18,5.5,'#7f1d1d',800);}
 function rapidInfuser(x,y){shadow(x,y+12,9,3);fillRR(x-1.5,y-16,3,28,1,'#8b99ad');fillRR(x-9,y-12,18,13,3,'#e8edf2');circ(x-4,y-5.5,3.4,'#c0392b');fillRR(x+1,y-9,6,7,1.5,'#1b2230');fillRR(x-5,y-28,7,11,2,'rgba(192,57,43,.85)');fillRR(x+1,y-27,6,10,2,'rgba(255,255,255,.85)');txt('INFUSER',x,y+18,5.2,'#5b6b88',800);}
 function cellSaver(x,y){shadow(x,y+14,12,4);fillRR(x-10,y-6,20,20,4,'#b8c3d1');fillRR(x-9,y-7,18,16,4,'#eef2f7');circ(x-3,y+1,4.5,'rgba(192,57,43,.8)');fillRR(x+2,y-4,6,9,2,'#273142');txt('CELL SAVER',x,y+20,5,'#5b6b88',800);}
@@ -1379,12 +1409,7 @@ function decorAcademic(){
   const ic=AREA.a_icu;
   if(visible(ic.x,ic.y,ic.w,ic.h)){if(has('icu')){txt('ICU',ic.x+ic.w/2,ic.y+14,15,'rgba(50,80,130,.55)',800);drawBeds('icu',8);}else txt('ICU · not open yet',ic.x+ic.w/2,ic.y+100,12,'rgba(90,90,100,.5)',800);}
   const ad=AREA.a_admin;
-  if(visible(ad.x,ad.y,ad.w,ad.h)){
-    txt('Admin offices',ad.x+ad.w/2,ad.y+16,13,'rgba(110,60,140,.55)',800);
-    [[70,y+1440],[200,y+1440]].forEach(p=>add(p[1]+14,()=>{shadow(p[0],p[1]+14,30,5);fillRR(p[0]-28,p[1]-6,56,20,5,'#8e7cc3');fillRR(p[0]-28,p[1]-9,56,16,5,'#b8a9e0');fillRR(p[0]-10,p[1]-22,20,13,2,'#2d3442');fillRR(p[0]-8,p[1]-20,16,9,2,'#a3f7bf');}));
-    if(has('grand'))add(y+1540,()=>{fillRR(60,y+1505,170,36,6,'#1e3a5f');txt('GRAND ROUNDS',145,y+1517,10,'#ffd54a',800);txt('today: you!',145,y+1530,9,'#fff',700);});
-    if(has('sim'))add(y+1560,()=>{const x=250,yy=y+1530;shadow(x,yy+20,16,5);fillRR(x-12,yy-20,24,40,6,'#b8c3d1');fillRR(x-10,yy-18,20,36,5,'#fff');circ(x,yy-9,6,'#ffeaa7');fillRR(x-8,yy-1,16,15,5,'#dfe6e9');txt('SIM',x,yy+28,8,'#636e72',800);});
-  }
+  if(visible(ad.x,ad.y,ad.w,ad.h))eduWing(y);
   const rs=AREA.a_resus;
   if(visible(rs.x,rs.y,rs.w,rs.h)){
     txt('Trauma resus bay',546,rs.y+16,13,has('resus')?'rgba(180,70,20,.65)':'rgba(90,90,100,.5)',800);
