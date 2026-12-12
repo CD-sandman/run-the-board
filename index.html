@@ -481,6 +481,10 @@ function rollToRoom(p,r){
       later(()=>goTo(p,sp.x,sp.y+4,()=>{p.mode='blk';sp.st='need';sp.t=7;sp.prog=0;},40),MOD.prep);return;}}
   toRoom(p,r);}
 function toRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep);}
+function teamOfPat(p){if(p.room)return p.room.d.team;if(p.surg){const r=ROOMDEFS.find(r=>r.spec===p.surg.spec&&r.b===p.b);return r?r.team:null;}return null;}
+function ownWaiting(b,team){return waitingInBay(b).filter(p=>teamOfPat(p)===team);}
+let preMd={c:null,h:null,a:null};
+function idleSpot(a){const rs=teamRooms(a.team).filter(r=>bOpen(r.d.b));if(!rs.length)return a.home;const i=actors.filter(x=>x.type==='md'&&x.team===a.team).indexOf(a);const r=rs[Math.max(0,i)%rs.length];return [r.d.cx-50,r.d.ty+166];}
 function preopTick(dt){
   for(const b in BLD){
     while(preQ[b].length){const i=bayFree(b);if(i<0)break;const r=preQ[b].shift();if(r.st!=='incoming')continue;const bp=BLD[b].preop[i];
@@ -488,10 +492,13 @@ function preopTick(dt){
     // waiting surgeons' patients arrive early (at most 2 bays, so one is always free for running rooms)
     if(!preQ[b].length){const early=actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.room).length;
       if(early<2){const s=queues[b].find(s=>s.st==='queue'&&!s.prePat);const i=bayFree(b);
-        if(s&&i>=0){const bp=BLD[b].preop[i];s.prePat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:null,skin:rskin(),asleep:false,t0:gameT});}}}
-    const w=waitingInBay(b),pad=BLD[b].clearPad,auto=has(PRE_AUTO[b])&&actors.some(a=>a.type==='preop'&&a.b===b&&!a.path.length);
-    const me=onPad(pad[0],pad[1]);
-    if(w.length&&(me||auto)){clearProg[b]+=dt/(me?1.0:1.2);if(me)sfx('pad');
+        if(s&&i>=0){const bp=BLD[b].preop[i];s.prePat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:null,surg:s,skin:rskin(),asleep:false,t0:gameT});}}}
+    const w0=waitingInBay(b),pad=BLD[b].clearPad,auto=has(PRE_AUTO[b])&&actors.some(a=>a.type==='preop'&&a.b===b&&!a.path.length);
+    const me=onPad(pad[0],pad[1]),md=preMd[b];
+    if(md&&(!actors.includes(md)||!ownWaiting(b,md.team).length)){if(md.job&&md.job.pre)md.job=null;preMd[b]=null;}
+    const mdHere=preMd[b]&&mdAt(preMd[b],pad);
+    const w=(me||auto)?w0:mdHere?ownWaiting(b,preMd[b].team):[];
+    if(w.length){clearProg[b]+=dt/(me?1.0:1.2);if(me)sfx('pad');
       if(clearProg[b]>=1){clearProg[b]=0;const p=w[0];p.cleared=true;sfx('send');
         floats.push({x:p.x,y:p.y-30,t:0,txt:'Cleared ✓',sub:'',col:'#16a34a'});
         if(p.room)rollToRoom(p,p.room);}}
@@ -543,16 +550,19 @@ function updateDirectors(){
       if(j.room){const r=j.room;if(!(r.st==='ready'||r.st==='closing'||(r.st==='case'&&r.dur-r.t<2.5))){r.mdOn=null;a.job=null;}}
       else if(j.spot){if(j.spot.st!=='need'){j.spot.mdOn=null;a.job=null;}}
       if(a.job&&a.job.pacu&&pacuMd[a.job.pacu]!==a)a.job=null;
-      if(a.job&&gameT>a.job.until){if(a.job.room)a.job.room.mdOn=null;if(a.job.spot)a.job.spot.mdOn=null;if(a.job.pacu&&pacuMd[a.job.pacu]===a)pacuMd[a.job.pacu]=null;a.job=null;}
+      if(a.job&&a.job.pre&&preMd[a.job.pre]!==a)a.job=null;
+      if(a.job&&gameT>a.job.until){if(a.job.room)a.job.room.mdOn=null;if(a.job.spot)a.job.spot.mdOn=null;if(a.job.pacu&&pacuMd[a.job.pacu]===a)pacuMd[a.job.pacu]=null;if(a.job.pre&&preMd[a.job.pre]===a)preMd[a.job.pre]=null;a.job=null;}
       if(a.job)continue;}
     const T=TEAMS[a.team];if(T.req&&!has(T.req))continue;
     let best=null,bd=1e9;
     for(const r of rooms){if(r.d.team!==a.team||!roomOpen(r)||r.mdOn)continue;if(r.st==='ready'||r.st==='closing'||(r.st==='case'&&r.dur-r.t<2.2)){const p=mdPad(r);const d=Math.hypot(a.x-p[0],a.y-p[1])-(r.st!=='case'?200:0);if(d<bd){bd=d;best={room:r,p};}}}
     const pacuFirst=!best&&!pacuMd[T.b]&&readyIn(T.b).length;
-    if(!best&&!pacuFirst)for(const s of spots){if(s.team!==a.team||s.st!=='need'||s.mdOn)continue;const p=spotPad(s);const d=Math.hypot(a.x-p[0],a.y-p[1]);if(d<bd){bd=d;best={spot:s,p};}}
+    const preFirst=!best&&!pacuFirst&&!preMd[T.b]&&bOpen(T.b)&&ownWaiting(T.b,a.team).length>0;
+    if(!best&&!pacuFirst&&!preFirst)for(const s of spots){if(s.team!==a.team||s.st!=='need'||s.mdOn)continue;const p=spotPad(s);const d=Math.hypot(a.x-p[0],a.y-p[1]);if(d<bd){bd=d;best={spot:s,p};}}
     if(best){a.job={room:best.room,spot:best.spot,until:gameT+30};if(best.room)best.room.mdOn=a;if(best.spot)best.spot.mdOn=a;goTo(a,best.p[0],best.p[1],null,25);}
     else if(pacuFirst||(!pacuMd[T.b]&&readyIn(T.b).length)){const p=BLD[T.b].pacuPad;a.job={pacu:T.b,until:gameT+8};pacuMd[T.b]=a;goTo(a,p[0],p[1],null,25);}
-    else if(!a.path.length&&Math.hypot(a.x-a.home[0],a.y-a.home[1])>4)goTo(a,a.home[0],a.home[1],null,30);
+    else if(preFirst){const p=BLD[T.b].clearPad;a.job={pre:T.b,until:gameT+10};preMd[T.b]=a;goTo(a,p[0],p[1],null,25);}
+    else if(!a.path.length){const h=idleSpot(a);if(Math.hypot(a.x-h[0],a.y-h[1])>4)goTo(a,h[0],h[1],null,30);}
   }
   for(const a of actors){if(a.type!=='board'||a.path.length)continue;const bd=BLD[a.b].board;if(Math.hypot(a.x-bd.px-30,a.y-bd.py+6)>8)goTo(a,bd.px+30,bd.py-6,null,30);}
   for(const t of actors){if((t.type!=='tech'&&t.type!=='evs')||t.path.length||t.busy)continue;
