@@ -179,6 +179,7 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 - **Rejected by the owner:** trauma upgrades (video laryngoscope, MTP/rapid infuser pay bump, cell saver bonus, activation-level pay). Not for step 1 and not planned for step 2; only if the owner brings it up again.
 
 ## Step 2 plan (not built yet)
+- **Working plan (2026-12-12):** the full phase two plan for the owner to review lives in a Claude doc, "Run the Board: phase two plan" (https://claude.ai/artifact/5CbMrDrNynRA97MfssfEFf): map and travel, children's hospital first, cancer tower, satellites, C-suite, finale, extras, upgrades 64 to 122 with rough prices, and open questions. Owner chose: save transfer code, children's hospital first, build in chunks on Netlify.
 - **Children's hospital:** peds team (2 peds ORs, mask inductions), peds cardiac team (peds cardiac OR + peds cath lab), peds MRI sedation, NICU cases.
 - **Cancer / outpatient tower:** robotic oncology, thoracic (VATS, 15 base), breast (mastectomy 5, lumpectomy 3), IR suite (~6), advanced endoscopy (ERCP 6, EUS 5), robotic hysterectomy (8), colectomy (6).
 - **Satellite campuses:** two small surgery centers across town by road, each run by a partner.
