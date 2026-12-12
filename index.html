@@ -629,7 +629,7 @@ function ensureTeams(instant){
   for(const k in BLD){if(!has(PRE_AUTO[k])||actors.some(a=>a.type==='preop'&&a.b===k))continue;const p=BLD[k].clearPad,h=BLD[k].home;
     const a=actor('preop',instant?p[0]+30:h[0],instant?p[1]-6:h[1],{b:k,lab:PRE_LAB[k],speed:140,skin:rskin()});if(!instant)goTo(a,p[0]+30,p[1]-6,null,60);}
   if(has('tech')&&!actors.some(a=>a.type==='tech'&&a.b==='c'))actor('tech',470,700,{speed:140,skin:rskin(),busy:false,b:'c'});
-  if(has('kwork')&&!actors.some(a=>a.type==='tech'&&a.b==='k'))actor('tech',KX+560,Y_A+760,{speed:140,skin:rskin(),busy:false,b:'k'});
+  if(has('kwork')&&!actors.some(a=>a.type==='tech'&&a.b==='k'))actor('tech',KX+563,Y_A+757,{speed:140,skin:rskin(),busy:false,b:'k'});
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
 function mdPad(r){return [r.d.cx,r.d.ty+32];}
@@ -658,7 +658,7 @@ function updateDirectors(){
   for(const a of actors){if(a.type!=='board'||a.path.length)continue;const bd=BLD[a.b].board;if(Math.hypot(a.x-bd.px-30,a.y-bd.py+6)>8)goTo(a,bd.px+30,bd.py-6,null,30);}
   for(const t of actors){if((t.type!=='tech'&&t.type!=='evs')||t.path.length||t.busy)continue;
     const r=rooms.find(r=>r.d.b===t.b&&r.st==='turnover'&&!r.techOn&&r.dur-r.t>1.2);
-    if(r){t.busy=true;r.techOn=true;goTo(t,r.d.cx+40,r.d.ty+165,()=>{later(()=>{r.techOn=false;t.busy=false;const h=t.b==='k'?[KX+530,Y_A+740]:BLD[t.b].home;goTo(t,h[0]+30,h[1]-20,null,30);},1.3);},25);}
+    if(r){t.busy=true;r.techOn=true;goTo(t,r.d.cx+40,r.d.ty+165,()=>{later(()=>{r.techOn=false;t.busy=false;const h=t.b==='k'?[KX+533,Y_A+777]:BLD[t.b].home;goTo(t,h[0]+30,h[1]-20,null,30);},1.3);},25);}
   }
 }
 function mdAt(a,p){return a&&!a.mov&&!a.path.length&&Math.hypot(a.x-p[0],a.y-p[1])<8;}
@@ -1434,7 +1434,7 @@ function roomFurniture(r){
   if(k==='eye'||k==='neuro')add(ty+80,()=>microscope(d.cx+34,ty+62));
   if(k==='cardiac')add(ty+92,()=>pump(d.cx+44,ty+72,r.st==='case'));
   if(k==='hybrid'||k==='spine'||k==='cathlab')add(ty+92,()=>carm(d.cx+52,ty+78));
-  if(k==='cathlab'){add(ty+52,()=>bankMonitors(d.cx+72,ty+40));if(d.id==='cath')cathControl(r);}
+  if(k==='cathlab'){add(ty+52,()=>bankMonitors(d.cx+(d.id==='cath'?72:50),ty+40));if(d.id==='cath')cathControl(r);}
   if(k==='mri')add(ty+150,()=>mriBore(d.cx,ty+138,r.st==='case'));
   if(k==='dental')add(ty+176,()=>dentalCart(d.cx-46,ty+166));
   if(k==='uro'&&has('robot'))add(ty+96,()=>robot(d.cx+48,ty+82,r.st==='case'&&r.cs&&/Robotic/.test(r.cs.n)));
@@ -1577,10 +1577,20 @@ function decorKids(){
     add(T+190,()=>{person(L+262,T+190,{body:'#c7ecee',cap:'#81ecec',skin:SKINS[5],seed:99,s:0.6});person(L+232,T+186,{body:'#ffb86b',cap:'#e17055',pat:null,skin:SKINS[2],seed:100,s:0.85});});}
   else if(pl&&visible(pl.x,pl.y,pl.w,pl.h))txt('Playroom · coming',pl.x+pl.w/2,pl.y+100,12,'rgba(90,90,100,.5)',800);
   const wk=AREA.k_work;
-  if(has('kwork')){txt('Anesthesia workroom',wk.x+wk.w/2,wk.y+16,10,'rgba(70,82,105,.7)',800);
-    add(wk.y+90,()=>{fillRR(wk.x+12,wk.y+40,30,52,4,'#4b6584');fillRR(wk.x+15,wk.y+44,24,12,2,'#a5f3fc');for(let i=0;i<4;i++)fillRR(wk.x+15,wk.y+60+i*7,24,5,1,'#778ca3');txt('PYXIS',wk.x+27,wk.y+98,5,'#4b6584',800);
-      for(let i=0;i<2;i++){fillRR(wk.x+60+i*24,wk.y+56,18,26,3,'#3b6fb6');fillRR(wk.x+60+i*24,wk.y+56,18,5,2,'#5b8fd6');}txt('AIRWAY',wk.x+81,wk.y+90,5,'#3b6fb6',800);
-      fillRR(wk.x+112,wk.y+36,30,70,3,'#c8d2de');for(let i=0;i<5;i++){fillRR(wk.x+114,wk.y+40+i*13,26,2,1,'#8b99ad');for(let j=0;j<3;j++)fillRR(wk.x+116+j*8,wk.y+43+i*13,6,8,1,['#55efc4','#fdcb6e','#74b9ff'][(i+j)%3]);}});}
+  if(has('kwork')){const L=wk.x,T=wk.y;txt('Anesthesia workroom',L+wk.w/2,T+14,9,'rgba(70,82,105,.75)',800);
+    // left wall: Pyxis tower and the medication fridge
+    add(T+112,()=>{shadow(L+24,T+112,16,4);fillRR(L+8,T+28,32,84,4,'#4b6584');fillRR(L+11,T+32,26,14,2,'#a5f3fc');ctx.fillStyle='#1e3a5f';ctx.fillRect(L+14,T+36,14,2);ctx.fillRect(L+14,T+40,9,2);for(let i=0;i<7;i++){fillRR(L+11,T+50+i*8.5,26,6.5,1,'#778ca3');fillRR(L+21,T+52+i*8.5,6,2,1,'#d1d8e0');}txt('PYXIS',L+24,T+119,5,'#4b6584',800);});
+    add(T+176,()=>{shadow(L+24,T+176,16,4);fillRR(L+8,T+128,32,48,4,'#dfe6e9');fillRR(L+11,T+131,26,38,3,'rgba(200,230,250,.9)');for(let r=0;r<3;r++)for(let c=0;c<4;c++)fillRR(L+13+c*6,T+134+r*12,4,8,1,['#ffffff','#ffeaa7','#fab1a0'][(r+c)%3]);fillRR(L+34,T+140,2,14,1,'#8b99ad');txt('MED FRIDGE',L+24,T+183,4.6,'#5b6b88',800);});
+    // right wall: tall supply rack
+    add(T+170,()=>{shadow(L+137,T+170,16,4);fillRR(L+122,T+26,32,144,3,'#c8d2de');const cols=['#55efc4','#fdcb6e','#74b9ff','#ff7675','#a29bfe'];for(let i=0;i<9;i++){fillRR(L+124,T+42+i*14.5,28,2,1,'#8b99ad');for(let j=0;j<3;j++)fillRR(L+126+j*9,T+31+i*14.5,7,10,1.5,cols[(i+j)%5]);}txt('SUPPLIES',L+138,T+177,4.8,'#5b6b88',800);});
+    // middle: work counter with a sink and a clipboard
+    add(T+118,()=>{shadow(L+80,T+118,30,4);fillRR(L+52,T+96,58,22,3,'#c9b49a');fillRR(L+52,T+94,58,10,3,'#e3d3bd');fillRR(L+58,T+96,16,7,3,'#b2bec3');fillRR(L+64,T+90,2,7,1,'#8b99ad');fillRR(L+86,T+95,12,8,1,'#ffffff');ctx.fillStyle='#8b99ad';ctx.fillRect(L+88,T+97,8,1);ctx.fillRect(L+88,T+99.5,6,1);});
+    // bottom: airway carts, video laryngoscope and the fiberoptic tower
+    add(T+224,()=>{const y=T+202;
+      shadow(L+18,y+12,11,3);fillRR(L+8,y-14,20,26,3,'#3b6fb6');fillRR(L+8,y-14,20,5,2,'#5b8fd6');ctx.fillStyle='#24456f';ctx.fillRect(L+10,y-4,16,1);ctx.fillRect(L+10,y+2,16,1);txt('AIRWAY',L+18,y+18,4.6,'#3b6fb6',800);
+      shadow(L+44,y+12,11,3);fillRR(L+34,y-14,20,26,3,'#f9ca24');fillRR(L+34,y-14,20,5,2,'#f6e58d');ctx.fillStyle='#b7950b';ctx.fillRect(L+36,y-4,16,1);ctx.fillRect(L+36,y+2,16,1);txt('DIFFICULT',L+44,y+18,4.4,'#9a7d0a',800);
+      shadow(L+70,y+12,8,3);fillRR(L+68.5,y-16,3,28,1,'#8b99ad');fillRR(L+62,y-24,16,11,2,'#1b2230');fillRR(L+64,y-22,12,7,1,'#e07a7a');txt('VL',L+70,y+18,4.8,'#5b6b88',800);
+      shadow(L+94,y+12,10,3);fillRR(L+86,y-4,16,16,3,'#dfe6e9');fillRR(L+92.5,y-22,3,18,1,'#8b99ad');fillRR(L+86,y-30,16,10,2,'#1b2230');fillRR(L+88,y-28,12,6,1,'#7fdbff');ctx.strokeStyle='#2d3436';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(L+101,y);ctx.quadraticCurveTo(L+110,y-8,L+106,y-18);ctx.stroke();txt('FIBEROPTIC',L+94,y+18,4.2,'#5b6b88',800);});}
   else if(visible(wk.x,wk.y,wk.w,wk.h))txt('Workroom · coming',wk.x+wk.w/2,wk.y+120,10,'rgba(90,90,100,.5)',800);
 }
 function decorHospital(){
