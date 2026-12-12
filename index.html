@@ -81,6 +81,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
     <h2>Menu</h2>
     <div id="mmain">
       <button class="btn alt" id="snd">Sound: on</button>
+      <button class="btn alt" id="xf">Move my save</button>
       <button class="btn alt" id="rs">Start over</button>
       <button class="btn" id="cl">Back to work</button>
       <p style="margin:14px 0 0;font-weight:800;color:#1e3a5f">Coming up</p>
@@ -90,6 +91,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
       <p>Start over from one endo room? Your progress will be erased.</p>
       <button class="btn red" id="rsy">Yes, start over</button>
       <button class="btn alt" id="rsn">Keep my department</button>
+    </div>
+    <div id="mxfer" hidden>
+      <p style="margin:0 0 8px">Move your department to another web address: copy the code here, open the new address, then paste it there.</p>
+      <button class="btn alt" id="xcopy">Copy my save</button>
+      <textarea id="xcode" rows="4" style="width:100%;box-sizing:border-box;font-size:12px;border-radius:10px;border:2px solid #c9d6e6;padding:8px;margin:6px 0" placeholder="Paste a save code here"></textarea>
+      <button class="btn alt" id="xload">Load pasted save</button>
+      <p id="xmsg" style="margin:6px 0 0;font-weight:700;color:#1e3a5f"></p>
+      <button class="btn" id="xback">Back</button>
     </div>
     <p class="note">Just a game. Not medical advice.</p>
   </div>
@@ -366,7 +375,8 @@ const SAVE_KEY='rtb_save_v3';
 let S;
 function fresh(){return{money:0,owned:{},paid:{},cases:0,earned:0,time:0,sound:true,started:false,v:3};}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.owned){delete s.owned.ccexp;if(s.paid)delete s.paid.ccexp;return Object.assign(fresh(),s);}}catch(e){}return fresh();}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+let noSave=false;
+function save(){if(noSave)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 S=load();
 const has=id=>!!(S&&S.owned[id]);
 const nOwned=()=>Object.keys(S.owned).length;
@@ -1705,12 +1715,22 @@ function startGame(){
 }
 $('go').textContent=S.started?'Back to work':'Start the day';
 $('go').onclick=()=>{audioInit();$('title').hidden=true;S.started=true;save();};
-$('mb').onclick=()=>{$('menu').hidden=false;$('mmain').hidden=false;$('mconf').hidden=true;$('snd').textContent='Sound: '+(S.sound?'on':'off');$('upl').innerHTML=upcomingHTML();};
+$('mb').onclick=()=>{$('menu').hidden=false;$('mmain').hidden=false;$('mconf').hidden=true;$('mxfer').hidden=true;$('xload').dataset.sure='';$('xload').textContent='Load pasted save';$('snd').textContent='Sound: '+(S.sound?'on':'off');$('upl').innerHTML=upcomingHTML();};
 $('cl').onclick=()=>{$('menu').hidden=true;};
 $('dir').onclick=()=>{$('covl').innerHTML=coverageHTML();$('cov').hidden=false;};
 $('covx').onclick=()=>{$('cov').hidden=true;};
 $('snd').onclick=()=>{S.sound=!S.sound;if(S.sound)audioInit();$('snd').textContent='Sound: '+(S.sound?'on':'off');save();};
 $('rs').onclick=()=>{$('mmain').hidden=true;$('mconf').hidden=false;};
+// move a save between web addresses (each address keeps its own save)
+$('xf').onclick=()=>{$('mmain').hidden=true;$('mxfer').hidden=false;$('xmsg').textContent='';$('xcode').value='';};
+$('xback').onclick=()=>{$('mxfer').hidden=true;$('mmain').hidden=false;};
+$('xcopy').onclick=()=>{save();const code='RTB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const t=$('xcode');t.value=code;t.focus();t.select();
+  const ok=()=>{$('xmsg').textContent='Copied! Open the new address, tap Menu → Move my save, paste it and tap Load.';};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>{$('xmsg').textContent='Select the code above and copy it.';});else{try{document.execCommand('copy');ok();}catch(e){$('xmsg').textContent='Select the code above and copy it.';}}};
+$('xload').onclick=()=>{const v=$('xcode').value.trim();let d=null;
+  try{if(!v.startsWith('RTB1:'))throw 0;d=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!d||!d.owned)throw 0;}catch(e){$('xmsg').textContent="That doesn't look like a save code. Copy the whole code and try again.";return;}
+  if($('xload').dataset.sure!=='1'){$('xload').dataset.sure='1';$('xload').textContent='Tap again to replace this department';$('xmsg').textContent='Found a department with '+Object.keys(d.owned).length+' upgrades.';return;}
+  noSave=true;try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}location.reload();};
 $('rsn').onclick=()=>{$('mmain').hidden=false;$('mconf').hidden=true;};
 $('rsy').onclick=()=>{const snd=S.sound;S=fresh();S.sound=snd;S.started=true;save();shownMoney=0;startGame();$('menu').hidden=true;toast('Fresh start','One endo room and a big dream.');};
 addEventListener('visibilitychange',()=>{if(document.hidden)save();});
