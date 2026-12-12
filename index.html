@@ -1590,7 +1590,7 @@ function loop(now){const d=(now-last)/1000;last=now;try{frame(d);}catch(e){conso
 // ================= START / MENU =================
 function startGame(){
   makeRooms();actors=[];queues={c:[],h:[],a:[]};spots=[];preQ={c:[],h:[],a:[]};jobs={meeting:null,teach:null};
-  P.x=265;P.y=120;calcMods();
+  {const nb=['a','h','c'].find(bOpen);if(nb==='c'){P.x=265;P.y=120;}else{P.x=436;P.y=BLD[nb].y0+146;}}calcMods(); // start at the OR board of the newest building
   ensureStaff(true);ensureTeams(true);ensureSpots();
   spawnSurgeon('c');for(const k in spawnT)spawnT[k]=1.2;
   PADS=padSpots();updateHud();
