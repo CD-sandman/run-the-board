@@ -1191,9 +1191,9 @@ function eduWing(y){
   if(has('sim')){
     add(Y+50,()=>{fillRR(16,Y+32,40,20,3,'#c9b49a');fillRR(16,Y+30,40,18,3,'#e3d3bd');fillRR(20,Y+20,15,11,2,'#1b2230');fillRR(37,Y+20,15,11,2,'#1b2230');ctx.strokeStyle='#39ff88';ctx.lineWidth=0.8;ctx.beginPath();for(let j=0;j<11;j++){const yy=Y+26-Math.sin(j*0.9+gameT*4)*2.3;if(j)ctx.lineTo(22+j,yy);else ctx.moveTo(22,yy);}ctx.stroke();txt('SIM',44,Y+26,5,'#7fdbff',800);});
     add(Y+66,()=>person(88,Y+66,{body:'#8e7cc3',cap:'#d6c8ff',pat:'dots',skin:SKINS[2],mov:false,ph:0,dir:-1,seed:71,coat:true}));
-    const bx=46,by=Y+112,cpr=Math.sin(gameT*10)>0?1.5:0;
+    const bx=52,by=Y+112,cpr=Math.sin(gameT*10)>0?1.5:0;
     add(by+18,()=>{shadow(bx,by+18,16,6);fillRR(bx-13,by-24,26,42,6,'#c3ccd8');fillRR(bx-11,by-22,22,38,5,'#ffffff');circ(bx,by-12,6,'#ffeaa7');fillRR(bx-8,by-5+cpr*0.3,16,17,5,'#dfe6e9');});
-    add(by-26,()=>{fillRR(bx-36,by-44,16,12,2,'#1b2230');ctx.strokeStyle='#39ff88';ctx.lineWidth=0.8;ctx.beginPath();for(let j=0;j<12;j++){const q=((j/12)+gameT*0.9)%1,e=q>0.85&&q<0.9?-3.5:0;if(j)ctx.lineTo(bx-34+j,by-37+e);else ctx.moveTo(bx-34,by-37+e);}ctx.stroke();});
+    add(by-8,()=>{const mx=bx-26;shadow(mx,by-8,7,3);fillRR(mx-6,by-11,12,4,2,'#8b99ad');fillRR(mx-1,by-30,2,20,1,'#8b99ad');fillRR(mx-8,by-40,16,12,2,'#1b2230');ctx.strokeStyle='#39ff88';ctx.lineWidth=0.8;ctx.beginPath();for(let j=0;j<12;j++){const q=((j/12)+gameT*0.9)%1,e=q>0.85&&q<0.9?-3.5:0;if(j)ctx.lineTo(mx-6+j,by-34+e);else ctx.moveTo(mx-6,by-34+e);}ctx.stroke();});
     [[bx+30,by-4,-1,cpr*1.3],[bx+28,by+28,-1,0]].forEach((q,i)=>add(q[1],()=>person(q[0],q[1]-q[3],{body:STAFF_COL.res[0],cap:STAFF_COL.res[1],pat:'dots',skin:SKINS[(i*2+1)%6],mov:false,ph:0,dir:q[2],seed:80+i,coat:true})));
     // TEE simulator: torso on a table with a small echo screen
     add(Y+192,()=>{const x=30,yy=Y+180;shadow(x,yy+10,14,3);fillRR(x-13,yy-4,26,14,3,'#c9b49a');fillRR(x-8,yy-9,16,10,4,'#f1d6c0');fillRR(x-9,yy-24,18,13,2,'#1b2230');ctx.fillStyle='#8a9099';ctx.beginPath();ctx.moveTo(x,yy-23);ctx.arc(x,yy-23,10,Math.PI/2-0.6,Math.PI/2+0.6);ctx.closePath();ctx.fill();const b=Math.sin(gameT*7)>0.3?1.1:0.9;ctx.fillStyle='#1b2230';ctx.beginPath();ctx.ellipse(x+2,yy-16,2*b,2.6*b,0,0,6.2832);ctx.fill();ctx.beginPath();ctx.ellipse(x-2,yy-16,1.6*b,2.2*b,0,0,6.2832);ctx.fill();txt('TEE',x,yy+16,5,'#5b6b88',800);});
