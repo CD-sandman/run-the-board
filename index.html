@@ -1727,8 +1727,13 @@ $('xback').onclick=()=>{$('mxfer').hidden=true;$('mmain').hidden=false;};
 $('xcopy').onclick=()=>{save();const code='RTB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const t=$('xcode');t.value=code;t.focus();t.select();
   const ok=()=>{$('xmsg').textContent='Copied! Open the new address, tap Menu → Move my save, paste it and tap Load.';};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(ok,()=>{$('xmsg').textContent='Select the code above and copy it.';});else{try{document.execCommand('copy');ok();}catch(e){$('xmsg').textContent='Select the code above and copy it.';}}};
-$('xload').onclick=()=>{const v=$('xcode').value.trim();let d=null;
-  try{if(!v.startsWith('RTB1:'))throw 0;d=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));if(!d||!d.owned)throw 0;}catch(e){$('xmsg').textContent="That doesn't look like a save code. Copy the whole code and try again.";return;}
+function readSaveCode(raw){
+  let v=String(raw||'').replace(/[\s\u200B-\u200D\uFEFF]+/g,'');const i=v.indexOf('RTB1:');if(i>=0)v=v.slice(i+5);
+  v=v.replace(/[^A-Za-z0-9+/=]/g,'');while(v.length%4)v+='=';
+  const bin=atob(v),bytes=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)bytes[k]=bin.charCodeAt(k);
+  const d=JSON.parse(new TextDecoder().decode(bytes));if(!d||!d.owned)throw 0;return d;}
+$('xload').onclick=()=>{let d=null;
+  try{d=readSaveCode($('xcode').value);}catch(e){$('xmsg').textContent="That doesn't look like a whole save code. Copy it again on the old address (tap Copy my save) and paste it here.";return;}
   if($('xload').dataset.sure!=='1'){$('xload').dataset.sure='1';$('xload').textContent='Tap again to replace this department';$('xmsg').textContent='Found a department with '+Object.keys(d.owned).length+' upgrades.';return;}
   noSave=true;try{localStorage.setItem(SAVE_KEY,JSON.stringify(d));}catch(e){}location.reload();};
 $('rsn').onclick=()=>{$('mmain').hidden=false;$('mconf').hidden=true;};
