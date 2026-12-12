@@ -600,11 +600,11 @@ function roomTick(r,dt){
     case 'ready':{
       r.wait+=dt;if(r.wait>3.5&&s&&!s.say&&Math.random()<dt*0.5)say(s,LINES.ready);
       if(here()){r.prog+=dt/MOD.induce;if(onPad(pad[0],pad[1]))sfx('pad');}else r.prog=Math.max(0,r.prog-dt*0.5);
-      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;if(s&&Math.random()<0.5)say(s,LINES.start);sfx('induce');}
+      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;if(s&&Math.random()<0.5)say(s,LINES.start);sfx('induce');if(s&&r.d.id==='uro'&&has('robot')&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
       break;}
     case 'case':{
       r.t+=dt;if(!r.said&&r.t>r.dur*0.55&&s&&Math.random()<0.6){say(s,LINES.closing);r.said=true;}
-      if(r.t>=r.dur){r.st='closing';r.prog=0;r.wait=0;}
+      if(r.t>=r.dur){r.st='closing';r.prog=0;r.wait=0;if(s&&s.console){s.console=false;goTo(s,r.d.cx+34,r.d.ty+125,null,20);}}
       break;}
     case 'closing':{
       r.wait+=dt;
@@ -767,6 +767,7 @@ function solids(){
   doorsH.forEach(g=>{if(g.lock&&!has(g.lock))out.push({x:g.x1,y:g.y,w:g.x2-g.x1,h:T});});
   doorsV.forEach(g=>{if(g.lock&&!has(g.lock))out.push({x:g.x,y:g.y1,w:T,h:g.y2-g.y1});});
   rooms.forEach(r=>{if(roomOpen(r))out.push({x:r.d.cx-15,y:r.d.ty+68,w:30,h:86});});
+  if(has('cath'))out.push({x:566,y:Y_A+956,w:6,h:146}); // cath lab control-room glass (door gap at the bottom)
   Object.values(BLD).forEach(b=>{const bd=b.board;out.push({x:bd.x,y:bd.y,w:bd.w,h:bd.h-6});});
   return out;
 }
@@ -1119,6 +1120,28 @@ function ionmCart(x,y,on){shadow(x,y+10,12,4);fillRR(x-12,y-4,24,14,3,'#c8d2de')
 function navTower(x,y){shadow(x,y+12,12,4);fillRR(x-9,y-2,18,14,3,'#c8d2de');fillRR(x-1.5,y-34,3,32,1,'#8b99ad');fillRR(x-14,y-38,28,5,2,'#5b6b88');circ(x-11,y-35.5,3,'#1b2230');circ(x+11,y-35.5,3,'#1b2230');circ(x-11,y-35.5,1.3,'#7fdbff');circ(x+11,y-35.5,1.3,'#7fdbff');
   fillRR(x-10,y-20,20,13,2,'#1b2230');ctx.fillStyle='#4a5568';ctx.fillRect(x-8,y-18,7,9);ctx.fillRect(x+1,y-18,7,4);ctx.fillRect(x+1,y-13,7,4);ctx.strokeStyle='#ffd54a';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(x-6,y-15);ctx.lineTo(x-3,y-12);ctx.stroke();
   txt('NAVIGATION',x,y+18,5,'#5b6b88',800);}
+function robotConsole(x,y){shadow(x,y+12,14,4);fillRR(x-12,y-6,22,18,4,'#dfe6e9');fillRR(x-12,y-20,18,16,5,'#c8d2de');fillRR(x-2,y-17,10,6,2,'#2d3436');fillRR(x-12,y-22,22,4,2,'#9aa6b8');ctx.strokeStyle='#5b6b88';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+6,y-2);ctx.lineTo(x+12,y-5);ctx.moveTo(x+6,y+2);ctx.lineTo(x+12,y-1);ctx.stroke();fillRR(x+4,y-3,8,3,1,'#8b99ad');
+  ctx.fillStyle='#56606f';ctx.beginPath();ctx.ellipse(x+22,y+8,7,4,0,0,6.2832);ctx.fill();txt('CONSOLE',x-1,y+18,5,'#5b6b88',800);}
+function tourniquet(x,y,r){const on=r.st==='case'&&r.pat&&r.pat.mode==='table';
+  if(on){ctx.strokeStyle='rgba(192,57,43,.7)';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x+6,y-12);ctx.quadraticCurveTo(x+30,y-20,r.d.cx-6,r.d.ty+138);ctx.stroke();}
+  shadow(x,y+12,9,3);fillRR(x-1.5,y-10,3,22,1,'#8b99ad');fillRR(x-10,y-22,20,14,3,'#e8edf2');fillRR(x-8,y-20,12,8,2,'#1b2230');txt(on?'300':'---',x-2,y-15.5,5.5,'#ffd54a',800);circ(x+7,y-16,2,on?'#2fbf71':'#94a3b8');
+  txt('TOURNIQUET',x,y+18,5,'#5b6b88',800);}
+function cathControl(r){
+  const Y=Y_A+956,on=r.st==='case'||r.st==='closing';
+  add(Y,()=>{ctx.fillStyle='rgba(40,55,80,.07)';ctx.fillRect(572,Y,136,194);txt('Control room',662,Y+150,9,'rgba(40,90,85,.55)',800);});
+  // glass wall with a door gap at the bottom
+  add(Y+146,()=>{const x=566;ctx.fillStyle='rgba(170,215,245,.55)';ctx.fillRect(x,Y-22,6,168);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x+1,Y-18,1.5,40);ctx.fillRect(x+1,Y+40,1.5,26);ctx.fillRect(x+1,Y+96,1.5,30);fillRR(x-1,Y+138,8,8,2,'#b4c2d4');});
+  // desk along the glass with monitors
+  add(Y+120,()=>{fillRR(578,Y+30,22,96,4,'#c9b49a');fillRR(578,Y+28,22,96,4,'#e3d3bd');
+    for(let k=0;k<3;k++){const my=Y+36+k*30;fillRR(580,my,16,22,2,'#1b2230');
+      if(k===1){circ(588,my+11,6.5,on?'#9aa3ad':'#3a4252');if(on){ctx.strokeStyle='#2d3436';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(585,my+6);ctx.quadraticCurveTo(590,my+10,587,my+16);ctx.moveTo(588,my+10);ctx.lineTo(592,my+13);ctx.stroke();}}
+      else{ctx.strokeStyle=k?'#45d7ff':'#39ff88';ctx.lineWidth=0.9;ctx.beginPath();for(let j=0;j<13;j++){const yy=my+11-(on?Math.sin(j*0.9+gameT*4+k)*3:0);if(j)ctx.lineTo(582+j,yy);else ctx.moveTo(582,yy);}ctx.stroke();}}});
+  // two cath lab techs at the desk
+  [[612,Y+58,'#7f8fa6','#a3cbe8',SKINS[1]],[612,Y+106,'#7f8fa6','#f7c6a3',SKINS[3]]].forEach((t,i)=>{add(t[1]+2,()=>{shadow(t[0],t[1]+2,9,4);circ(t[0],t[1]-2,7,'#56606f');});add(t[1],()=>person(t[0],t[1]-2,{body:t[2],cap:t[3],pat:'dots',skin:t[4],mov:false,ph:0,dir:-1,seed:60+i}));});
+  // lead apron rack and contrast injector in the procedure room
+  add(Y+184,()=>{const x=404,y=Y+172;shadow(x,y+10,12,3);fillRR(x-12,y-26,24,3,1,'#8b99ad');fillRR(x-1.5,y-26,3,36,1,'#8b99ad');['#2e86de','#e67e22','#6ab04c'].forEach((c,k)=>fillRR(x-11+k*8,y-23,7,18,2,c));txt('LEAD',x,y+16,5,'#5b6b88',800);});
+  add(Y+176,()=>{const x=540,y=Y+164;shadow(x,y+12,8,3);fillRR(x-1.5,y-12,3,24,1,'#8b99ad');fillRR(x-7,y-20,14,10,3,'#e8edf2');fillRR(x-3,y-27,6,9,2,'rgba(200,230,255,.9)');circ(x,y-15,2,on?'#2fbf71':'#94a3b8');txt('INJECTOR',x,y+18,5,'#5b6b88',800);});
+}
 function bloodCooler(x,y){shadow(x,y+12,11,4);fillRR(x-10,y-12,20,24,4,'#dfe6e9');fillRR(x-8,y-10,16,14,2,'#bfe3ff');for(let k=0;k<3;k++)fillRR(x-6+k*4.5,y-8,3.2,9,1,['#c0392b','#f6c95b','#c0392b'][k]);fillRR(x-8,y+6,16,3,1,'#b2bec3');txt('BLOOD',x,y+18,5.5,'#7f1d1d',800);}
 function rapidInfuser(x,y){shadow(x,y+12,9,3);fillRR(x-1.5,y-16,3,28,1,'#8b99ad');fillRR(x-9,y-12,18,13,3,'#e8edf2');circ(x-4,y-5.5,3.4,'#c0392b');fillRR(x+1,y-9,6,7,1.5,'#1b2230');fillRR(x-5,y-28,7,11,2,'rgba(192,57,43,.85)');fillRR(x+1,y-27,6,10,2,'rgba(255,255,255,.85)');txt('INFUSER',x,y+18,5.2,'#5b6b88',800);}
 function cellSaver(x,y){shadow(x,y+14,12,4);fillRR(x-10,y-6,20,20,4,'#b8c3d1');fillRR(x-9,y-7,18,16,4,'#eef2f7');circ(x-3,y+1,4.5,'rgba(192,57,43,.8)');fillRR(x+2,y-4,6,9,2,'#273142');txt('CELL SAVER',x,y+20,5,'#5b6b88',800);}
@@ -1184,7 +1207,7 @@ function roomFurniture(r){
   if(k==='eye'||k==='neuro')add(ty+80,()=>microscope(d.cx+34,ty+62));
   if(k==='cardiac')add(ty+92,()=>pump(d.cx+44,ty+72,r.st==='case'));
   if(k==='hybrid'||k==='spine'||k==='cathlab')add(ty+92,()=>carm(d.cx+52,ty+78));
-  if(k==='cathlab')add(ty+52,()=>bankMonitors(d.cx+120,ty+40));
+  if(k==='cathlab'){add(ty+52,()=>bankMonitors(d.cx+72,ty+40));cathControl(r);}
   if(k==='uro'&&has('robot'))add(ty+92,()=>robot(d.cx+46,ty+78));
   if(k==='cs')add(ty+92,()=>warmer(d.cx+50,ty+76,r.st==='turnover'||r.st==='hold'));
   if(k==='transplant')add(ty+90,()=>cooler(d.cx+46,ty+76));
@@ -1202,6 +1225,8 @@ function roomFurniture(r){
     add(ty+164,()=>cellSaver(d.cx+50,ty+152));
   }
   if(d.id==='neuro')add(ty+178,()=>navTower(d.cx-46,ty+166));
+  if(d.id==='uro'&&has('robot'))add(ty+180,()=>robotConsole(d.cx-50,ty+170));
+  if(d.id==='joints')add(ty+178,()=>tourniquet(d.cx-46,ty+166,r));
   if(d.id==='liver'){
     add(ty+172,()=>tegMachine(d.cx-46,ty+162,r.st==='case'||r.st==='closing'));add(ty+172,()=>rapidInfuser(d.cx-22,ty+160));
     add(ty+120,()=>bloodCooler(d.cx+54,ty+108));add(ty+164,()=>cellSaver(d.cx+52,ty+152));
@@ -1292,11 +1317,16 @@ function decorHospital(){
     add(y+700,()=>{shadow(440,y+702,40,6);fillRR(400,y+672,80,30,10,fancy?'#a55eea':'#6c8fd6');fillRR(404,y+666,72,20,8,fancy?'#c39bf0':'#86a8ec');});
     if(fancy)add(y+790,()=>{[0,1].forEach(i=>{shadow(420+i*80,y+792,26,6);fillRR(396+i*80,y+762,48,28,14,'#dfe6e9');fillRR(400+i*80,y+766,40,20,10,'#74b9ff');});});
     add(y+660,()=>{fillRR(520,y+628,28,20,3,'#2d3436');fillRR(522,y+630,24,14,2,'#55efc4');});
+    add(y+742,()=>{shadow(536,y+742,20,5);fillRR(518,y+700,34,40,4,'#a0714a');fillRR(518,y+698,34,8,3,'#c99467');
+      fillRR(522,y+684,13,16,3,'#3d3d48');fillRR(524,y+688,9,5,1,'#2fbf71');ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(528,y+682);ctx.quadraticCurveTo(531+Math.sin(gameT*3)*2,y+677,528,y+672);ctx.stroke();
+      fillRR(537,y+693,14,8,1.5,'#f8e9d2');['#ff8fb1','#8d5524','#ffd54a'].forEach((c,i)=>{circ(540+i*4,y+697,1.9,c);circ(540+i*4,y+697,0.7,'#f8e9d2');});});
   }
   const cl=AREA.h_clinic;
   if(visible(cl.x,cl.y,cl.w,cl.h)){
     txt('Pre-anes clinic',640,y+636,12,has('preanes')?'rgba(110,60,140,.6)':'rgba(90,90,100,.5)',800);
-    if(has('preanes')){add(y+720,()=>{shadow(640,y+722,30,5);fillRR(612,y+700,56,20,5,'#9a7bb8');fillRR(612,y+697,56,16,5,'#c9b0e0');fillRR(626,y+682,20,14,2,'#2d3442');});add(y+690,()=>person(640,y+690,{body:'#24396b',cap:'#55efc4',pat:'stripes',skin:SKINS[2],seed:12}));add(y+760,()=>person(640,y+760,{body:'#bfe0f5',cap:'#dfeefa',skin:SKINS[4],seed:13}));}
+    if(has('preanes')){add(y+720,()=>{shadow(640,y+722,30,5);fillRR(612,y+700,56,20,5,'#9a7bb8');fillRR(612,y+697,56,16,5,'#c9b0e0');fillRR(626,y+682,20,14,2,'#2d3442');});add(y+690,()=>person(640,y+690,{body:'#24396b',cap:'#55efc4',pat:'stripes',skin:SKINS[2],seed:12}));add(y+760,()=>person(640,y+760,{body:'#bfe0f5',cap:'#dfeefa',skin:SKINS[4],seed:13}));
+      add(y+700,()=>{fillRR(679,y+650,26,40,2,'#8b99ad');fillRR(680,y+651,24,38,2,'#ffffff');txt('MALLAMPATI',692,y+656,3.6,'#5b3a8c',800);for(let k=0;k<4;k++){const cx=686+(k%2)*12,cy=y+667+Math.floor(k/2)*14;ctx.fillStyle='#f3c9a8';ctx.beginPath();ctx.ellipse(cx,cy,4.5,5.5,0,0,6.2832);ctx.fill();ctx.fillStyle='#7a2e2e';ctx.beginPath();ctx.ellipse(cx,cy+0.5,3.2,4,0,0,6.2832);ctx.fill();ctx.fillStyle='#e07a7a';ctx.beginPath();ctx.ellipse(cx,cy+3,2.6,1.6+k*0.5,0,Math.PI,0);ctx.fill();if(k<2){ctx.fillStyle='#f3c9a8';ctx.fillRect(cx-0.5,cy-2.5,1,2+(1-k));}txt(['I','II','III','IV'][k],cx,cy+7.5,3,'#5b6b88',800);}});
+      add(y+800,()=>{shadow(682,y+800,14,4);fillRR(673,y+764,20,34,5,'#b8c3d1');fillRR(675,y+762,16,32,4,'#f1f3f6');fillRR(676,y+763,14,8,3,'#dfe6e9');ctx.fillStyle='rgba(180,200,220,.6)';ctx.fillRect(675,y+778,16,1);});}
     else txt('Coming soon',640,y+720,11,'rgba(90,90,100,.5)',700);
   }
   laborBeds('labor_h','Labor & Delivery',470,y+1016,has('csec'));
