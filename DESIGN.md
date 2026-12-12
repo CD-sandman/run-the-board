@@ -153,6 +153,11 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 - **Speed rule (owner):** no blanket speed-ups for staff (faster walking, quicker checks for everyone) — not realistic. Speed only comes from specific realistic upgrades (like ondansetron for PACU time or comfy clogs).
 - **Still to build — optional hires (option B):** a spot in each Department office for extra hires that can be bought any time, never required or hinted; starts with a second partner for the hospital and academic center. A rotating PACU attending of the day was rejected.
 
+## Trauma resus bay and Trauma OR look (2026-12-12, planned)
+- Agreed: dress up the resus bay (stretchers, airway cart, crash cart, portable X-ray, rapid infuser, O-neg cooler, FAST ultrasound, bay signs, whiteboard), an activation light and overhead page before arrivals, the trauma team crowding in for each patient, and trauma gear in the Trauma OR (kept away from the head of the bed).
+- Agreed: some resus patients go straight from the bay to the Trauma OR as emergent cases (no board line, no pre-op).
+- **Rejected by the owner:** trauma upgrades (video laryngoscope, MTP/rapid infuser pay bump, cell saver bonus, activation-level pay). Not for step 1 and not planned for step 2; only if the owner brings it up again.
+
 ## Step 2 plan (not built yet)
 - **Children's hospital:** peds team (2 peds ORs, mask inductions), peds cardiac team (peds cardiac OR + peds cath lab), peds MRI sedation, NICU cases.
 - **Cancer / outpatient tower:** robotic oncology, thoracic (VATS, 15 base), breast (mastectomy 5, lumpectomy 3), IR suite (~6), advanced endoscopy (ERCP 6, EUS 5), robotic hysterectomy (8), colectomy (6).
