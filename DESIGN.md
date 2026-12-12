@@ -147,7 +147,7 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 
 ## Second partner and blocks (2026-12-12)
 - **Second surgery center partner** (Staff, bought back at the surgery center early in the hospital stage): two partners share the 4 rooms (1:2), induction/emergence, PACU post-op checks, blocks and breaks. Measured: removes PACU bed waits in the surgery center.
-- **Block room is a shared job:** block patients come in (only while fewer than 3 blocked patients are banked); you or a partner place the block on the green pad. Pays a small fee; the next ortho patient gets block +30% pay and a shorter PACU stay.
+- **Blocks happen pre-op:** after clearance, an ortho patient rolls to the block room (if a bed is free); you or a partner place the block on the green pad, then the patient continues to the OR with block +30% pay and a shorter PACU stay. If nobody places it within ~7 s, the patient goes to the OR without one, so rooms never wait. The room tag shows "Nerve block". **Rescue blocks in PACU:** liked by the owner but skipped for now to keep things simple.
 - **Attending priorities:** rooms (induction/emergence) → PACU post-op checks → blocks.
 - **Surgery center expansion (Plastics + Hand) was built, measured and removed.** With two doctors, six short-case rooms earned the same as four (attending time is the limit) and PACU jammed; the owner also disliked the empty shell-space box. Saves that bought it drop it quietly.
 - **Speed rule (owner):** no blanket speed-ups for staff (faster walking, quicker checks for everyone) — not realistic. Speed only comes from specific realistic upgrades (like ondansetron for PACU time or comfy clogs).

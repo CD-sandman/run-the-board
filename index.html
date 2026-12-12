@@ -188,7 +188,7 @@ const UPG=[
  U('pacu6','Third PACU nurse',2100,'staff','c','PACU beds 5–6 open. The surgery center PACU is full size.'),
  U('ponv','Ondansetron + dexamethasone',2200,'equip','c','Less nausea, faster PACU discharge.'),
  U('vocera','Vocera badges',2400,'equip','c','CRNAs call you the moment they\'re ready. Quicker inductions and wake-ups.'),
- U('block','Ultrasound + block room',2800,'room','c','Place nerve blocks here: blocked ortho, hand and plastics patients pay more and leave PACU sooner. Partners help once hired.',[340,700]),
+ U('block','Ultrasound + block room',2800,'room','c','Ortho patients stop here for a nerve block on their way to the OR: they pay more and leave PACU sooner. Partners help once hired.',[340,700]),
  U('desk','Front desk scheduler',3400,'bldg','c','More surgeons and longer case lists.'),
  U('partner1','First partner',3900,'staff','c','A partner directs the surgery center and does its PACU post-op checks.'),
  U('affil','Hospital affiliation',4100,'gate','c','Opens the skybridge to the community hospital.',[340,960]),
@@ -391,7 +391,7 @@ const unitNow=()=>MOD.unit*(gameT<boost.priceUntil?1.25:1);
 const teaching=()=>gameT<boost.teachUntil;
 
 let rooms=[],actors=[],queues={c:[],h:[],a:[]},cashFx=[],floats=[],parts=[],rescues=0,spots=[],heli={st:'away',t:0};
-let blockTok=0,preQ={c:[],h:[],a:[]},clearProg={c:0,h:0,a:0},jobs={meeting:null,teach:null},jobT={meeting:90,teach:60},incomeHist=[];
+let preQ={c:[],h:[],a:[]},clearProg={c:0,h:0,a:0},jobs={meeting:null,teach:null},jobT={meeting:90,teach:60},incomeHist=[];
 const P={x:265,y:120,vx:0,vy:0,ph:0,dir:1,mov:false};
 let timeScale=1,gameT=0;
 const roomOpen=r=>!r.d.unlock||has(r.d.unlock);
@@ -465,7 +465,6 @@ function sendToRoom(s,r){
 function bringPatient(r){
   r.cs=r.list.shift();
   const b=r.d.b;r.pat=null;r.flight=false;r.blocked=false;
-  if((r.d.spec==='ortho'||r.d.spec==='hand'||r.d.spec==='plastics')&&blockTok>0){blockTok--;r.blocked=true;}
   const s=r.surg,pre=s&&s.prePat&&actors.includes(s.prePat)?s.prePat:null;
   if(pre){s.prePat=null;pre.room=r;r.pat=pre;if(pre.cleared)rollToRoom(pre,r);return;}
   if(r.d.spec==='trauma'&&has('helipad')&&Math.random()<0.6){ // emergencies skip pre-op
@@ -476,7 +475,12 @@ function bringPatient(r){
 // pre-op: each patient waits in a bay until an anesthesia clinician clears them
 function bayFree(b){const used=new Set(actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b).map(a=>a.bay));for(let i=0;i<3;i++)if(!used.has(i))return i;return -1;}
 function waitingInBay(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.cleared).sort((x,y)=>(x.room?0:1)-(y.room?0:1)||x.t0-y.t0);}
-function rollToRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep);}
+function rollToRoom(p,r){
+  if(r.d.spec==='ortho'&&has('block')){const sp=spots.find(q=>q.k==='block'&&q.st==='empty');
+    if(sp){sp.st='arriving';sp.pat=p;sp.room=r;sp.prog=0;p.mode='stretcher';p.bay=null;p.blk=true;
+      later(()=>goTo(p,sp.x,sp.y+4,()=>{p.mode='blk';sp.st='need';sp.t=7;sp.prog=0;},40),MOD.prep);return;}}
+  toRoom(p,r);}
+function toRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep);}
 function preopTick(dt){
   for(const b in BLD){
     while(preQ[b].length){const i=bayFree(b);if(i<0)break;const r=preQ[b].shift();if(r.st!=='incoming')continue;const bp=BLD[b].preop[i];
@@ -634,14 +638,25 @@ function ensureSpots(){
   if(has('block'))want.push(['block','p1','c']);
   for(const [k,team,b] of want){if(spots.some(s=>s.k===k))continue;SPOT_POS[k].forEach((p,i)=>spots.push({k,team,b,x:p[0],y:p[1],st:'empty',t:1+i*3,skin:rskin(),mdOn:null,prog:0,pat:null}));}
 }
+function blockTick(s,dt){
+  if(s.st!=='need')return;
+  s.t-=dt;const p=spotPad(s),on=onPad(p[0],p[1])||mdAt(s.mdOn,p);
+  if(on){s.prog+=dt/1.4;if(onPad(p[0],p[1]))sfx('pad');}
+  const done=s.prog>=1;
+  if(done||s.t<=0){
+    const pt=s.pat,r=s.room;if(s.mdOn&&s.mdOn.job)s.mdOn.job=null;s.mdOn=null;s.st='empty';s.pat=null;s.room=null;s.prog=0;
+    if(done){r.blocked=true;giveCash(s.x,s.y-70,null,{amt:Math.round(3*unitNow()),u:{b:3,t:0},flat:'nerve block',happy:false});}
+    if(pt&&r&&actors.includes(pt)){pt.blk=false;pt.mode='stretcher';goTo(pt,r.d.cx,r.d.ty+110,()=>{pt.mode='table';checkReady(r);},40);}
+  }
+}
 function spotTick(dt){
   for(const s of spots){
+    if(s.k==='block'){blockTick(s,dt);continue;}
     s.t-=dt;const resus=s.k==='resus';
     if(s.st==='empty'&&s.t<=0){
       if(resus){s.flight=has('helipad')&&Math.random()<0.5;if(s.flight)heliLand();const st=s.flight?[HELI[0]-20,HELI[1]]:AMBO;
         s.pat=actor('patient',st[0],st[1],{speed:150,mode:'stretcher',skin:rskin(),asleep:false,flight:s.flight});s.st='arriving';
         goTo(s.pat,s.x,s.y,()=>{s.st='need';s.prog=0;},30);}
-      else if(s.k==='block'&&blockTok+spots.filter(q=>q.k==='block'&&q.st!=='empty').length>=3){s.t=2;}
       else{s.st='labor';s.t=3;s.skin=rskin();}
     }
     else if(s.st==='labor'&&s.t<=0){s.st='need';s.prog=0;}
@@ -655,11 +670,9 @@ function spotTick(dt){
           if(b>=0){pt.bed=b;pt.pool=pool;const bp=BEDS[pool][b];goTo(pt,bp[0],bp[1]+6,()=>{pt.mode='bed';pt.pacuT=16;},40);}
           else goTo(pt,340,Y_A+960,x=>kill(x),30);
           s.st='empty';s.t=8+Math.random()*8;}
-        else if(s.k==='block'){s.st='comfy';s.t=2.5;blockTok=Math.min(4,blockTok+1);giveCash(s.x,s.y-70,null,{amt:Math.round(3*unitNow()),u:{b:3,t:0},flat:'nerve block',happy:false});}
         else{s.st='comfy';s.t=16;giveCash(s.x,s.y-70,null,{amt:Math.round(7*unitNow()),u:{b:5,t:2},flat:'labor epidural',happy:false});}
       }
     }
-    else if(s.st==='comfy'&&s.t<=0&&s.k==='block'){s.st='empty';s.t=4+Math.random()*4;}
     else if(s.st==='comfy'&&s.t<=0){s.st='empty';s.t=4;floats.push({x:s.x,y:s.y-30,t:0,txt:'It\'s a baby!',sub:'',col:'#ff6fa8'});}
   }
 }
@@ -1169,7 +1182,7 @@ function decorCenter(){
   if(visible(bl.x,bl.y,bl.w,bl.h)){
     txt('Block room',546,850,14,has('block')?'rgba(40,110,60,.6)':'rgba(90,90,100,.5)',800);
     if(has('block')){
-      SPOT_POS.block.forEach((p,i)=>{const sp=spots.find(q=>q.k==='block'&&q.x===p[0]);add(p[1]+26,()=>{shadow(p[0],p[1]+26,20,5);fillRR(p[0]-15,p[1]-28,30,54,7,'#b8c3d1');fillRR(p[0]-13,p[1]-26,26,49,6,'#fff');if(sp&&sp.st!=='empty'){patientBody(p[0],p[1]-4,{skin:sp.skin,asleep:false},true);if(sp.st==='comfy')txt('✓',p[0]+12,p[1]-26,11,'#16a34a',800);}});
+      SPOT_POS.block.forEach((p,i)=>{const sp=spots.find(q=>q.k==='block'&&q.x===p[0]);add(p[1]+26,()=>{shadow(p[0],p[1]+26,20,5);fillRR(p[0]-15,p[1]-28,30,54,7,'#b8c3d1');fillRR(p[0]-13,p[1]-26,26,49,6,'#fff');if(sp&&sp.st==='need'&&sp.pat){patientBody(p[0],p[1]-4,sp.pat,true);}});
         add(p[1]-2,()=>{shadow(p[0]+30,p[1]+2,10,4);fillRR(p[0]+22,p[1]-20,16,22,3,'#d9e0ea');fillRR(p[0]+20,p[1]-34,20,14,2,'#1b2230');ctx.fillStyle='rgba(220,230,240,.7)';ctx.beginPath();ctx.moveTo(p[0]+30,p[1]-32);ctx.lineTo(p[0]+22,p[1]-22);ctx.lineTo(p[0]+38,p[1]-22);ctx.fill();});});
       add(960,()=>person(545,955,{body:'#5bc0be',cap:'#ffc2d4',pat:'dots',skin:SKINS[0],seed:9}));
     }else txt('Coming soon',546,930,11,'rgba(90,90,100,.5)',700);
@@ -1269,7 +1282,7 @@ function draw(){
     else if(r.st==='ready'){s=covered(r)?'Inducing…':personal(r)?'Ready to induce':'Ready: be there!';bg='#3b82f6';}
     else if(r.st==='hold'){s='Waiting for a bed';bg='#a855f7';}
     else if(r.st==='turnover'){s='Cleaning '+Math.ceil(Math.max(0,r.dur-r.t))+'s';}
-    else if(r.st==='incoming'){const pre=!r.flight&&(!r.pat||r.pat.mode==='bay');s=pre?'Waiting for pre-op':'Setting up';bg=pre?'#14b8a6':'#f59e0b';}
+    else if(r.st==='incoming'){const pre=!r.flight&&(!r.pat||r.pat.mode==='bay'),blk=r.pat&&r.pat.blk;s=blk?'Nerve block':pre?'Waiting for pre-op':'Setting up';bg=blk?'#2fbf71':pre?'#14b8a6':'#f59e0b';}
     else{s='Open';bg='#94a3b8';}
     chip(c[0],c[1],s,bg);
     if(r.st==='case'){ctx.fillStyle='rgba(255,255,255,.7)';rr(c[0]-30,c[1]+12,60,4,2);ctx.fill();ctx.fillStyle='#16a34a';rr(c[0]-30,c[1]+12,60*Math.min(1,r.t/r.dur),4,2);ctx.fill();}
@@ -1301,6 +1314,7 @@ function drawActor(a){
   }else if(a.type==='patient'){
     if(a.mode==='stretcher')stretcher(a.x,a.y,a);
     else if(a.mode==='bed'){const b=BEDS[a.pool][a.bed];patientBody(b[0],b[1]-4,a,true);if(a.ready)chip(b[0],b[1]-38,'Ready ✓','#16a34a',8);else if(Math.sin(gameT*2+a.id)>0.6)txt('z',b[0]+10,b[1]-24-((gameT*8)%6),10,'#6b88b8',800);}
+    else if(a.mode==='blk'){}
     else if(a.mode==='bay'){patientBody(a.x,a.y-4,a,true);if(a.cleared){circ(a.x+14,a.y-32,8,'#ffffff');circ(a.x+14,a.y-32,6.8,'#2fbf71');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x+10.5,a.y-32);ctx.lineTo(a.x+13,a.y-29.5);ctx.lineTo(a.x+17.5,a.y-35);ctx.stroke();}else if(visible(a.x-20,a.y-60,40,40)){fillRR(a.x+6,a.y-40,16,19,3,'#ffffff');ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;rr(a.x+6,a.y-40,16,19,3);ctx.stroke();fillRR(a.x+10,a.y-42,8,4,1.5,'#7f8c8d');for(let i=0;i<3;i++)fillRR(a.x+9,a.y-35+i*4.5,10,1.6,0.8,'#b2bec3');}}
     else if(a.mode==='walk')person(a.x,a.y,{body:'#bfe0f5',cap:'#dfeefa',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id});
   }else if(a.type==='staff'){
