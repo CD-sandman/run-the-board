@@ -21,6 +21,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe3d8;overscroll-behavior:none}
 body{font:16px/1.3 "Baloo 2",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{touch-action:manipulation}
 #top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);display:flex;gap:7px;align-items:center;pointer-events:none;z-index:5}
 .pill{background:linear-gradient(#fff,#eef3fa);border-radius:999px;padding:3px 13px 1px;box-shadow:0 3px 0 #b9c6d8,0 6px 14px rgba(20,40,80,.18);font-weight:800;font-size:22px;white-space:nowrap;display:flex;align-items:center;gap:6px;color:var(--ink)}
 .pill.sm{font-size:14px;padding:4px 10px 2px;font-weight:700}
@@ -1871,6 +1872,11 @@ function startGame(){
   spawnSurgeon('c');for(const k in spawnT)spawnT[k]=1.2;
   PADS=padSpots();updateHud();
 }
+// iPhones sometimes swallow taps on buttons over the game: act on the finger lifting, once per tap
+let lastTapT=-1e9,lastTapB=null;
+document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!b.onclick||b.disabled)return;const t=performance.now();if(b===lastTapB&&t-lastTapT<250)return;lastTapT=t;lastTapB=b;b.onclick(e);},true);
+document.addEventListener('click',e=>{if(performance.now()-lastTapT<700){e.stopPropagation();e.preventDefault();}},true); // swallow the phone's late click so it can't hit what just appeared
+addEventListener('visibilitychange',()=>{joy.on=false;joy.id=null;});
 $('go').textContent=S.started?'Back to work':'Start the day';
 $('go').onclick=()=>{audioInit();$('title').hidden=true;S.started=true;save();};
 $('mb').onclick=()=>{$('menu').hidden=false;$('mmain').hidden=false;$('mconf').hidden=true;$('mxfer').hidden=true;$('xload').dataset.sure='';$('xload').textContent='Load pasted save';$('snd').textContent='Sound: '+(S.sound?'on':'off');$('upl').innerHTML=upcomingHTML();};
