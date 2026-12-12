@@ -1111,6 +1111,13 @@ function drawRoomFloor(r){
   }else if((r.st==='ready'||r.st==='closing')&&r.prog>0){ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(d.cx,ty+32,16,-Math.PI/2,-Math.PI/2+r.prog*6.2832);ctx.stroke();}
 }
 
+function bloodCooler(x,y){shadow(x,y+12,11,4);fillRR(x-10,y-12,20,24,4,'#dfe6e9');fillRR(x-8,y-10,16,14,2,'#bfe3ff');for(let k=0;k<3;k++)fillRR(x-6+k*4.5,y-8,3.2,9,1,['#c0392b','#f6c95b','#c0392b'][k]);fillRR(x-8,y+6,16,3,1,'#b2bec3');txt('BLOOD',x,y+18,5.5,'#7f1d1d',800);}
+function rapidInfuser(x,y){shadow(x,y+12,9,3);fillRR(x-1.5,y-16,3,28,1,'#8b99ad');fillRR(x-9,y-12,18,13,3,'#e8edf2');circ(x-4,y-5.5,3.4,'#c0392b');fillRR(x+1,y-9,6,7,1.5,'#1b2230');fillRR(x-5,y-28,7,11,2,'rgba(192,57,43,.85)');fillRR(x+1,y-27,6,10,2,'rgba(255,255,255,.85)');txt('INFUSER',x,y+18,5.2,'#5b6b88',800);}
+function cellSaver(x,y){shadow(x,y+14,12,4);fillRR(x-10,y-6,20,20,4,'#b8c3d1');fillRR(x-9,y-7,18,16,4,'#eef2f7');circ(x-3,y+1,4.5,'rgba(192,57,43,.8)');fillRR(x+2,y-4,6,9,2,'#273142');txt('CELL SAVER',x,y+20,5,'#5b6b88',800);}
+function tegMachine(x,y,on){shadow(x,y+10,12,4);fillRR(x-12,y-2,24,12,3,'#c8d2de');fillRR(x-11,y-3,22,10,3,'#eef2f7');for(let k=0;k<4;k++)circ(x-7+k*4.6,y+2,1.6,'#8b99ad');
+  fillRR(x-12,y-18,24,15,2,'#1b2230');const ph=on?(gameT*0.15)%1:1,cx0=x-10,cy=y-10.5;ctx.strokeStyle='#3ee07a';ctx.lineWidth=0.9;
+  for(const sg of [1,-1]){ctx.beginPath();for(let i=0;i<=40*ph;i++){const t=i/40,amp=t<0.18?0:Math.min(1,(t-0.18)*2.6)*(t>0.75?Math.max(0.35,1-(t-0.75)*2.6):1);const yy=cy-sg*amp*5.5;if(i)ctx.lineTo(cx0+t*20,yy);else ctx.moveTo(cx0,yy);}ctx.stroke();}
+  txt('TEG',x,y+17,5.5,'#5b6b88',800);}
 function echoCart(x,y,r){
   const on=r.st==='case'||r.st==='closing';
   if(on&&r.pat&&r.pat.mode==='table'){ctx.strokeStyle='rgba(61,70,86,.7)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+12,y-2);ctx.quadraticCurveTo(x+22,y-50,r.d.cx-6,r.d.ty+86);ctx.stroke();}
@@ -1176,9 +1183,12 @@ function roomFurniture(r){
   if(has('tee')&&(k==='cardiac'||k==='hybrid'))add(ty+178,()=>echoCart(d.cx-42,ty+178,r));
   if(has('ecmo')&&d.id==='hearttx')add(ty+164,()=>ecmoCart(d.cx+50,ty+150,r));
   if(d.id==='trauma'){
-    add(ty+172,()=>{const x=d.cx-48,y=ty+160;shadow(x,y+12,11,4);fillRR(x-10,y-12,20,24,4,'#dfe6e9');fillRR(x-8,y-10,16,14,2,'#bfe3ff');for(let k=0;k<3;k++)fillRR(x-6+k*4.5,y-8,3.2,9,1,'#c0392b');fillRR(x-8,y+6,16,3,1,'#b2bec3');txt('BLOOD',x,y+18,5.5,'#7f1d1d',800);});
-    add(ty+172,()=>{const x=d.cx-24,y=ty+160;shadow(x,y+12,9,3);fillRR(x-1.5,y-16,3,28,1,'#8b99ad');fillRR(x-9,y-12,18,13,3,'#e8edf2');circ(x-4,y-5.5,3.4,'#c0392b');fillRR(x+1,y-9,6,7,1.5,'#1b2230');fillRR(x-5,y-28,7,11,2,'rgba(192,57,43,.85)');fillRR(x+1,y-27,6,10,2,'rgba(255,255,255,.85)');txt('INFUSER',x,y+18,5.2,'#5b6b88',800);});
-    add(ty+164,()=>{const x=d.cx+50,y=ty+150;shadow(x,y+14,12,4);fillRR(x-10,y-6,20,20,4,'#b8c3d1');fillRR(x-9,y-7,18,16,4,'#eef2f7');circ(x-3,y+1,4.5,'rgba(192,57,43,.8)');fillRR(x+2,y-4,6,9,2,'#273142');txt('CELL SAVER',x,y+20,5,'#5b6b88',800);});
+    add(ty+172,()=>bloodCooler(d.cx-48,ty+160));add(ty+172,()=>rapidInfuser(d.cx-24,ty+160));
+    add(ty+164,()=>cellSaver(d.cx+50,ty+150));
+  }
+  if(d.id==='liver'){
+    add(ty+172,()=>tegMachine(d.cx-46,ty+162,r.st==='case'||r.st==='closing'));add(ty+172,()=>rapidInfuser(d.cx-22,ty+160));
+    add(ty+120,()=>bloodCooler(d.cx+54,ty+108));add(ty+164,()=>cellSaver(d.cx+52,ty+152));
   }
   if(r.cash>0&&!MOD.auto)add(ty+20,()=>cashPile(d.cx+46,ty+16,r.cashN));
 }

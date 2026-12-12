@@ -160,6 +160,7 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 - **Resus to OR:** after the airway, if the Trauma OR is empty, about 1 in 3 patients go straight there as an emergent case with a trauma surgeon (no board line, no pre-op; flight patients still pay double). Otherwise they go to the ICU. Nothing ever waits on this.
 - **Every trauma patient goes through the resus bay first** once it is bought: the old helicopter-straight-to-the-OR shortcut only runs before the resus bay exists.
 - **Trauma OR:** blood cooler and rapid infuser in the bottom-left corner, a cell saver on the right, "ALWAYS READY" above the room name. The head of the bed stays clear.
+- **Liver transplant room looks:** TEG/ROTEM machine with a tracing that draws itself during the case and a rapid infuser (bottom-left), a blood cooler (red cells, plasma, platelets) and a cell saver on the right. Veno-venous bypass skipped. **A blood bank / MTP or TEG upgrade was discussed and skipped** by the owner.
 - **Rejected by the owner:** trauma upgrades (video laryngoscope, MTP/rapid infuser pay bump, cell saver bonus, activation-level pay). Not for step 1 and not planned for step 2; only if the owner brings it up again.
 
 ## Step 2 plan (not built yet)
