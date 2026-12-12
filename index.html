@@ -130,7 +130,7 @@ const BLD={
   a:{id:'a',y0:Y_A,name:'Academic medical center',exit:[-55,Y_A+150],spawn:'side',home:[340,Y_A+1110],boardBy:'chief',boardLab:'Chief resident',gate:'merger'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0;b.board={x:382,y:y+14,w:176,h:62,px:470,py:y+118};b.q0=[370,y+188];b.preop=[[48,y+198],[108,y+198],[168,y+198]];b.clearPad=[218,y+128];});
-BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[420,Y_A+896];
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',req2:'partner1b',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -352,7 +352,7 @@ function route(x,y,tx,ty){
 const BEDS={
   c:[[70,690],[225,690],[70,825],[225,825],[70,960],[225,960]],
   h:[[70,Y_H+690],[225,Y_H+690],[70,Y_H+790],[225,Y_H+790],[70,Y_H+890],[225,Y_H+890],[70,Y_H+985],[225,Y_H+985]],
-  a:[[50,Y_A+1000],[118,Y_A+1000],[186,Y_A+1000],[254,Y_A+1000],[50,Y_A+1095],[118,Y_A+1095],[186,Y_A+1095],[254,Y_A+1095]],
+  a:[[45,Y_A+1000],[100,Y_A+1000],[205,Y_A+1000],[260,Y_A+1000],[45,Y_A+1095],[100,Y_A+1095],[205,Y_A+1095],[260,Y_A+1095]],
   icu:[[50,Y_A+1215],[118,Y_A+1215],[186,Y_A+1215],[254,Y_A+1215],[50,Y_A+1310],[118,Y_A+1310],[186,Y_A+1310],[254,Y_A+1310]],
 };
 const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1255],[630,Y_A+1255]]};
@@ -1152,7 +1152,7 @@ function decorBuilding(b){
   if(visible(pa.x,pa.y,pa.w,pa.h)){
     txt('PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
     drawBeds(b.id,MOD.beds[b.id]);
-    const bd=BEDS[b.id],nN=Math.floor(MOD.beds[b.id]/2);for(let i=0;i<nN;i++){const L=bd[i*2],Rt=bd[i*2+1];const nx=b.id==='a'?(i<2?84+136*i:84+136*(i-2)):148,ny=b.id==='a'?(i<2?L[1]+48:L[1]+48):L[1]+14;if(b.id==='a'&&i>=2)continue;add(ny,()=>person(nx,ny,{body:'#7cc4ff',cap:['#ffd166','#ff9ff3','#81ecec','#a29bfe'][i%4],pat:'dots',skin:SKINS[(i*2+2)%6],seed:5+i}));}
+    const bd=BEDS[b.id],nN=Math.floor(MOD.beds[b.id]/2);for(let i=0;i<nN;i++){const L=bd[i*2],Rt=bd[i*2+1];const nx=b.id==='a'?(i<2?72+160*i:72):148,ny=b.id==='a'?(i<2?L[1]+48:L[1]+48):L[1]+14;if(b.id==='a'&&i>=2)continue;add(ny,()=>person(nx,ny,{body:'#7cc4ff',cap:['#ffd166','#ff9ff3','#81ecec','#a29bfe'][i%4],pat:'dots',skin:SKINS[(i*2+2)%6],seed:5+i}));}
   }
   const pp=b.pacuPad;if(open&&visible(pp[0]-30,pp[1]-30,60,60)){const n=readyIn(b.id).length;padDraw(pp[0],pp[1],n?'#7c8cf0':'#b9c4d2',pacuProg[b.id],n?'pulse':'idle');txt('Post-op',pp[0],pp[1],10,'#fff',800);badge(pp[0]+19,pp[1]-15,n);}
 }
