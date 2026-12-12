@@ -1332,7 +1332,8 @@ function drawActor(a){
     person(a.x,a.y,{body:a.body,cap:a.cap,pat:'stripes',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id,coat:a.coat,badge:'#dfe6e9'});
     txt(a.lab,a.x,a.y+10,8.5,'#1e3a5f',800);
   }else if(a.type==='tech'||a.type==='evs'){
-    person(a.x,a.y,{body:a.type==='tech'?'#8a9bb0':'#6ab04c',cap:a.type==='tech'?'#a3e635':'#f6e58d',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id});
+    person(a.x,a.y,{body:a.type==='tech'?'#8a9bb0':'#6ab04c',cap:a.type==='tech'?'#a3e635':'#2e86de',pat:a.type==='tech'?null:'dots',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id});
+    txt(a.type==='tech'?'Anesthesia tech':'EVS',a.x,a.y+10,8.5,'#1e3a5f',800);
     if(!a.mov&&a.busy)for(let i=0;i<3;i++)circ(a.x+12+Math.sin(gameT*9+i)*4,a.y-4-i*5,2,'rgba(140,200,255,.7)');
   }
 }
