@@ -1132,7 +1132,7 @@ function tourniquet(x,y,r){const on=r.st==='case'&&r.pat&&r.pat.mode==='table';
   txt('TOURNIQUET',x,y+18,5,'#5b6b88',800);}
 function cathControl(r){
   const Y=Y_A+956,on=r.st==='case'||r.st==='closing';
-  add(Y,()=>{ctx.fillStyle='rgba(40,55,80,.07)';ctx.fillRect(572,Y,136,194);txt('Control room',662,Y+150,9,'rgba(40,90,85,.55)',800);});
+  add(Y,()=>{ctx.fillStyle='rgba(40,55,80,.07)';ctx.fillRect(572,Y,136,194);txt('Control room',652,Y+166,9,'rgba(40,90,85,.55)',800);});
   // glass wall with a door gap at the bottom
   add(Y+146,()=>{const x=566;ctx.fillStyle='rgba(170,215,245,.55)';ctx.fillRect(x,Y-22,6,168);ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(x+1,Y-18,1.5,40);ctx.fillRect(x+1,Y+40,1.5,26);ctx.fillRect(x+1,Y+96,1.5,30);fillRR(x-1,Y+138,8,8,2,'#b4c2d4');});
   // desk along the glass with monitors
@@ -1142,6 +1142,23 @@ function cathControl(r){
       else{ctx.strokeStyle=k?'#45d7ff':'#39ff88';ctx.lineWidth=0.9;ctx.beginPath();for(let j=0;j<13;j++){const yy=my+11-(on?Math.sin(j*0.9+gameT*4+k)*3:0);if(j)ctx.lineTo(582+j,yy);else ctx.moveTo(582,yy);}ctx.stroke();}}});
   // two cath lab techs at the desk
   [[612,Y+58,'#7f8fa6','#a3cbe8',SKINS[1]],[612,Y+106,'#7f8fa6','#f7c6a3',SKINS[3]]].forEach((t,i)=>{add(t[1]+2,()=>{shadow(t[0],t[1]+2,9,4);circ(t[0],t[1]-2,7,'#56606f');});add(t[1],()=>person(t[0],t[1]-2,{body:t[2],cap:t[3],pat:'dots',skin:t[4],mov:false,ph:0,dir:-1,seed:60+i}));});
+  // catheter / stent supply wall against the right wall
+  add(Y+140,()=>{const x=680;fillRR(x,Y+52,24,88,3,'#b9c4d2');fillRR(x+1,Y+54,22,84,2,'#e9eef4');
+    const cols=['#2e86de','#e67e22','#6ab04c','#e84393','#f1c40f','#00b894','#a29bfe'];
+    for(let row=0;row<5;row++){ctx.fillStyle='#b9c4d2';ctx.fillRect(x+1,Y+70+row*16,22,1.5);for(let k=0;k<4;k++)fillRR(x+2.5+k*5,Y+57+row*16,4,12,1,cols[(row*3+k)%cols.length]);}
+    txt('CATHS · STENTS',x+12,Y+146,4.6,'#5b6b88',800);});
+  // wall screen: coronary angiogram, contrast fills the arteries during the case
+  add(Y+46,()=>{const x=648,y=Y+8,w=56,h=38;fillRR(x-2,y-2,w+4,h+4,4,'#5b6b88');fillRR(x,y,w,h,2,'#0d1117');
+    const g=ctx.createRadialGradient(x+w/2,y+h/2,3,x+w/2,y+h/2,26);g.addColorStop(0,on?'#8a9099':'#2a2f37');g.addColorStop(1,on?'#3c424b':'#171b21');ctx.fillStyle=g;ctx.fillRect(x+1,y+1,w-2,h-2);
+    if(on){const f=(gameT*0.45)%1,fill=Math.min(1,f*1.6),fade=f>0.8?1-(f-0.8)/0.2:1;
+      const segs=[[[x+14,y+8],[x+22,y+12]],[[x+22,y+12],[x+34,y+20],[x+42,y+33]],[[x+22,y+12],[x+20,y+22],[x+26,y+33]],[[x+34,y+20],[x+44,y+18]],[[x+20,y+22],[x+12,y+28]]];
+      ctx.lineCap='round';ctx.lineJoin='round';
+      segs.forEach((sg,i)=>{const t0=i===0?0:i<3?0.2:0.55,lf=Math.max(0,Math.min(1,(fill-t0)/(1-t0)));if(lf<=0)return;
+        ctx.strokeStyle='rgba(18,20,24,'+(0.9*fade)+')';ctx.lineWidth=i<3?2.4:1.6;ctx.beginPath();ctx.moveTo(sg[0][0],sg[0][1]);
+        let tot=0;for(let k=1;k<sg.length;k++)tot+=Math.hypot(sg[k][0]-sg[k-1][0],sg[k][1]-sg[k-1][1]);let left=tot*lf;
+        for(let k=1;k<sg.length&&left>0;k++){const dx=sg[k][0]-sg[k-1][0],dy=sg[k][1]-sg[k-1][1],L=Math.hypot(dx,dy),q=Math.min(1,left/L);ctx.lineTo(sg[k-1][0]+dx*q,sg[k-1][1]+dy*q);left-=L;}ctx.stroke();});
+      ctx.lineCap='butt';ctx.lineJoin='miter';ctx.strokeStyle='rgba(200,205,212,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+4,y+2);ctx.lineTo(x+14,y+8);ctx.stroke();}
+    else txt('ANGIO',x+w/2,y+h/2+1,6,'#5b6b88',800);});
   // lead apron rack and contrast injector in the procedure room
   add(Y+184,()=>{const x=404,y=Y+172;shadow(x,y+10,12,3);fillRR(x-12,y-26,24,3,1,'#8b99ad');fillRR(x-1.5,y-26,3,36,1,'#8b99ad');['#2e86de','#e67e22','#6ab04c'].forEach((c,k)=>fillRR(x-11+k*8,y-23,7,18,2,c));txt('LEAD',x,y+16,5,'#5b6b88',800);});
   add(Y+176,()=>{const x=540,y=Y+164;shadow(x,y+12,8,3);fillRR(x-1.5,y-12,3,24,1,'#8b99ad');fillRR(x-7,y-20,14,10,3,'#e8edf2');fillRR(x-3,y-27,6,9,2,'rgba(200,230,255,.9)');circ(x,y-15,2,on?'#2fbf71':'#94a3b8');txt('INJECTOR',x,y+18,5,'#5b6b88',800);});
