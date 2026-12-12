@@ -1085,7 +1085,6 @@ function drawRoomFloor(r){
   const lit=r.st==='case'||r.st==='closing';
   if(lit&&d.kind!=='endo'&&d.kind!=='cathlab'){const g=ctx.createRadialGradient(d.cx,ty+115,4,d.cx,ty+115,70);g.addColorStop(0,'rgba(255,246,200,.55)');g.addColorStop(1,'rgba(255,246,200,0)');ctx.fillStyle=g;ctx.fillRect(d.cx-75,ty+40,150,150);}
   txt(d.name,d.cx,ty+204,13,'rgba(40,90,85,.55)',800);
-  if(d.id==='trauma')txt('ALWAYS READY',d.cx,ty+190,7,'rgba(192,57,43,.7)',800);
   shadow(d.cx+48,ty+198,18,5);fillRR(d.cx+30,ty+180,36,18,4,'#9fb0c4');fillRR(d.cx+31,ty+179,34,15,4,'#4f8fd8');
   ctx.strokeStyle='#e8eef5';ctx.lineWidth=1.3;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(d.cx+36+i*7,ty+182);ctx.lineTo(d.cx+38+i*7,ty+191);ctx.stroke();}
   shadow(d.cx,ty+156,22,6);
@@ -1190,6 +1189,7 @@ function roomFurniture(r){
   if(k==='cs')add(ty+92,()=>warmer(d.cx+50,ty+76,r.st==='turnover'||r.st==='hold'));
   if(k==='transplant')add(ty+90,()=>cooler(d.cx+46,ty+76));
   if(has('tee')&&(k==='cardiac'||k==='hybrid'))add(ty+178,()=>echoCart(d.cx-42,ty+178,r));
+  if(d.id==='hearttx'&&(r.st==='case'||r.st==='closing'))add(ty+128,()=>cooler(d.cx-50,ty+116));
   if(has('ecmo')&&d.id==='hearttx')add(ty+164,()=>ecmoCart(d.cx+50,ty+150,r));
   if(d.id==='trauma'){
     add(ty+172,()=>bloodCooler(d.cx-48,ty+160));add(ty+172,()=>rapidInfuser(d.cx-24,ty+160));
