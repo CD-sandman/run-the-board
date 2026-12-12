@@ -156,11 +156,11 @@ const ROOMDEFS=[
   {id:'neuro',name:'Neuro',spec:'neuro',unlock:'neuro',kind:'neuro',b:'a',row:0,i:1,staff:'res',team:'neuro'},
   {id:'heart',name:'Heart room',spec:'cardiac',unlock:'heart',kind:'cardiac',b:'a',row:0,i:2,staff:'res',team:'card'},
   {id:'tavr',name:'TAVR room',spec:'tavr',unlock:'tavr',kind:'hybrid',b:'a',row:0,i:3,staff:'res',team:'card'},
-  {id:'trauma',name:'Trauma OR',spec:'trauma',unlock:'trauma',kind:'or',b:'a',row:1,i:0,staff:'res',team:'trauma'},
+  {id:'trauma',name:'Trauma OR',spec:'trauma',unlock:'trauma',kind:'or',b:'a',row:1,i:2,staff:'res',team:'trauma'},
   {id:'liver',name:'Liver tx',spec:'liver',unlock:'liver',kind:'transplant',b:'a',row:1,i:1,staff:'fel',team:'tx'},
-  {id:'kidney',name:'Kidney tx',spec:'kidney',unlock:'kidney',kind:'transplant',b:'a',row:1,i:2,staff:'res',team:'tx'},
+  {id:'kidney',name:'Kidney tx',spec:'kidney',unlock:'kidney',kind:'transplant',b:'a',row:1,i:0,staff:'res',team:'tx'},
   {id:'hearttx',name:'Heart/lung tx',spec:'hearttx',unlock:'hearttx',kind:'cardiac',b:'a',row:1,i:3,staff:'fel',team:'card'},
-  {id:'cath',name:'Cath lab',spec:'cath',unlock:'cath',kind:'cathlab',b:'a',bay:{cx:452,ty:Y_A+944,area:'a_cath'},staff:'crna',team:'card'},
+  {id:'cath',name:'Cath lab',spec:'cath',unlock:'cath',kind:'cathlab',b:'a',bay:{cx:452,ty:Y_A+944,area:'a_cath'},staff:'res',team:'card'},
   {id:'acsec',name:'C-section',spec:'ob',unlock:'acsec',kind:'cs',b:'a',bay:{cx:452,ty:Y_A+1372,area:'a_ld'},staff:'res',team:'oba'},
 ];
 const ROW_TY={c:[290],h:[Y_H+290],a:[Y_A+290,Y_A+617]};
@@ -543,7 +543,7 @@ function ensureTeams(instant){
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
 function mdPad(r){return [r.d.cx,r.d.ty+32];}
-function spotPad(s){return s.k==='resus'?[s.x,s.y-50]:[s.x-40,s.y];}
+function spotPad(s){return s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
 function updateDirectors(){
   for(const a of actors){
     if(a.type!=='md')continue;
@@ -650,6 +650,14 @@ function epiResTick(){
   if(a.spot&&a.spot.st!=='need'){a.spot=null;goTo(a,EPI_HOME[0],EPI_HOME[1],null,20);}
   if(!a.spot){const s=spots.find(q=>q.k==='labor_a'&&q.st==='need');if(s){a.spot=s;goTo(a,Math.min(s.x+26,698),s.y+6,null,20);}}
 }
+// trauma resus bay: a resident intubates at the head of the stretcher (the trauma attending or you must be present on the pad)
+const RESUS_HOME=[565,Y_A+1222];
+function resusResTick(){
+  if(!has('resus'))return;let a=actors.find(x=>x.type==='resusres');
+  if(!a)a=actor('resusres',RESUS_HOME[0],RESUS_HOME[1],{speed:140,skin:rskin(),spot:null});
+  if(a.spot&&!(a.spot.st==='need'||a.spot.st==='arriving')){a.spot=null;goTo(a,RESUS_HOME[0],RESUS_HOME[1],null,20);}
+  if(!a.spot){const s=spots.find(q=>q.k==='resus'&&(q.st==='need'||q.st==='arriving'));if(s){a.spot=s;goTo(a,s.x,s.y-46,null,20);}}
+}
 function ensureSpots(){
   const want=[];
   if(has('epicart'))want.push(['labor_h','obh','h']);
@@ -670,7 +678,7 @@ function blockTick(s,dt){
   }
 }
 function spotTick(dt){
-  epiResTick();
+  epiResTick();resusResTick();
   for(const s of spots){
     if(s.k==='block'){blockTick(s,dt);continue;}
     s.t-=dt;const resus=s.k==='resus';
@@ -850,9 +858,9 @@ function coverageHTML(){
   else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. Ratio '+(mine.some(r=>r.d.staff==='res'||r.d.staff==='fel')?mine.length+':2 max':mine.length+' of 4')+'.':'Not covering any room. Step in anywhere to help!']);
   for(const t in TEAMS){const T=TEAMS[t];const rs=teamRooms(t).filter(r=>bOpen(r.d.b));if(!rs.length&&!(T.resus&&has('resus')))continue;
     const n=actors.filter(a=>a.type==='md'&&a.team===t).length;
-    const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay');
+    const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay (resident)');
     if(T.req&&!has(T.req)){rows.push([T.lab+' (not hired yet)','Until then you cover: '+rs.map(roomLine).join(', ')]);continue;}
-    const tr0=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr0,tr=tr0+(T.labor==='a'&&has('aepi')?1:0);
+    const tr0=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr0,tr=tr0+(T.labor==='a'&&has('aepi')?1:0)+(T.resus&&has('resus')?1:0);
     rows.push([T.lab+(n>1?'s ×'+n:''),rs.map(roomLine).concat(extra).join(', ')+'. '+(tr?tr+' trainee'+(tr>1?'s':''):'')+(tr&&cr?' + ':'')+(cr?cr+' CRNA/AA':'')+' → '+n+' attending'+(n>1?'s':'')+'.']);}
   rows.push(['PACU post-op checks',Object.values(BLD).filter(b=>bOpen(b.id)).map(b=>b.name+': '+(pacuCovered(b.id)?'attendings':'you')).join(' · ')+'. ICU patients transfer on their own.']);
   const boards=Object.values(BLD).filter(b=>bOpen(b.id)).map(b=>b.name+': '+(has(b.boardBy)?b.boardLab:'you')).join(' · ');
@@ -1405,7 +1413,7 @@ function resusDecor(rs){
     // boom monitor
     add(p[1]-30,()=>{shadow(p[0]+42,p[1]-14,10,4);fillRR(p[0]+34,p[1]-36,18,22,3,'#d9e0ea');fillRR(p[0]+33,p[1]-46,20,12,2,'#1b2230');ctx.strokeStyle='#3ee07a';ctx.lineWidth=0.9;ctx.beginPath();for(let k=0;k<=16;k++){const q=((k/16)+gameT*0.8)%1;const e=q>0.9&&q<0.95?-3:0;if(k)ctx.lineTo(p[0]+35+k,p[1]-40+e);else ctx.moveTo(p[0]+35,p[1]-40+e);}ctx.stroke();});
     // airway cart with video laryngoscope at the head
-    add(p[1]-24,()=>{const x=p[0]-40,y=p[1]-30;shadow(x,y+12,9,3);fillRR(x-8,y-6,16,18,3,'#3b6fb6');fillRR(x-8,y-6,16,4,2,'#5b8fd6');ctx.fillStyle='#24456f';ctx.fillRect(x-6,y+1,12,1);ctx.fillRect(x-6,y+6,12,1);fillRR(x-4,y-14,9,8,1.5,'#1b2230');fillRR(x-3,y-13,7,5,1,'#7fdbff');});
+    add(p[1]-24,()=>{const x=p[0]+22,y=p[1]-30;shadow(x,y+12,9,3);fillRR(x-8,y-6,16,18,3,'#3b6fb6');fillRR(x-8,y-6,16,4,2,'#5b8fd6');ctx.fillStyle='#24456f';ctx.fillRect(x-6,y+1,12,1);ctx.fillRect(x-6,y+6,12,1);fillRR(x-4,y-14,9,8,1.5,'#1b2230');fillRR(x-3,y-13,7,5,1,'#7fdbff');});
     // team crowding in while a patient is in the bay
     if(s){const inT=s.st==='need'?Math.min(1,(gameT-(s.needT||0))/1.2):0,outT=s.st!=='need'&&s.leaveT?(gameT-s.leaveT)/1.2:2;
       let f=s.st==='need'?inT:(outT<1?1-outT:0);
@@ -1454,7 +1462,7 @@ function draw(){
   DL.sort((a,b)=>a.y-b.y);for(const d of DL)d.f();DL=[];
   rooms.forEach(r=>{if(roomOpen(r)&&r.d.kind!=='endo'&&r.d.kind!=='cathlab'&&visible(r.d.x0,r.d.ty,150,240))lights(r);});
   helicopter();
-  for(const a of actors){const L=a.type==='md'||a.type==='board'||a.type==='preop'?a.lab:a.type==='epires'?'Resident':a.type==='staff'?STAFF_LABEL[a.kind]:a.type==='tech'?'Anesthesia tech':a.type==='evs'?'EVS':null;
+  for(const a of actors){const L=a.type==='md'||a.type==='board'||a.type==='preop'?a.lab:a.type==='epires'||a.type==='resusres'?'Resident':a.type==='staff'?STAFF_LABEL[a.kind]:a.type==='tech'?'Anesthesia tech':a.type==='evs'?'EVS':null;
     if(!L||!visible(a.x-60,a.y-10,120,30))continue;ctx.font='800 8.5px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
     ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(L,a.x,a.y+10);ctx.fillStyle='#1e3a5f';ctx.fillText(L,a.x,a.y+10);}
 
@@ -1509,7 +1517,7 @@ function drawActor(a){
     const r=a.room,sit=r&&r.st==='case'&&!a.path.length,col=STAFF_COL[a.kind];
     if(sit){shadow(a.x,a.y+2,9,4);circ(a.x,a.y-2,7,'#56606f');}
     person(a.x,sit?a.y-2:a.y,{body:col[0],cap:col[1],pat:'dots',skin:a.skin,mov:a.mov,ph:a.ph,dir:1,seed:a.id,mask:!a.path.length,coat:a.kind==='res'||a.kind==='fel'});
-  }else if(a.type==='epires'){
+  }else if(a.type==='epires'||a.type==='resusres'){
     person(a.x,a.y,{body:STAFF_COL.res[0],cap:STAFF_COL.res[1],pat:'dots',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id,coat:true,mask:!!a.spot&&!a.path.length});
   }else if(a.type==='md'){
     person(a.x,a.y,{body:'#24396b',cap:a.cap,pat:'stripes',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id,badge:'#dfe6e9'});
