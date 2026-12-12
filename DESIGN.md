@@ -188,6 +188,13 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 - Target ~130 upgrades total (the owner is open to more). Same pattern in every new area: hands-on first, a doctor or team automates it mid-area.
 - Other ideas discussed: per-specialty pairs of rooms for subspecialty attendings.
 
+## Children's hospital (phase two, chunk 1, built 2026-12-12)
+- **Where:** a fourth building (id `k`) to the right of the academic center (x offset KX=860, same top as the academic center), reached by a skybridge from the academic lobby's east wall (gate upgrade `kids`, pad at the academic lobby's east door). Surgeons arrive from the right side. The camera and movement bounds widen once it opens.
+- **Layout:** lobby (board, pre-op bays with parents, welcome desk, Department office, balloons); row 1: Peds OR 1 (ENT), Peds OR 2 (general/urology), Peds dental, Peds spine; row 2: MRI suite, Peds heart, Peds cath, anesthesia workroom; lower floor: PACU (4, then 8 beds), PICU (8 beds), NICU (8 incubators), family playroom.
+- **Staffing:** Peds attending 1 (bought) covers the OR 1 and OR 2 residents; Peds attending 2 arrives with the spine OR and covers spine (resident, a fellow after the fellowship), MRI (CRNA) and dental (CRNA); the peds cardiac attending arrives with the heart room and covers the fellow, the cath AA and the NICU CRNA. You cover rooms until their attending exists.
+- **Jobs and effects:** mask inductions in every peds room; kids are small; parents sit with them in pre-op and PACU and walk them in with parent-present induction (quicker inductions); child life specialist halves surgeon mood loss in the building and opens the playroom; caudal blocks are placed by the resident after induction for hernias, circumcisions and orchiopexies (+30% pay, shorter PACU); scoliosis and heart cases recover in the PICU on their own; NICU bedside PDA ligation now and then: a CRNA goes to the incubator and the peds cardiac attending or you stand on the PDA pad (13 base + 4 time); the workroom brings an anesthesia tech for quicker turnovers; the fellowship makes children's cases 10% faster.
+- **Pacing:** measured from 63 owned with the bot: the first prices (400K to 1.28M) took 4 to 7 minutes each, so prices were lowered to 290K to 600K for about 3 1/2 minutes each (about an hour for the building).
+
 ## Testing approach
 A headless-browser auto-player follows the hint arrow and plays the whole game at high speed. Each change is checked for: zero console errors, no helper frozen or rescued, rooms rarely idle, sensible pacing (first upgrade ~45 s, early upgrades about a minute apart, late ones a few minutes; step 1 total ~2½ hours), plus phone-size screenshots. Prices were set from measured income at each stage.
 
