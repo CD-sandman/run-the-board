@@ -600,10 +600,11 @@ function roomTick(r,dt){
     case 'ready':{
       r.wait+=dt;if(r.wait>3.5&&s&&!s.say&&Math.random()<dt*0.5)say(s,LINES.ready);
       if(here()){r.prog+=dt/MOD.induce;if(onPad(pad[0],pad[1]))sfx('pad');}else r.prog=Math.max(0,r.prog-dt*0.5);
-      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;if(s&&Math.random()<0.5)say(s,LINES.start);sfx('induce');if(s&&r.d.id==='uro'&&has('robot')&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
+      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;r.urine=false;if(s&&Math.random()<0.5)say(s,LINES.start);sfx('induce');if(s&&r.d.id==='uro'&&has('robot')&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
       break;}
     case 'case':{
       r.t+=dt;if(!r.said&&r.t>r.dur*0.55&&s&&Math.random()<0.6){say(s,LINES.closing);r.said=true;}
+      if(r.d.id==='kidney'&&!r.urine&&r.t>r.dur*0.45){r.urine=true;if(s)say(s,"It's making urine!",3);}
       if(r.t>=r.dur){r.st='closing';r.prog=0;r.wait=0;if(s&&s.console){s.console=false;goTo(s,r.d.cx+34,r.d.ty+125,null,20);}}
       break;}
     case 'closing':{
@@ -1228,6 +1229,9 @@ function roomFurniture(r){
     add(ty+164,()=>cellSaver(d.cx+50,ty+152));
   }
   if(d.id==='neuro')add(ty+178,()=>navTower(d.cx-46,ty+166));
+  if(d.id==='kidney'&&r.pat&&r.pat.mode==='table'){const f=r.st==='closing'?1:r.st==='case'?Math.max(0,Math.min(1,(r.t/r.dur-0.45)/0.45)):0;
+    add(ty+176,()=>{const x=d.cx,y=ty+166;ctx.strokeStyle='rgba(200,170,60,.8)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+4,ty+152);ctx.quadraticCurveTo(x+8,y-8,x,y-6);ctx.stroke();
+      fillRR(x-6,y-6,12,15,3,'rgba(235,242,250,.95)');if(f>0){const h=13*f;fillRR(x-5,y+8-h,10,h,2,'#f4d03f');}ctx.strokeStyle='#9aa6b8';ctx.lineWidth=0.8;rr(x-6,y-6,12,15,3);ctx.stroke();});}
   if(d.id==='uro'&&has('robot'))add(ty+180,()=>robotConsole(d.cx-50,ty+170));
   if(d.id==='joints')add(ty+178,()=>tourniquet(d.cx-46,ty+166,r));
   if(d.id==='liver'){
