@@ -1093,7 +1093,10 @@ function drawRoomFloor(r){
   fillRR(d.cx-17,ty+66,34,90,9,'#5b6474');fillRR(d.cx-15,ty+68,30,85,8,'#2d3442');
   const p=r.pat;
   if(p&&p.mode==='table'){
-    const s=p.small?0.8:1;patientHead(d.cx,ty+82,p,s);
+    const s=p.small?0.8:1;
+    if(d.id==='spine'&&p.asleep&&r.st==='case'){fillRR(d.cx-11,ty+72,22,20,6,'#f1f3f6');ctx.strokeStyle='#cfd6df';ctx.lineWidth=1;rr(d.cx-11,ty+72,22,20,6);ctx.stroke();circ(d.cx,ty+82,7.5,'#dfeefa');ctx.fillStyle='#cfe3f5';ctx.beginPath();ctx.arc(d.cx,ty+82,7.5,0.15,Math.PI-0.15);ctx.fill();ctx.fillStyle=p.skin;ctx.fillRect(d.cx-3.5,ty+88,7,4);}
+    else patientHead(d.cx,ty+82,p,s);
+    if(d.id==='neuro'&&p.asleep&&(r.st==='case'||r.st==='closing')){ctx.strokeStyle='#7f8c9d';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(d.cx,ty+82,11.5,Math.PI*0.85,Math.PI*2.15);ctx.stroke();ctx.beginPath();ctx.moveTo(d.cx-11,ty+86);ctx.lineTo(d.cx-13,ty+94);ctx.moveTo(d.cx+11,ty+86);ctx.lineTo(d.cx+13,ty+94);ctx.stroke();[[Math.PI*1.05],[Math.PI*1.5],[Math.PI*1.95]].forEach(a=>circ(d.cx+Math.cos(a[0])*9.5,ty+82+Math.sin(a[0])*9.5,1.6,'#4b5563'));}
     const draped=p.asleep&&d.kind!=='endo'&&d.kind!=='eye'&&d.kind!=='cathlab';
     if(draped){
       ctx.fillStyle=vgrad(ty+94,ty+154,'#6aa8ec','#3f7fcf');rr(d.cx-21,ty+94,42,60,6);ctx.fill();
@@ -1111,6 +1114,12 @@ function drawRoomFloor(r){
   }else if((r.st==='ready'||r.st==='closing')&&r.prog>0){ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(d.cx,ty+32,16,-Math.PI/2,-Math.PI/2+r.prog*6.2832);ctx.stroke();}
 }
 
+function ionmCart(x,y,on){shadow(x,y+10,12,4);fillRR(x-12,y-4,24,14,3,'#c8d2de');fillRR(x-11,y-5,22,11,3,'#eef2f7');fillRR(x-10,y-17,20,12,2,'#1b2230');fillRR(x-12,y-6,24,2,1,'#8b99ad');
+  ctx.lineWidth=0.8;['#3ee07a','#ffd54a','#7fdbff'].forEach((c,k)=>{ctx.strokeStyle=c;ctx.beginPath();for(let i=0;i<=18;i++){const xx=x-9+i,ph=gameT*6+i*0.9+k*2,e=on?Math.sin(ph)*(i%6===0?2:0.7):0;if(i)ctx.lineTo(xx,y-14+k*3.5+e);else ctx.moveTo(xx,y-14+k*3.5+e);}ctx.stroke();});
+  txt('NEUROMONITORING',x,y+16,4.6,'#5b6b88',800);}
+function navTower(x,y){shadow(x,y+12,12,4);fillRR(x-9,y-2,18,14,3,'#c8d2de');fillRR(x-1.5,y-34,3,32,1,'#8b99ad');fillRR(x-14,y-38,28,5,2,'#5b6b88');circ(x-11,y-35.5,3,'#1b2230');circ(x+11,y-35.5,3,'#1b2230');circ(x-11,y-35.5,1.3,'#7fdbff');circ(x+11,y-35.5,1.3,'#7fdbff');
+  fillRR(x-10,y-20,20,13,2,'#1b2230');ctx.fillStyle='#4a5568';ctx.fillRect(x-8,y-18,7,9);ctx.fillRect(x+1,y-18,7,4);ctx.fillRect(x+1,y-13,7,4);ctx.strokeStyle='#ffd54a';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(x-6,y-15);ctx.lineTo(x-3,y-12);ctx.stroke();
+  txt('NAVIGATION',x,y+18,5,'#5b6b88',800);}
 function bloodCooler(x,y){shadow(x,y+12,11,4);fillRR(x-10,y-12,20,24,4,'#dfe6e9');fillRR(x-8,y-10,16,14,2,'#bfe3ff');for(let k=0;k<3;k++)fillRR(x-6+k*4.5,y-8,3.2,9,1,['#c0392b','#f6c95b','#c0392b'][k]);fillRR(x-8,y+6,16,3,1,'#b2bec3');txt('BLOOD',x,y+18,5.5,'#7f1d1d',800);}
 function rapidInfuser(x,y){shadow(x,y+12,9,3);fillRR(x-1.5,y-16,3,28,1,'#8b99ad');fillRR(x-9,y-12,18,13,3,'#e8edf2');circ(x-4,y-5.5,3.4,'#c0392b');fillRR(x+1,y-9,6,7,1.5,'#1b2230');fillRR(x-5,y-28,7,11,2,'rgba(192,57,43,.85)');fillRR(x+1,y-27,6,10,2,'rgba(255,255,255,.85)');txt('INFUSER',x,y+18,5.2,'#5b6b88',800);}
 function cellSaver(x,y){shadow(x,y+14,12,4);fillRR(x-10,y-6,20,20,4,'#b8c3d1');fillRR(x-9,y-7,18,16,4,'#eef2f7');circ(x-3,y+1,4.5,'rgba(192,57,43,.8)');fillRR(x+2,y-4,6,9,2,'#273142');txt('CELL SAVER',x,y+20,5,'#5b6b88',800);}
@@ -1186,6 +1195,13 @@ function roomFurniture(r){
     add(ty+172,()=>bloodCooler(d.cx-48,ty+160));add(ty+172,()=>rapidInfuser(d.cx-24,ty+160));
     add(ty+164,()=>cellSaver(d.cx+50,ty+150));
   }
+  if(d.id==='spine'){
+    const on=r.st==='case'||r.st==='ready'||r.st==='closing';
+    add(ty+176,()=>ionmCart(d.cx-46,ty+164,on));
+    if(on)add(ty+172,()=>person(d.cx-24,ty+170,{body:'#8e7cc3',cap:'#d6c8ff',pat:'dots',skin:'#e0ac69',mov:false,ph:0,dir:-1,seed:41,mask:true}));
+    add(ty+164,()=>cellSaver(d.cx+50,ty+152));
+  }
+  if(d.id==='neuro')add(ty+178,()=>navTower(d.cx-46,ty+166));
   if(d.id==='liver'){
     add(ty+172,()=>tegMachine(d.cx-46,ty+162,r.st==='case'||r.st==='closing'));add(ty+172,()=>rapidInfuser(d.cx-22,ty+160));
     add(ty+120,()=>bloodCooler(d.cx+54,ty+108));add(ty+164,()=>cellSaver(d.cx+52,ty+152));
