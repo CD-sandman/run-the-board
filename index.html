@@ -161,7 +161,7 @@ const ROOMDEFS=[
   {id:'kidney',name:'Kidney tx',spec:'kidney',unlock:'kidney',kind:'transplant',b:'a',row:1,i:2,staff:'res',team:'tx'},
   {id:'hearttx',name:'Heart/lung tx',spec:'hearttx',unlock:'hearttx',kind:'cardiac',b:'a',row:1,i:3,staff:'fel',team:'card'},
   {id:'cath',name:'Cath lab',spec:'cath',unlock:'cath',kind:'cathlab',b:'a',bay:{cx:452,ty:Y_A+944,area:'a_cath'},staff:'crna',team:'card'},
-  {id:'acsec',name:'C-section',spec:'ob',unlock:'acsec',kind:'cs',b:'a',bay:{cx:452,ty:Y_A+1372,area:'a_ld'},staff:'crna',team:'oba'},
+  {id:'acsec',name:'C-section',spec:'ob',unlock:'acsec',kind:'cs',b:'a',bay:{cx:452,ty:Y_A+1372,area:'a_ld'},staff:'res',team:'oba'},
 ];
 const ROW_TY={c:[290],h:[Y_H+290],a:[Y_A+290,Y_A+617]};
 ROOMDEFS.forEach(r=>{
@@ -524,6 +524,7 @@ function teamNeed(t){
   const T=TEAMS[t];if(T.req&&!has(T.req))return 0;
   let w=0,any=false;for(const r of teamRooms(t)){any=true;w+=WEIGHT[r.d.staff];}
   if(T.resus&&has('resus')){any=true;w+=0.5;}
+  if(T.labor==='a'&&has('aepi')){any=true;w+=0.5;} // the epidural resident
   if(!any)return 0;if(T.req)return 1+(T.req2&&has(T.req2)?1:0);return Math.max(1,Math.ceil(w-1e-9));
 }
 function ensureTeams(instant){
@@ -641,6 +642,14 @@ function giveCash(cx,ty,r,pay){
   else{r.cash+=pay.amt;r.cashN=Math.min(r.cashN+1,7);sfx('done');}
 }
 // ----- spots: labor epidurals (OB attending) and trauma resus airways (trauma attending) -----
+// academic L&D: a resident places the labor epidurals (the OB attending or you must be present on the pad)
+const EPI_HOME=[634,Y_A+1462];
+function epiResTick(){
+  if(!has('aepi'))return;let a=actors.find(x=>x.type==='epires');
+  if(!a)a=actor('epires',EPI_HOME[0],EPI_HOME[1],{speed:130,skin:rskin(),spot:null});
+  if(a.spot&&a.spot.st!=='need'){a.spot=null;goTo(a,EPI_HOME[0],EPI_HOME[1],null,20);}
+  if(!a.spot){const s=spots.find(q=>q.k==='labor_a'&&q.st==='need');if(s){a.spot=s;goTo(a,Math.min(s.x+26,698),s.y+6,null,20);}}
+}
 function ensureSpots(){
   const want=[];
   if(has('epicart'))want.push(['labor_h','obh','h']);
@@ -661,6 +670,7 @@ function blockTick(s,dt){
   }
 }
 function spotTick(dt){
+  epiResTick();
   for(const s of spots){
     if(s.k==='block'){blockTick(s,dt);continue;}
     s.t-=dt;const resus=s.k==='resus';
@@ -840,9 +850,9 @@ function coverageHTML(){
   else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. Ratio '+(mine.some(r=>r.d.staff==='res'||r.d.staff==='fel')?mine.length+':2 max':mine.length+' of 4')+'.':'Not covering any room. Step in anywhere to help!']);
   for(const t in TEAMS){const T=TEAMS[t];const rs=teamRooms(t).filter(r=>bOpen(r.d.b));if(!rs.length&&!(T.resus&&has('resus')))continue;
     const n=actors.filter(a=>a.type==='md'&&a.team===t).length;
-    const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push('labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay');
+    const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay');
     if(T.req&&!has(T.req)){rows.push([T.lab+' (not hired yet)','Until then you cover: '+rs.map(roomLine).join(', ')]);continue;}
-    const tr=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr;
+    const tr0=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr0,tr=tr0+(T.labor==='a'&&has('aepi')?1:0);
     rows.push([T.lab+(n>1?'s ×'+n:''),rs.map(roomLine).concat(extra).join(', ')+'. '+(tr?tr+' trainee'+(tr>1?'s':''):'')+(tr&&cr?' + ':'')+(cr?cr+' CRNA/AA':'')+' → '+n+' attending'+(n>1?'s':'')+'.']);}
   rows.push(['PACU post-op checks',Object.values(BLD).filter(b=>bOpen(b.id)).map(b=>b.name+': '+(pacuCovered(b.id)?'attendings':'you')).join(' · ')+'. ICU patients transfer on their own.']);
   const boards=Object.values(BLD).filter(b=>bOpen(b.id)).map(b=>b.name+': '+(has(b.boardBy)?b.boardLab:'you')).join(' · ');
@@ -1444,7 +1454,7 @@ function draw(){
   DL.sort((a,b)=>a.y-b.y);for(const d of DL)d.f();DL=[];
   rooms.forEach(r=>{if(roomOpen(r)&&r.d.kind!=='endo'&&r.d.kind!=='cathlab'&&visible(r.d.x0,r.d.ty,150,240))lights(r);});
   helicopter();
-  for(const a of actors){const L=a.type==='md'||a.type==='board'||a.type==='preop'?a.lab:a.type==='staff'?STAFF_LABEL[a.kind]:a.type==='tech'?'Anesthesia tech':a.type==='evs'?'EVS':null;
+  for(const a of actors){const L=a.type==='md'||a.type==='board'||a.type==='preop'?a.lab:a.type==='epires'?'Resident':a.type==='staff'?STAFF_LABEL[a.kind]:a.type==='tech'?'Anesthesia tech':a.type==='evs'?'EVS':null;
     if(!L||!visible(a.x-60,a.y-10,120,30))continue;ctx.font='800 8.5px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
     ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(L,a.x,a.y+10);ctx.fillStyle='#1e3a5f';ctx.fillText(L,a.x,a.y+10);}
 
@@ -1499,6 +1509,8 @@ function drawActor(a){
     const r=a.room,sit=r&&r.st==='case'&&!a.path.length,col=STAFF_COL[a.kind];
     if(sit){shadow(a.x,a.y+2,9,4);circ(a.x,a.y-2,7,'#56606f');}
     person(a.x,sit?a.y-2:a.y,{body:col[0],cap:col[1],pat:'dots',skin:a.skin,mov:a.mov,ph:a.ph,dir:1,seed:a.id,mask:!a.path.length,coat:a.kind==='res'||a.kind==='fel'});
+  }else if(a.type==='epires'){
+    person(a.x,a.y,{body:STAFF_COL.res[0],cap:STAFF_COL.res[1],pat:'dots',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id,coat:true,mask:!!a.spot&&!a.path.length});
   }else if(a.type==='md'){
     person(a.x,a.y,{body:'#24396b',cap:a.cap,pat:'stripes',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id,badge:'#dfe6e9'});
   }else if(a.type==='preop'){
