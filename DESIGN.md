@@ -153,9 +153,13 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 - **Speed rule (owner):** no blanket speed-ups for staff (faster walking, quicker checks for everyone) — not realistic. Speed only comes from specific realistic upgrades (like ondansetron for PACU time or comfy clogs).
 - **Still to build — optional hires (option B):** a spot in each Department office for extra hires that can be bought any time, never required or hinted; starts with a second partner for the hospital and academic center. A rotating PACU attending of the day was rejected.
 
-## Trauma resus bay and Trauma OR look (2026-12-12, planned)
-- Agreed: dress up the resus bay (stretchers, airway cart, crash cart, portable X-ray, rapid infuser, O-neg cooler, FAST ultrasound, bay signs, whiteboard), an activation light and overhead page before arrivals, the trauma team crowding in for each patient, and trauma gear in the Trauma OR (kept away from the head of the bed).
-- Agreed: some resus patients go straight from the bay to the Trauma OR as emergent cases (no board line, no pre-op).
+## Trauma resus bay and Trauma OR (2026-12-12, built)
+- **Resus bay:** two trauma stretchers ("Trauma 1", "Trauma 2"), each with a boom monitor and an airway cart beside the head; a crash cart, portable X-ray, O-neg cooler, rapid infuser and FAST ultrasound along the walls; a whiteboard showing each bay (ready / incoming / ground or flight in bay).
+- **Intubate pad at the head of each stretcher** (owner's call: that's where you stand to intubate, like the induce circle in the ORs, and it keeps people from covering the equipment).
+- **Activation:** about 4 s before each arrival a red light over the bay door flashes, a soft two-tone page plays and "Trauma activation" floats up. EMS or the flight crew brings the patient; three team members (ED doc, nurse, trauma surgeon) walk in and stand on the side and foot of the bed, then walk out after the airway. They are scenery only and never block anyone.
+- **Resus to OR:** after the airway, if the Trauma OR is empty, about 1 in 3 patients go straight there as an emergent case with a trauma surgeon (no board line, no pre-op; flight patients still pay double). Otherwise they go to the ICU. Nothing ever waits on this.
+- **Every trauma patient goes through the resus bay first** once it is bought: the old helicopter-straight-to-the-OR shortcut only runs before the resus bay exists.
+- **Trauma OR:** blood cooler and rapid infuser in the bottom-left corner, a cell saver on the right, "ALWAYS READY" above the room name. The head of the bed stays clear.
 - **Rejected by the owner:** trauma upgrades (video laryngoscope, MTP/rapid infuser pay bump, cell saver bonus, activation-level pay). Not for step 1 and not planned for step 2; only if the owner brings it up again.
 
 ## Step 2 plan (not built yet)

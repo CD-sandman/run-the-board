@@ -355,7 +355,7 @@ const BEDS={
   a:[[45,Y_A+1000],[100,Y_A+1000],[205,Y_A+1000],[260,Y_A+1000],[45,Y_A+1095],[100,Y_A+1095],[205,Y_A+1095],[260,Y_A+1095]],
   icu:[[50,Y_A+1215],[118,Y_A+1215],[186,Y_A+1215],[254,Y_A+1215],[50,Y_A+1310],[118,Y_A+1310],[186,Y_A+1310],[254,Y_A+1310]],
 };
-const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1255],[630,Y_A+1255]]};
+const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1275],[630,Y_A+1275]]};
 SPOT_POS.block=[[470,930],[620,930]];
 const HELI=[360,Y_A+AH+95];
 const AMBO=[340,Y_A+AH-30];
@@ -464,10 +464,10 @@ function sendToRoom(s,r){
 }
 function bringPatient(r){
   r.cs=r.list.shift();
-  const b=r.d.b;r.pat=null;r.flight=false;r.blocked=false;
+  const b=r.d.b;r.pat=null;r.flight=false;r.emerg=false;r.blocked=false;
   const s=r.surg,pre=s&&s.prePat&&actors.includes(s.prePat)?s.prePat:null;
   if(pre){s.prePat=null;pre.room=r;r.pat=pre;if(pre.cleared)rollToRoom(pre,r);return;}
-  if(r.d.spec==='trauma'&&has('helipad')&&Math.random()<0.6){ // emergencies skip pre-op
+  if(r.d.spec==='trauma'&&has('helipad')&&!has('resus')&&Math.random()<0.6){ // emergencies skip pre-op
     heliLand();r.flight=true;const p=actor('patient',HELI[0]-20,HELI[1],{speed:MOD.patSpeed,mode:'stretcher',skin:rskin(),asleep:false,flight:true});r.pat=p;
     later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),1.5);return;}
   preQ[b].push(r);
@@ -542,7 +542,7 @@ function ensureTeams(instant){
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
 function mdPad(r){return [r.d.cx,r.d.ty+32];}
-function spotPad(s){return [s.x-40,s.y];}
+function spotPad(s){return s.k==='resus'?[s.x,s.y-50]:[s.x-40,s.y];}
 function updateDirectors(){
   for(const a of actors){
     if(a.type!=='md')continue;
@@ -621,7 +621,7 @@ function roomTick(r,dt){
       const happy=s?s.mood>=0.5:false;
       giveCash(r.d.cx,r.d.ty,r,payFor(r,r.cs,happy));
       if(happy&&s&&Math.random()<0.35)say(s,LINES.happy);
-      S.cases++;r.pat=null;r.st='turnover';r.t=0;r.dur=MOD.turnover;r.flight=false;
+      S.cases++;r.pat=null;r.st='turnover';r.t=0;r.dur=MOD.turnover;r.flight=false;r.emerg=false;
       break;}
     case 'turnover':{
       r.t+=dt*(r.techOn?1.4:1);
@@ -663,10 +663,11 @@ function spotTick(dt){
   for(const s of spots){
     if(s.k==='block'){blockTick(s,dt);continue;}
     s.t-=dt;const resus=s.k==='resus';
+    if(resus&&s.st==='empty'&&s.t<=4&&!s.act){s.act=true;sfx('page');floats.push({x:s.x,y:s.y-50,t:0,txt:'Trauma activation',sub:'',col:'#e67e22'});}
     if(s.st==='empty'&&s.t<=0){
       if(resus){s.flight=has('helipad')&&Math.random()<0.5;if(s.flight)heliLand();const st=s.flight?[HELI[0]-20,HELI[1]]:AMBO;
         s.pat=actor('patient',st[0],st[1],{speed:150,mode:'stretcher',skin:rskin(),asleep:false,flight:s.flight});s.st='arriving';
-        goTo(s.pat,s.x,s.y,()=>{s.st='need';s.prog=0;},30);}
+        goTo(s.pat,s.x,s.y,()=>{s.st='need';s.prog=0;s.act=false;s.needT=gameT;},30);}
       else{s.st='labor';s.t=3;s.skin=rskin();}
     }
     else if(s.st==='labor'&&s.t<=0){s.st='need';s.prog=0;}
@@ -676,7 +677,9 @@ function spotTick(dt){
       if(s.prog>=1){
         if(s.mdOn&&s.mdOn.job)s.mdOn.job=null;s.mdOn=null;
         if(resus){const amt=Math.round(3*unitNow()*(s.flight?2:1));giveCash(s.x,s.y-70,null,{amt,u:{b:3,t:0},flat:s.flight?'airway · flight ×2':'airway placed',happy:false});
-          s.pat.asleep=true;const pool=has('icu')?'icu':'a';const b=freeBed(pool);const pt=s.pat;s.pat=null;
+          s.pat.asleep=true;const pt=s.pat;s.pat=null;s.leaveT=gameT;s.act=false;
+          if(resusToOR(pt,s)){s.st='empty';s.t=8+Math.random()*8;continue;}
+          const pool=has('icu')?'icu':'a';const b=freeBed(pool);
           if(b>=0){pt.bed=b;pt.pool=pool;const bp=BEDS[pool][b];goTo(pt,bp[0],bp[1]+6,()=>{pt.mode='bed';pt.pacuT=16;},40);}
           else goTo(pt,340,Y_A+960,x=>kill(x),30);
           s.st='empty';s.t=8+Math.random()*8;}
@@ -685,6 +688,17 @@ function spotTick(dt){
     }
     else if(s.st==='comfy'&&s.t<=0){s.st='empty';s.t=4;floats.push({x:s.x,y:s.y-30,t:0,txt:'It\'s a baby!',sub:'',col:'#ff6fa8'});}
   }
+}
+// after the airway, some resus patients go straight to an empty Trauma OR (emergent: no board line, no pre-op)
+function resusToOR(pt,s){
+  const r=rooms.find(r=>r.d.id==='trauma'&&roomOpen(r)&&r.st==='open'&&!r.surg);
+  if(!r||Math.random()>=0.34)return false;
+  const sg=actor('surgeon',s.x+30,s.y+30,{spec:'trauma',list:[pickCase('trauma')],b:'a',speed:125,skin:rskin(),st:'toroom'});
+  r.surg=sg;r.st='incoming';r.list=sg.list.slice();r.cs=r.list.shift();r.pat=pt;r.flight=!!pt.flight;r.emerg=true;r.blocked=false;pt.room=r;
+  goTo(sg,r.d.cx+34,r.d.ty+125,()=>{sg.st='inroom';checkReady(r);},35);
+  goTo(pt,r.d.cx,r.d.ty+110,()=>{pt.mode='table';checkReady(r);},40);
+  floats.push({x:s.x,y:s.y-50,t:0,txt:'To the Trauma OR',sub:'',col:'#d35400'});sfx('send');
+  return true;
 }
 function heliLand(){if(heli.st==='away'){heli.st='landing';heli.t=0;}}
 function heliTick(dt){heli.t+=dt;if(heli.st==='landing'&&heli.t>2.5){heli.st='landed';heli.t=0;}else if(heli.st==='landed'&&heli.t>6){heli.st='leaving';heli.t=0;}else if(heli.st==='leaving'&&heli.t>2.5){heli.st='away';heli.t=0;}}
@@ -796,6 +810,7 @@ function sfx(k,p){
     case 'drain':tone(300+(p||0)*700,0.06,'triangle',0.04);break;
     case 'unlock':[523,659,784,1046].forEach((f,i)=>tone(f,0.18,'triangle',0.06,null,i*0.09));tone(1318,0.35,'sine',0.05,null,0.36);break;
     case 'beep':tone(980,0.06,'sine',0.018);break;
+    case 'page':tone(740,0.22,'sine',0.035);tone(587,0.3,'sine',0.035,null,0.24);break;
   }
 }
 
@@ -897,7 +912,7 @@ function stretcher(x,y,p){
   [[-10,12],[10,12],[-10,-22],[10,-22]].forEach(w=>circ(w[0],w[1],2.5,'#444c58'));
   fillRR(-14,-28,28,44,6,'#c3ccd8');fillRR(-12,-26,24,40,5,'#ffffff');
   patientBody(0,-6,p,true);
-  if(p.flight){ctx.fillStyle='#ef4444';ctx.fillRect(-3,-36,6,6);ctx.fillStyle='#fff';ctx.fillRect(-2,-35,4,1.4);ctx.fillRect(-0.7,-36,1.4,4.5);}
+  if(p.flight){ctx.fillStyle='#ef4444';ctx.fillRect(5,7,7,7);ctx.fillStyle='#fff';ctx.fillRect(6.2,9.8,4.6,1.4);ctx.fillRect(7.8,8.2,1.4,4.6);}
   ctx.restore();
 }
 
@@ -1070,6 +1085,7 @@ function drawRoomFloor(r){
   const lit=r.st==='case'||r.st==='closing';
   if(lit&&d.kind!=='endo'&&d.kind!=='cathlab'){const g=ctx.createRadialGradient(d.cx,ty+115,4,d.cx,ty+115,70);g.addColorStop(0,'rgba(255,246,200,.55)');g.addColorStop(1,'rgba(255,246,200,0)');ctx.fillStyle=g;ctx.fillRect(d.cx-75,ty+40,150,150);}
   txt(d.name,d.cx,ty+204,13,'rgba(40,90,85,.55)',800);
+  if(d.id==='trauma')txt('ALWAYS READY',d.cx,ty+190,7,'rgba(192,57,43,.7)',800);
   shadow(d.cx+48,ty+198,18,5);fillRR(d.cx+30,ty+180,36,18,4,'#9fb0c4');fillRR(d.cx+31,ty+179,34,15,4,'#4f8fd8');
   ctx.strokeStyle='#e8eef5';ctx.lineWidth=1.3;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(d.cx+36+i*7,ty+182);ctx.lineTo(d.cx+38+i*7,ty+191);ctx.stroke();}
   shadow(d.cx,ty+156,22,6);
@@ -1142,7 +1158,7 @@ function drawBoard(b){
   rs.forEach((r,i)=>{const col=i%2,row=Math.floor(i/2),x=bd.x+5+col*(bd.w/2),y=bd.y+19+row*lh;
     txt(r.d.name,x,y,7.2,'#1e2b45',800,'left');
     const st={open:['open','#94a3b8'],incoming:['setting up','#f59e0b'],ready:['induce','#3b82f6'],case:['in case','#16a34a'],closing:['closing','#ef4444'],hold:['bed wait','#a855f7'],turnover:['cleaning','#64748b']}[r.st];
-    const pre=r.st==='incoming'&&!r.flight&&(!r.pat||r.pat.mode==='bay');txt(pre?'pre-op':st[0],x+50,y,7.2,pre?'#14b8a6':st[1],700,'left');});
+    const pre=r.st==='incoming'&&!r.flight&&!r.emerg&&(!r.pat||r.pat.mode==='bay');txt(pre?'pre-op':st[0],x+50,y,7.2,pre?'#14b8a6':st[1],700,'left');});
   if(!rs.length)txt('No rooms yet',bd.x+bd.w/2,bd.y+36,9,'#94a3b8',700);
 }
 function roomFurniture(r){
@@ -1159,6 +1175,11 @@ function roomFurniture(r){
   if(k==='transplant')add(ty+90,()=>cooler(d.cx+46,ty+76));
   if(has('tee')&&(k==='cardiac'||k==='hybrid'))add(ty+178,()=>echoCart(d.cx-42,ty+178,r));
   if(has('ecmo')&&d.id==='hearttx')add(ty+164,()=>ecmoCart(d.cx+50,ty+150,r));
+  if(d.id==='trauma'){
+    add(ty+186,()=>{const x=d.cx-56,y=ty+174;shadow(x,y+12,11,4);fillRR(x-10,y-12,20,24,4,'#dfe6e9');fillRR(x-8,y-10,16,14,2,'#bfe3ff');for(let k=0;k<3;k++)fillRR(x-6+k*4.5,y-8,3.2,9,1,'#c0392b');fillRR(x-8,y+6,16,3,1,'#b2bec3');txt('BLOOD',x,y+18,5.5,'#7f1d1d',800);});
+    add(ty+186,()=>{const x=d.cx-32,y=ty+174;shadow(x,y+12,9,3);fillRR(x-1.5,y-16,3,28,1,'#8b99ad');fillRR(x-9,y-12,18,13,3,'#e8edf2');circ(x-4,y-5.5,3.4,'#c0392b');fillRR(x+1,y-9,6,7,1.5,'#1b2230');fillRR(x-5,y-28,7,11,2,'rgba(192,57,43,.85)');fillRR(x+1,y-27,6,10,2,'rgba(255,255,255,.85)');txt('INFUSER',x,y+18,5.2,'#5b6b88',800);});
+    add(ty+164,()=>{const x=d.cx+50,y=ty+150;shadow(x,y+14,12,4);fillRR(x-10,y-6,20,20,4,'#b8c3d1');fillRR(x-9,y-7,18,16,4,'#eef2f7');circ(x-3,y+1,4.5,'rgba(192,57,43,.8)');fillRR(x+2,y-4,6,9,2,'#273142');txt('CELL SAVER',x,y+20,5,'#5b6b88',800);});
+  }
   if(r.cash>0&&!MOD.auto)add(ty+20,()=>cashPile(d.cx+46,ty+16,r.cashN));
 }
 const OFF_X=[598,656],OFF_DY=62,CAT_COL={staff:'#6c5ce7',equip:'#2e86de',bldg:'#e67e22'};
@@ -1269,13 +1290,46 @@ function decorAcademic(){
   const rs=AREA.a_resus;
   if(visible(rs.x,rs.y,rs.w,rs.h)){
     txt('Trauma resus bay',546,rs.y+16,13,has('resus')?'rgba(180,70,20,.65)':'rgba(90,90,100,.5)',800);
-    SPOT_POS.resus.forEach(p=>{ctx.strokeStyle=has('resus')?'rgba(230,126,34,.7)':'rgba(120,120,130,.4)';ctx.lineWidth=2;ctx.setLineDash([6,5]);rr(p[0]-26,p[1]-40,52,80,6);ctx.stroke();ctx.setLineDash([]);});
-    if(has('resus'))SPOT_POS.resus.forEach(p=>add(p[1]-30,()=>{shadow(p[0]+36,p[1]-14,10,4);fillRR(p[0]+28,p[1]-36,18,22,3,'#d9e0ea');fillRR(p[0]+27,p[1]-46,20,12,2,'#1b2230');}));
+    if(!has('resus'))SPOT_POS.resus.forEach(p=>{ctx.strokeStyle='rgba(120,120,130,.4)';ctx.lineWidth=2;ctx.setLineDash([6,5]);rr(p[0]-26,p[1]-40,52,80,6);ctx.stroke();ctx.setLineDash([]);});
+    else resusDecor(rs);
   }
   laborBeds('labor_a','Academic L&D',470,y+1568,has('acsec'));
   const ld=AREA.a_ld;if(visible(ld.x,ld.y,ld.w,ld.h)&&!has('acsec'))txt('Not open yet',546,ld.y+100,12,'rgba(90,90,100,.5)',800);
 }
 
+function resusDecor(rs){
+  const Y=rs.y,act=spots.some(q=>q.k==='resus'&&(q.act||q.st==='arriving'));
+  // activation light over the door
+  const on=act&&Math.sin(gameT*9)>0;
+  if(act){ctx.fillStyle='rgba(255,60,60,'+(on?0.22:0.08)+')';ctx.beginPath();ctx.arc(392,Y+72,26,0,6.2832);ctx.fill();}
+  fillRR(384,Y+64,16,10,3,'#4a5262');circ(392,Y+69,4,on?'#ff3b3b':'#7a2a2a');
+  // whiteboard
+  add(Y+40,()=>{fillRR(398,Y+8,58,34,3,'#8b99ad');fillRR(400,Y+10,54,30,2,'#ffffff');txt('TRAUMA',427,Y+16,6,'#c0392b',800);
+    const q=spots.filter(q=>q.k==='resus');q.forEach((t,i)=>{const st=t.st==='need'?(t.pat&&t.pat.flight?'flight · in bay':'ground · in bay'):t.act||t.st==='arriving'?'incoming':'ready';txt('T'+(i+1)+': '+st,403,Y+25+i*8,5.2,t.act||t.st==='arriving'?'#e67e22':'#334155',700,'left');});});
+  SPOT_POS.resus.forEach((p,i)=>{
+    const s=spots.find(q=>q.k==='resus'&&q.x===p[0]);
+    ctx.fillStyle='rgba(230,126,34,.12)';rr(p[0]-30,p[1]-80,60,116,8);ctx.fill();
+    txt('TRAUMA '+(i+1),p[0],Y+31,8,'rgba(180,70,20,.75)',800);
+    // empty trauma stretcher when the bay is free
+    if(!s||!s.pat||Math.hypot(s.pat.x-p[0],s.pat.y-p[1])>40)add(p[1],()=>{const x=p[0],y=p[1];shadow(x,y+4,16,7);[[-10,12],[10,12],[-10,-22],[10,-22]].forEach(w=>circ(x+w[0],y+w[1],2.5,'#444c58'));fillRR(x-14,y-28,28,44,6,'#c3ccd8');fillRR(x-12,y-26,24,40,5,'#ffffff');fillRR(x-8,y-24,16,7,3,'#e8eef5');ctx.fillStyle='#e67e22';ctx.fillRect(x-12,y-4,24,2.5);ctx.fillRect(x-12,y+6,24,2.5);});
+    // boom monitor
+    add(p[1]-30,()=>{shadow(p[0]+42,p[1]-14,10,4);fillRR(p[0]+34,p[1]-36,18,22,3,'#d9e0ea');fillRR(p[0]+33,p[1]-46,20,12,2,'#1b2230');ctx.strokeStyle='#3ee07a';ctx.lineWidth=0.9;ctx.beginPath();for(let k=0;k<=16;k++){const q=((k/16)+gameT*0.8)%1;const e=q>0.9&&q<0.95?-3:0;if(k)ctx.lineTo(p[0]+35+k,p[1]-40+e);else ctx.moveTo(p[0]+35,p[1]-40+e);}ctx.stroke();});
+    // airway cart with video laryngoscope at the head
+    add(p[1]-24,()=>{const x=p[0]-40,y=p[1]-30;shadow(x,y+12,9,3);fillRR(x-8,y-6,16,18,3,'#3b6fb6');fillRR(x-8,y-6,16,4,2,'#5b8fd6');ctx.fillStyle='#24456f';ctx.fillRect(x-6,y+1,12,1);ctx.fillRect(x-6,y+6,12,1);fillRR(x-4,y-14,9,8,1.5,'#1b2230');fillRR(x-3,y-13,7,5,1,'#7fdbff');});
+    // team crowding in while a patient is in the bay
+    if(s){const inT=s.st==='need'?Math.min(1,(gameT-(s.needT||0))/1.2):0,outT=s.st!=='need'&&s.leaveT?(gameT-s.leaveT)/1.2:2;
+      let f=s.st==='need'?inT:(outT<1?1-outT:0);
+      if(f>0){const team=[[32,18,'#4a69bd','#f6e58d',true],[26,42,'#7ed6df','#c7ecee',false],[0,56,'#6fa8dc','#d35400',false]];
+        team.forEach((m,j)=>{const tx=p[0]+m[0],ty=p[1]+m[1],ox=392,oy=Y+100,x=ox+(tx-ox)*f,y=oy+(ty-oy)*f,mv=f<1;
+          add(y,()=>person(x,y,{body:m[2],cap:m[3],pat:'dots',skin:['#f1c27d','#8d5524','#e0ac69'][(j+i)%3],mov:mv,ph:gameT*10,dir:x>p[0]?-1:1,seed:j*7+i,mask:!mv,coat:m[4]}));});}}
+  });
+  // crash cart, portable X-ray, rapid infuser, O-neg cooler, FAST ultrasound
+  add(Y+182,()=>{const x=410,y=Y+172;shadow(x,y+10,12,4);fillRR(x-11,y-8,22,18,3,'#d63031');fillRR(x-11,y-8,22,3,2,'#ff7675');ctx.fillStyle='#a52a2a';ctx.fillRect(x-9,y-1,18,1);ctx.fillRect(x-9,y+4,18,1);fillRR(x-7,y-15,12,7,2,'#2d3436');txt('CODE',x,y+16,5.5,'#7f1d1d',800);});
+  add(Y+182,()=>{const x=565,y=Y+170;shadow(x,y+10,13,4);fillRR(x-12,y-2,24,12,3,'#b8c3d1');fillRR(x-2,y-24,4,22,1,'#8b99ad');fillRR(x-2,y-26,20,4,1,'#8b99ad');fillRR(x+12,y-24,10,8,2,'#dfe6e9');txt('X-RAY',x,y+16,5.5,'#5b6b88',800);});
+  add(Y+104,()=>{const x=694,y=Y+92;shadow(x,y+14,10,3);fillRR(x-9,y-14,18,28,3,'#dfe6e9');fillRR(x-7,y-12,14,18,2,'#bfe3ff');for(let k=0;k<3;k++){fillRR(x-5+k*4,y-9,3,6,1,'#c0392b');fillRR(x-5+k*4,y-1,3,6,1,'#c0392b');}txt('O NEG',x,y+19,5,'#7f1d1d',800);});
+  add(Y+138,()=>{const x=694,y=Y+128;shadow(x,y+10,9,3);fillRR(x-2,y-6,4,16,1,'#8b99ad');fillRR(x-8,y-16,16,12,3,'#e8edf2');circ(x-3,y-10,3,'#c0392b');fillRR(x+1,y-13,5,6,1,'#1b2230');txt('INFUSER',x,y+15,4.8,'#5b6b88',800);});
+  add(Y+170,()=>{const x=692,y=Y+160;shadow(x,y+10,9,3);fillRR(x-7,y-4,14,14,3,'#c8d2de');fillRR(x-9,y-16,18,12,2,'#1b2230');ctx.fillStyle='#9aa3ad';ctx.beginPath();ctx.moveTo(x,y-15);ctx.arc(x,y-15,9,Math.PI/2-0.6,Math.PI/2+0.6);ctx.closePath();ctx.fill();txt('FAST',x,y+15,5,'#5b6b88',800);});
+}
 function draw(){
   const w=VW/SC,h=VH/SC;viewW=w;viewH=h;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#8fd18b';ctx.fillRect(0,0,VW,VH);
@@ -1326,7 +1380,7 @@ function draw(){
     else if(r.st==='ready'){s=covered(r)?'Inducing…':personal(r)?'Ready to induce':'Ready: be there!';bg='#3b82f6';}
     else if(r.st==='hold'){s='Waiting for a bed';bg='#a855f7';}
     else if(r.st==='turnover'){s='Cleaning '+Math.ceil(Math.max(0,r.dur-r.t))+'s';}
-    else if(r.st==='incoming'){const pre=!r.flight&&(!r.pat||r.pat.mode==='bay'),blk=r.pat&&r.pat.blk;s=blk?'Nerve block':pre?'Waiting for pre-op':'Setting up';bg=blk?'#2fbf71':pre?'#14b8a6':'#f59e0b';}
+    else if(r.st==='incoming'){const pre=!r.flight&&!r.emerg&&(!r.pat||r.pat.mode==='bay'),blk=r.pat&&r.pat.blk;s=blk?'Nerve block':pre?'Waiting for pre-op':'Setting up';bg=blk?'#2fbf71':pre?'#14b8a6':'#f59e0b';}
     else{s='Open';bg='#94a3b8';}
     chip(c[0],c[1],s,bg);
     if(r.st==='case'){ctx.fillStyle='rgba(255,255,255,.7)';rr(c[0]-30,c[1]+12,60,4,2);ctx.fill();ctx.fillStyle='#16a34a';rr(c[0]-30,c[1]+12,60*Math.min(1,r.t/r.dur),4,2);ctx.fill();}
@@ -1502,7 +1556,7 @@ const RTB={bot:false,
   setSpeed(n){timeScale=n;},give(n){S.money+=n;},state(){return S;},player:P,
   stats(){return{qEmpty:+qEmpty.toFixed(1),unlockLog,t:gameT,money:S.money,owned:nOwned(),cases:S.cases,earned:S.earned,rescues,
     queues:Object.fromEntries(Object.entries(queues).map(([k,q])=>[k,q.length])),
-    rooms:rooms.map(r=>({id:r.d.id,open:roomOpen(r),st:r.st,idle:+r.idle.toFixed(1),busy:+r.busy.toFixed(1)})),
+    rooms:rooms.map(r=>({id:r.d.id,open:roomOpen(r),st:r.st,emerg:!!r.emerg,flight:!!r.flight,idle:+r.idle.toFixed(1),busy:+r.busy.toFixed(1)})),
     actors:actors.map(a=>({id:a.id,type:a.type,x:Math.round(a.x),y:Math.round(a.y),moving:a.path.length>0,st:a.st||a.mode||a.team||''}))};},
   unlockNext(){const u=UPG.find(u=>!has(u.id));if(u)unlock(u);return u&&u.id;},
   unlockN(n){for(const u of UPG.slice(0,n))if(!has(u.id))unlock(u);},
