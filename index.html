@@ -484,7 +484,7 @@ function toRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.t
 function teamOfPat(p){if(p.room)return p.room.d.team;if(p.surg){const r=ROOMDEFS.find(r=>r.spec===p.surg.spec&&r.b===p.b);return r?r.team:null;}return null;}
 function ownWaiting(b,team){return waitingInBay(b).filter(p=>teamOfPat(p)===team);}
 let preMd={c:null,h:null,a:null};
-function idleSpot(a){const rs=teamRooms(a.team).filter(r=>bOpen(r.d.b));if(!rs.length)return a.home;const i=actors.filter(x=>x.type==='md'&&x.team===a.team).indexOf(a);const r=rs[Math.max(0,i)%rs.length];return [r.d.cx-50,r.d.ty+166];}
+function idleSpot(a){const rs=teamRooms(a.team).filter(r=>bOpen(r.d.b));if(!rs.length)return a.home;const i=actors.filter(x=>x.type==='md'&&x.team===a.team).indexOf(a);const r=rs[Math.max(0,i)%rs.length];return [r.d.cx+56,r.d.ty+30];}
 function preopTick(dt){
   for(const b in BLD){
     while(preQ[b].length){const i=bayFree(b);if(i<0)break;const r=preQ[b].shift();if(r.st!=='incoming')continue;const bp=BLD[b].preop[i];
@@ -557,7 +557,7 @@ function updateDirectors(){
     let best=null,bd=1e9;
     for(const r of rooms){if(r.d.team!==a.team||!roomOpen(r)||r.mdOn)continue;if(r.st==='ready'||r.st==='closing'||(r.st==='case'&&r.dur-r.t<2.2)){const p=mdPad(r);const d=Math.hypot(a.x-p[0],a.y-p[1])-(r.st!=='case'?200:0);if(d<bd){bd=d;best={room:r,p};}}}
     const pacuFirst=!best&&!pacuMd[T.b]&&readyIn(T.b).length;
-    const preFirst=!best&&!pacuFirst&&!preMd[T.b]&&bOpen(T.b)&&ownWaiting(T.b,a.team).length>0;
+    const preFirst=!best&&!pacuFirst&&!preMd[T.b]&&bOpen(T.b)&&!has(PRE_AUTO[T.b])&&ownWaiting(T.b,a.team).length>0;
     if(!best&&!pacuFirst&&!preFirst)for(const s of spots){if(s.team!==a.team||s.st!=='need'||s.mdOn)continue;const p=spotPad(s);const d=Math.hypot(a.x-p[0],a.y-p[1]);if(d<bd){bd=d;best={spot:s,p};}}
     if(best){a.job={room:best.room,spot:best.spot,until:gameT+30};if(best.room)best.room.mdOn=a;if(best.spot)best.spot.mdOn=a;goTo(a,best.p[0],best.p[1],null,25);}
     else if(pacuFirst||(!pacuMd[T.b]&&readyIn(T.b).length)){const p=BLD[T.b].pacuPad;a.job={pacu:T.b,until:gameT+8};pacuMd[T.b]=a;goTo(a,p[0],p[1],null,25);}
