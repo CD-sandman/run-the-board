@@ -78,7 +78,7 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 | Trauma resus airway (flat) | **3 (unverified; it's a procedure, not anesthesia time)** | – |
 | Liver transplant / kidney transplant | 30 / 10 | 480 / 240 |
 
-## Current upgrade list (step 1: 64 upgrades)
+## Current upgrade list (step 1: 63 upgrades)
 | # | Building | Upgrade | Bought at | Price | What it does |
 |---|---|---|---|---|---|
 | 1 | Surgery center | Endo Room 2 | Room door | $250 | Two CRNAs join. You stop doing your own case and direct both rooms. |
@@ -106,53 +106,52 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 | 23 | Hospital | Two more PACU nurses | Staff | $5,300 | The hospital PACU grows from 4 to 8 beds. |
 | 24 | Hospital | C-section room | Room door | $6,300 | An OB attending covers L&D and helps with hospital post-op checks. |
 | 25 | Hospital | Labor epidural cart | Equipment | $7,900 | Labor epidurals in L&D: steady pay. |
-| 26 | Surgery center | Second surgery center partner | Staff | $11,000 | Two partners share the surgery center: 1:2 now, room to grow, and they split PACU checks and blocks. |
+| 26 | Surgery center | Second surgery center partner | Staff | $11,000 | Two partners share the surgery center, 1:2: they split induction and wake-ups, PACU post-op checks, blocks and breaks. |
 | 27 | Hospital | Total joints room | Room door | $13,000 | Knees and hips, with an AA. |
-| 28 | Surgery center | Surgery center expansion | Room door | $16,000 | The shell space is built out: Plastics and Hand rooms open, each with a CRNA. Two partners now cover 6 rooms, 1:3 each. |
-| 29 | Hospital | Patient warmers | Equipment | $17,000 | Warm, cozy patients leave PACU sooner. |
-| 30 | Hospital | Parking deck | Building | $21,000 | More surgeons, longer lists. |
-| 31 | Hospital | Hospital OR director | Staff | $22,000 | An attending runs the hospital board for you. |
-| 32 | Hospital | Pre-anesthesia clinic | Room door | $23,000 | Patients are seen in clinic ahead of time: the hospital pre-op clears itself. Happier surgeons. |
-| 33 | Hospital | TIVA pumps | Equipment | $25,000 | Smooth wake-ups, faster PACU. |
-| 34 | Hospital | EVS team | Staff | $26,000 | Faster turnovers everywhere. |
-| 35 | Hospital | Urology room | Room door | $28,000 | Cystos and robotic prostatectomies. |
-| 36 | Hospital | Second partner | Staff | $29,000 | A partner directs the hospital ORs and helps with post-op checks. |
-| 37 | Hospital | BIS monitors | Equipment | $31,000 | Faster wake-ups. |
-| 38 | Hospital | Residency program | Staff | $32,000 | You start training residents. They staff the academic center, and you can teach. |
-| 39 | Hospital | Doctors' lounge remodel | Building | $34,000 | Nap pods and snacks. You walk faster. |
-| 40 | Hospital | Better payer contract | Building | $36,000 | Every unit pays 25% more. |
-| 41 | Hospital | Surgical robot | Equipment | $37,000 | Robotic cases pay more. |
-| 42 | Hospital | Academic merger | Gate | $43,000 | Opens the skybridge to the academic medical center. |
-| 43 | Academic | ICU | Room door | $47,000 | Big cases recover in the ICU. Needed before the big rooms. |
-| 44 | Academic | Spine OR | Room door | $50,000 | Lumbar fusions. A neuro attending and a resident arrive. |
-| 45 | Academic | Neuro OR | Room door | $53,000 | Craniotomies. The neuro attending covers both rooms, 2:1. |
-| 46 | Academic | Cell saver | Equipment | $57,000 | Spine, cardiac and transplant cases pay more. |
-| 47 | Academic | Heart room | Room door | $67,000 | CABGs. A cardiac attending and a resident arrive. |
-| 48 | Academic | TEE | Equipment | $79,000 | An echo cart in every heart room: faster and pays more. |
-| 49 | Academic | Chief resident | Staff | $89,000 | Runs the academic board for you. |
-| 50 | Academic | Pre-op resident team | Staff | $100,000 | Residents clear academic patients in pre-op for you. |
-| 51 | Academic | TAVR room | Room door | $120,000 | TAVRs, with a resident. The cardiac attending covers both. |
-| 52 | Academic | Trauma OR | Room door | $130,000 | Trauma ex laps. A trauma attending and a resident arrive. |
-| 53 | Academic | Helipad | Building | $140,000 | Trauma flights land. Flight cases pay double. |
-| 54 | Academic | Trauma resus bay | Room door | $150,000 | Trauma patients arrive for airways. The trauma attending covers it. |
-| 55 | Academic | Liver transplant OR | Room door | $170,000 | Liver transplants. A transplant attending and a fellow arrive. |
-| 56 | Academic | Golf cart | Building | $180,000 | Zoom around the whole campus. |
-| 57 | Academic | Heart/lung transplant OR | Room door | $190,000 | Heart transplants, with a fellow. A second cardiac attending joins. |
-| 58 | Academic | ECMO | Equipment | $210,000 | Unlocks lung transplants in the heart/lung room. |
-| 59 | Academic | Kidney transplant OR | Room door | $240,000 | Kidney transplants, with a resident. |
-| 60 | Academic | Cath lab | Room door | $260,000 | Caths and ablations, with a CRNA. The cardiac team now has 4 rooms. |
-| 61 | Academic | Academic L&D | Room door | $270,000 | A C-section room, with its own OB attending. |
-| 62 | Academic | Labor epidurals | Equipment | $290,000 | Academic labor epidurals: steady pay. |
-| 63 | Academic | Simulation center | Building | $310,000 | Every helper works faster. |
-| 64 | Academic | Grand rounds | Building | $330,000 | Your fame brings more surgeons. |
+| 28 | Hospital | Patient warmers | Equipment | $17,000 | Warm, cozy patients leave PACU sooner. |
+| 29 | Hospital | Parking deck | Building | $21,000 | More surgeons, longer lists. |
+| 30 | Hospital | Hospital OR director | Staff | $22,000 | An attending runs the hospital board for you. |
+| 31 | Hospital | Pre-anesthesia clinic | Room door | $23,000 | Patients are seen in clinic ahead of time: the hospital pre-op clears itself. Happier surgeons. |
+| 32 | Hospital | TIVA pumps | Equipment | $25,000 | Smooth wake-ups, faster PACU. |
+| 33 | Hospital | EVS team | Staff | $26,000 | Faster turnovers everywhere. |
+| 34 | Hospital | Urology room | Room door | $28,000 | Cystos and robotic prostatectomies. |
+| 35 | Hospital | Second partner | Staff | $29,000 | A partner directs the hospital ORs and helps with post-op checks. |
+| 36 | Hospital | BIS monitors | Equipment | $31,000 | Faster wake-ups. |
+| 37 | Hospital | Residency program | Staff | $32,000 | You start training residents. They staff the academic center, and you can teach. |
+| 38 | Hospital | Doctors' lounge remodel | Building | $34,000 | Nap pods and snacks. You walk faster. |
+| 39 | Hospital | Better payer contract | Building | $36,000 | Every unit pays 25% more. |
+| 40 | Hospital | Surgical robot | Equipment | $37,000 | Robotic cases pay more. |
+| 41 | Hospital | Academic merger | Gate | $43,000 | Opens the skybridge to the academic medical center. |
+| 42 | Academic | ICU | Room door | $47,000 | Big cases recover in the ICU. Needed before the big rooms. |
+| 43 | Academic | Spine OR | Room door | $50,000 | Lumbar fusions. A neuro attending and a resident arrive. |
+| 44 | Academic | Neuro OR | Room door | $53,000 | Craniotomies. The neuro attending covers both rooms, 2:1. |
+| 45 | Academic | Cell saver | Equipment | $57,000 | Spine, cardiac and transplant cases pay more. |
+| 46 | Academic | Heart room | Room door | $67,000 | CABGs. A cardiac attending and a resident arrive. |
+| 47 | Academic | TEE | Equipment | $79,000 | An echo cart in every heart room: faster and pays more. |
+| 48 | Academic | Chief resident | Staff | $89,000 | Runs the academic board for you. |
+| 49 | Academic | Pre-op resident team | Staff | $100,000 | Residents clear academic patients in pre-op for you. |
+| 50 | Academic | TAVR room | Room door | $120,000 | TAVRs, with a resident. The cardiac attending covers both. |
+| 51 | Academic | Trauma OR | Room door | $130,000 | Trauma ex laps. A trauma attending and a resident arrive. |
+| 52 | Academic | Helipad | Building | $140,000 | Trauma flights land. Flight cases pay double. |
+| 53 | Academic | Trauma resus bay | Room door | $150,000 | Trauma patients arrive for airways. The trauma attending covers it. |
+| 54 | Academic | Liver transplant OR | Room door | $170,000 | Liver transplants. A transplant attending and a fellow arrive. |
+| 55 | Academic | Golf cart | Building | $180,000 | Zoom around the whole campus. |
+| 56 | Academic | Heart/lung transplant OR | Room door | $190,000 | Heart transplants, with a fellow. A second cardiac attending joins. |
+| 57 | Academic | ECMO | Equipment | $210,000 | Unlocks lung transplants in the heart/lung room. |
+| 58 | Academic | Kidney transplant OR | Room door | $240,000 | Kidney transplants, with a resident. |
+| 59 | Academic | Cath lab | Room door | $260,000 | Caths and ablations, with a CRNA. The cardiac team now has 4 rooms. |
+| 60 | Academic | Academic L&D | Room door | $270,000 | A C-section room, with its own OB attending. |
+| 61 | Academic | Labor epidurals | Equipment | $290,000 | Academic labor epidurals: steady pay. |
+| 62 | Academic | Simulation center | Building | $310,000 | Every helper works faster. |
+| 63 | Academic | Grand rounds | Building | $330,000 | Your fame brings more surgeons. |
 
-## Surgery center expansion, second partner, blocks (built 2026-12-12)
-Measured first: with one partner the surgery center rooms were in a case only 16% of the time and waited for a PACU bed 26% (PACU full of patients waiting for their post-op check); a test second partner raised output ~60% (hospital ~25%) and removed bed waits.
-- **Surgery center expansion (shell space).** East of the building shows shell space with construction fencing until bought. Buying "Surgery center expansion" moves the east wall out; the lobby, OR row and hallway get longer and **Plastics** and **Hand** rooms appear in line after Eye, each with a CRNA. Not a side wing (owner: rooms off to the side defeat the purpose); the block room is not taken over.
-- **Two partners in the surgery center, 1:3 each** across 6 rooms, sharing induction/emergence, PACU post-op checks and blocks. **No separate regional attending** (owner: that would be three people). Order (agreed): **during the hospital stage** — early in the hospital buy the Second surgery center partner (at the surgery center's Department office), a bit later the Surgery center expansion (Plastics + Hand). Both are bought back at the surgery center so the old building still has something to do; the two partners cover all 6 rooms so the new rooms never sit idle.
-- **Block room becomes a shared job:** ortho, hand and plastics patients can get a block (pad in the block room) from either partner or the player; pays extra and shortens PACU stay.
-- **Still to build — Optional hires (option B):** a spot in each Department office for extra hires that can be bought any time and are never required or hinted; starts with a second partner for the hospital and academic center. A rotating PACU attending of the day was rejected.
-- Proposed cases (owner to check): Hand: carpal tunnel 3 base/20 min, trigger finger 3/15, wrist ORIF 3/90. Plastics: breast augmentation 5/90, breast reduction 5/180, abdominoplasty 4?/180, rhinoplasty 5/120.
+## Second partner and blocks (2026-12-12)
+- **Second surgery center partner** (Staff, bought back at the surgery center early in the hospital stage): two partners share the 4 rooms (1:2), induction/emergence, PACU post-op checks, blocks and breaks. Measured: removes PACU bed waits in the surgery center.
+- **Block room is a shared job:** block patients come in (only while fewer than 3 blocked patients are banked); you or a partner place the block on the green pad. Pays a small fee; the next ortho patient gets block +30% pay and a shorter PACU stay.
+- **Attending priorities:** rooms (induction/emergence) → PACU post-op checks → blocks.
+- **Surgery center expansion (Plastics + Hand) was built, measured and removed.** With two doctors, six short-case rooms earned the same as four (attending time is the limit) and PACU jammed; the owner also disliked the empty shell-space box. Saves that bought it drop it quietly.
+- **Speed rule (owner):** no blanket speed-ups for staff (faster walking, quicker checks for everyone) — not realistic. Speed only comes from specific realistic upgrades (like ondansetron for PACU time or comfy clogs).
+- **Still to build — optional hires (option B):** a spot in each Department office for extra hires that can be bought any time, never required or hinted; starts with a second partner for the hospital and academic center. A rotating PACU attending of the day was rejected.
 
 ## Step 2 plan (not built yet)
 - **Children's hospital:** peds team (2 peds ORs, mask inductions), peds cardiac team (peds cardiac OR + peds cath lab), peds MRI sedation, NICU cases.
