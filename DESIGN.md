@@ -167,6 +167,7 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 
 ## Publishing
 - GitHub: `CD-sandman/run-the-board` (main branch), served by GitHub Pages at https://cd-sandman.github.io/run-the-board/.
-- **Main home: Netlify** at https://run-the-board.netlify.app (project `run-the-board`). Deployed by hand with the Netlify MCP deploy tool from a folder holding only `index.html` and `netlify.toml` (run with `NODE_USE_ENV_PROXY=1` in cloud sessions). `netlify.toml` sends `Cache-Control: no-cache` so phones always get the newest version.
-- GitHub Pages stays up as a backup; it caches about 10 minutes.
+- **Until step 1 is finished, GitHub Pages is the main home** (the owner's save is there). Every update goes to GitHub main.
+- **Step 2 is built on Netlify** at https://run-the-board.netlify.app (project `run-the-board`, already created with one test deploy). Deploy with the Netlify MCP deploy-site command from a folder holding only `index.html` and `netlify.toml` (run with `NODE_USE_ENV_PROXY=1` in cloud sessions). `netlify.toml` sends `Cache-Control: no-cache`.
+- GitHub Pages caches about 10 minutes, so updates can take that long to show.
 - Saves are per browser (localStorage key `rtb_save_v3`), so each player keeps their own game.
