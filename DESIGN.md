@@ -144,6 +144,14 @@ You are the attending anesthesiologist running the OR board. Surgeons line up at
 | 61 | Academic | Simulation center | Building | $310,000 | Every helper works faster. |
 | 62 | Academic | Grand rounds | Building | $330,000 | Your fame brings more surgeons. |
 
+## Agreed next changes (not built yet, 2026-12-12)
+Measured first: with one partner the surgery center rooms were in a case only 16% of the time and waited for a PACU bed 26% (PACU full of patients waiting for their post-op check); a test second partner raised output ~60% (hospital ~25%) and removed bed waits.
+- **Surgery center expansion (shell space).** East of the building shows shell space with construction fencing until bought. Buying "Surgery center expansion" moves the east wall out; the lobby, OR row and hallway get longer and **Plastics** and **Hand** rooms appear in line after Eye, each with a CRNA. Not a side wing (owner: rooms off to the side defeat the purpose); the block room is not taken over.
+- **Two partners in the surgery center, 1:3 each** across 6 rooms, sharing induction/emergence, PACU post-op checks and blocks. **No separate regional attending** (owner: that would be three people). Order: Second partner → Surgery center expansion → Hospital affiliation.
+- **Block room becomes a shared job:** ortho, hand and plastics patients can get a block (pad in the block room) from either partner or the player; pays extra and shortens PACU stay.
+- **Optional hires (option B):** a spot in each Department office for extra hires that can be bought any time and are never required or hinted; starts with a second partner for the hospital and academic center. A rotating PACU attending of the day was rejected.
+- Proposed cases (owner to check): Hand: carpal tunnel 3 base/20 min, trigger finger 3/15, wrist ORIF 3/90. Plastics: breast augmentation 5/90, breast reduction 5/180, abdominoplasty 4?/180, rhinoplasty 5/120.
+
 ## Step 2 plan (not built yet)
 - **Children's hospital:** peds team (2 peds ORs, mask inductions), peds cardiac team (peds cardiac OR + peds cath lab), peds MRI sedation, NICU cases.
 - **Cancer / outpatient tower:** robotic oncology, thoracic (VATS, 15 base), breast (mastectomy 5, lumpectomy 3), IR suite (~6), advanced endoscopy (ERCP 6, EUS 5), robotic hysterectomy (8), colectomy (6).
