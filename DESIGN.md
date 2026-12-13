@@ -264,7 +264,7 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Reopening the game puts you back where you were standing (S.pos, saved with the game), as long as that place is open.
 - Garden walk reworked: no pergola (read as a wedding arch); hedges and lantern posts along the path, a bigger pond with a stone edge, lily pads, reeds and a duck family, benches facing the pond, shade trees, flower beds.
 
-## Clearview Eye Institute (phase two, chunk 5, upgrades 128–144) — built, NOT deployed yet (branch eye-center)
+## Clearview Eye Institute (phase two, chunk 5, upgrades 128–144) — live
 - Second satellite at EX=5000, same frame as Lumière/tower; the shuttle's third stop (VAN_E [EX+755,236]); the town map's eye pin becomes "Clearview · Eye Institute" once bought. The purchase pad is on the main street next to the shuttle stop [860,-92].
 - Rooms (8): Cataract 1–3 (CRNA, topical/MAC, phaco machine), Retina 1–2 (AA, vitrectomy console), Cornea (CRNA, eye-bank cooler, occasional open globe: "no sux"), Pediatric eye (CRNA, strabismus/EUA, small kids with a parent), Orbit & lids (AA).
 - Teams: Eye partner 1 (first floor), Eye partner 2 (second floor). Pre-op nurse, OR director. PACU uses teal recliners.
