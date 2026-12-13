@@ -234,7 +234,7 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Saves are per browser (localStorage key `rtb_save_v3`), so each player keeps their own game.
 
 ## Polish pass and fixes after the tower (Dec 2026)
-- Free visual polish, no paid remodels (a remodel only makes sense if it adds a real room). Done: surgery center lounge, billing, block room; pain clinic (check-in, chairs, fluoro tower, spine poster, lead rack, recovery recliners); IV poles at every PACU/ICU bed, ventilators in ICU/PICU, PACU nurse desks and crash carts; waiting area + family surgery-status screen in the surgery center, community and academic lobbies.
+- Free visual polish, no paid remodels (a remodel only makes sense if it adds a real room). Done: surgery center lounge, billing, block room; pain clinic (check-in, chairs, fluoro tower, spine poster, lead rack, recovery recliners); IV poles at every PACU/ICU bed, ventilators in ICU/PICU, PACU nurse desks and crash carts; a surgery-status screen in the surgery center, community and academic OR lobbies (no waiting chairs: that space is the OR front desk, families wait elsewhere).
 - Tower to children's hospital connector (sky5), free and opened with the tower.
 - EP lab replaced by Radiation oncology (same id tep, same price): kids from the children's hospital get daily radiation sedation with a CRNA; linac + camera monitor, no OR lights (MRI lost its OR lights too). IR cases: port, microwave ablation, Y-90.
 - Thoracic now has Esophagectomy (about 1 in 4 cases), which recovers in the academic ICU when a bed is free. Tower has no ICU on purpose.
