@@ -241,3 +241,14 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Pre-op: only one early patient at a time; an early patient steps out if a ready room needs the bay; "OR waiting" tag; PEC block hint and room label.
 - Send hint wins when a building's rooms sit empty for 8 s with no OR director.
 - Reopening runs ~90 s of game in the background so rooms aren't empty; button taps have a touchend backup.
+
+## Lumière Plastic Surgery & Spa (phase two, chunk 4, upgrades 105–121)
+- Satellite campus across town at LX=3000 (same frame as the tower). Reached by a shuttle from the surgery center street stop [740,-92]; Lumière stop [LX+755,236]. Standing on a stop opens the town map (zooms out; pins: Main campus, Lumière, Eye center "coming soon"); the van drives the route, then you arrive. Game pauses while the map is open.
+- Rooms: Breast OR (CRNA), Face OR (AA, facelift/rhinoplasty), Body contouring (CRNA, tummy tuck/mommy makeover), Liposuction (AA), Breast OR 2 (CRNA), Procedure room (CRNA, eyelid lifts under MAC). No residents.
+- Teams: Lumière partner 1 directs the OR floor (1:4), partner 2 the second floor. You direct until they're hired.
+- Jobs: PECS blocks (breast) and TAP blocks (tummy tucks) in pre-op. PONV protocol shortens Lumière PACU stay. Overnight recovery suite: body contouring cases stay there (hotel beds) and leave on their own.
+- Med spa runs itself (Botox, filler, laser facial; IV hydration lounge later): side income like the pain clinic. Concierge: Lumière cases pay 15% more (cash-pay cosmetic).
+- Look: white and gold lobby, concierge desk, palms in gold planters, orchid table, sconces; valet drive with palms and the parked van.
+- Prices 1.40M → 2.42M; the bot takes about 200 game-seconds per upgrade.
+- Hints: tasks on the other side of town get a big penalty, blocks a partner covers there aren't hinted, teaching only calls you on the main campus. "Take the shuttle: …" when the target is across town.
+- Next: Eye center (cataracts ×2 + retina), maybe ortho later. Then academic extras, late C-suite contracts and the finale.
