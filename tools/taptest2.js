@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+await pg.goto('file://'+require('path').resolve(__dirname,'../index.html')+'');await pg.evaluate(()=>{localStorage.clear();});await pg.reload();await pg.waitForTimeout(500);
+const H=id=>pg.evaluate(i=>document.getElementById(i).hidden,id);const w=()=>pg.waitForTimeout(800);
+await pg.tap('#go');await w();console.log('title hidden',await H('title'));
+await pg.tap('#mb');await w();console.log('menu open',!(await H('menu')));
+const s0=await pg.textContent('#snd');await pg.tap('#snd');await w();console.log('sound',s0,'->',await pg.textContent('#snd'));
+await pg.tap('#rs');await w();console.log('confirm shown',!(await H('mconf')),'still have progress');
+await pg.tap('#rsn');await w();console.log('back to main',!(await H('mmain')));
+await pg.tap('#cl');await w();console.log('menu closed',await H('menu'));
+await pg.tap('#dir');await w();console.log('cov open',!(await H('cov')));
+await pg.tap('#covx');await w();console.log('cov closed',await H('cov'));
+await pg.mouse.click(370,30);await w();console.log('mouse menu open',!(await H('menu')));
+console.log(errs);await b.close();})();

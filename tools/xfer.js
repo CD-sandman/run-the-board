@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();
+ const c1=await b.newContext({viewport:{width:390,height:780}});await c1.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});
+ const p1=await c1.newPage();const errs=[];p1.on('pageerror',e=>errs.push(e.message));
+ await p1.goto('file://'+require('path').resolve(__dirname,'../index.html')+'');
+ await p1.evaluate(()=>{localStorage.clear();RTB.hideTitle();RTB.unlockN(40);RTB.give(5000);});await p1.waitForTimeout(1500);
+ await p1.click('#mb');await p1.click('#xf');await p1.click('#xcopy');await p1.waitForTimeout(300);
+ const code=await p1.inputValue('#xcode');const msg=await p1.textContent('#xmsg');await p1.screenshot({path:'xfer1.png'});
+ const c2=await b.newContext({viewport:{width:390,height:780}});const p2=await c2.newPage();p2.on('pageerror',e=>errs.push(e.message));
+ await p2.goto('file://'+require('path').resolve(__dirname,'../index.html')+'');await p2.evaluate(()=>{localStorage.clear();});await p2.reload();await p2.waitForTimeout(500);
+ await p2.evaluate(()=>RTB.hideTitle());
+ console.log('before',await p2.evaluate(()=>RTB.stats().owned));
+ await p2.click('#mb');await p2.click('#xf');await p2.fill('#xcode','garbage');await p2.click('#xload');console.log(await p2.textContent('#xmsg'));
+ const messy='rtb1:'+code.slice(5).replace(/(.{40})/g,'$1\n ')+'\u200B';await p2.waitForTimeout(400);await p2.fill('#xcode',messy);await p2.click('#xload');console.log(await p2.textContent('#xmsg'));
+ await p2.waitForTimeout(700);await Promise.all([p2.waitForNavigation().catch(()=>{}),p2.click('#xload')]);await p2.waitForTimeout(800);
+ console.log('after',await p2.evaluate(()=>RTB.stats().owned),'msg1',msg,'len',code.length,errs);await b.close();})();
