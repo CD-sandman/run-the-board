@@ -992,7 +992,7 @@ addEventListener('resize',resize);resize();
 const B={key:null,pts:[],st:0,lx:0,ly:0};
 const joy={on:false,id:null,ox:0,oy:0,x:0,y:0};
 const keys={};
-cv.addEventListener('pointerdown',e=>{audioInit();if(joy.on)return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointerdown',e=>{audioInit();if(joy.on&&e.pointerType!=='touch')return;joy.on=true;joy.id=e.pointerId;joy.ox=joy.x=e.clientX;joy.oy=joy.y=e.clientY;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;joy.x=e.clientX;joy.y=e.clientY;const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy),R=58;if(d>R){joy.ox=joy.x-dx/d*R;joy.oy=joy.y-dy/d*R;}});
 const endJoy=e=>{if(e.pointerId===joy.id){joy.on=false;joy.id=null;}};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
@@ -1979,7 +1979,7 @@ function drawActor(a){
     if(a.mode==='stretcher')stretcher(a.x,a.y,a);
     else if(a.mode==='bed'){const b=BEDS[a.pool][a.bed];patientBody(b[0],b[1]-4,a,true);if(a.ready)chip(b[0],b[1]-38,'Ready ✓','#16a34a',8);else if(Math.sin(gameT*2+a.id)>0.6)txt('z',b[0]+10,b[1]-24-((gameT*8)%6),10,'#6b88b8',800);}
     else if(a.mode==='blk'){}
-    else if(a.mode==='bay'){patientBody(a.x,a.y-4,a,true);if(a.cleared){circ(a.x+14,a.y-32,8,'#ffffff');circ(a.x+14,a.y-32,6.8,'#2fbf71');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x+10.5,a.y-32);ctx.lineTo(a.x+13,a.y-29.5);ctx.lineTo(a.x+17.5,a.y-35);ctx.stroke();}else if(visible(a.x-20,a.y-60,40,40)){fillRR(a.x+6,a.y-40,16,19,3,'#ffffff');ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;rr(a.x+6,a.y-40,16,19,3);ctx.stroke();fillRR(a.x+10,a.y-42,8,4,1.5,'#7f8c8d');for(let i=0;i<3;i++)fillRR(a.x+9,a.y-35+i*4.5,10,1.6,0.8,'#b2bec3');}}
+    else if(a.mode==='bay'){patientBody(a.x,a.y-4,a,true);if(a.cleared){circ(a.x+14,a.y-32,8,'#ffffff');circ(a.x+14,a.y-32,6.8,'#2fbf71');ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x+10.5,a.y-32);ctx.lineTo(a.x+13,a.y-29.5);ctx.lineTo(a.x+17.5,a.y-35);ctx.stroke();}else if(visible(a.x-20,a.y-60,40,40)){if(a.room){const pu=0.75+0.25*Math.sin(gameT*5);ctx.globalAlpha=pu;fillRR(a.x-27,a.y-62,54,15,7.5,'#f59e0b');txt('OR waiting',a.x,a.y-54,9.5,'#fff',800);ctx.globalAlpha=1;}fillRR(a.x+6,a.y-40,16,19,3,'#ffffff');ctx.strokeStyle='#94a3b8';ctx.lineWidth=1;rr(a.x+6,a.y-40,16,19,3);ctx.stroke();fillRR(a.x+10,a.y-42,8,4,1.5,'#7f8c8d');for(let i=0;i<3;i++)fillRR(a.x+9,a.y-35+i*4.5,10,1.6,0.8,'#b2bec3');}}
     else if(a.mode==='walk'){person(a.x,a.y,{body:'#bfe0f5',cap:'#dfeefa',skin:a.skin,mov:a.mov,ph:a.ph,dir:a.dir,seed:a.id,s:a.small?0.65:1});if(a.small)person(a.x+15,a.y+2,{body:'#a29bfe',cap:'#6c5ce7',pat:null,skin:SKINS[(a.id*3)%6],mov:a.mov,ph:a.ph+1,dir:a.dir,seed:a.id+1,s:0.85});}
   }else if(a.type==='staff'){
     const r=a.room,sit=r&&r.st==='case'&&!a.path.length,col=STAFF_COL[a.kind];
@@ -2118,7 +2118,10 @@ function startGame(){
 }
 // iPhones sometimes swallow taps on buttons over the game: act on the finger lifting, once per tap
 let lastTapT=-1e9,lastTapB=null;
-document.addEventListener('pointerup',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!b.onclick||b.disabled)return;const t=performance.now();if(b===lastTapB&&t-lastTapT<250)return;lastTapT=t;lastTapB=b;b.onclick(e);},true);
+function tapBtn(e,el){const b=el&&el.closest&&el.closest('button');if(!b||!b.onclick||b.disabled||b.closest('[hidden]'))return;const t=performance.now();if(b===lastTapB&&t-lastTapT<350)return;lastTapT=t;lastTapB=b;try{b.onclick(e);}catch(err){console.error(err);}}
+document.addEventListener('pointerup',e=>tapBtn(e,e.target),true);
+let tStart=null;document.addEventListener('touchstart',e=>{const tc=e.changedTouches[0];tStart=tc?[tc.clientX,tc.clientY]:null;},{capture:true,passive:true});
+document.addEventListener('touchend',e=>{const tc=e.changedTouches&&e.changedTouches[0];if(!tc||!tStart||Math.hypot(tc.clientX-tStart[0],tc.clientY-tStart[1])>12)return;tapBtn(e,tc?document.elementFromPoint(tc.clientX,tc.clientY):e.target);},true); // backup when the phone drops the pointer event
 document.addEventListener('click',e=>{if(performance.now()-lastTapT<700){e.stopPropagation();e.preventDefault();}},true); // swallow the phone's late click so it can't hit what just appeared
 addEventListener('visibilitychange',()=>{joy.on=false;joy.id=null;});
 $('go').textContent=S.started?'Back to work':'Start the day';
@@ -2162,6 +2165,11 @@ const RTB={bot:false,
 };
 window.RTB=RTB;
 startGame();
+// reopening the game: the department kept running while you were away, so the rooms aren't empty again
+function warmUp(){if(!S.started||!S.owned||Object.keys(S.owned).length<3)return;const ns=noSave,ts=timeScale;noSave=true;timeScale=4;
+  try{for(let t=0;t<90;t+=0.04)update(0.04);}catch(e){console.error(e);}
+  noSave=ns;timeScale=ts;floats=[];parts=[];cashFx=[];shownMoney=S.money;}
+if(!/[?&]nowarm/.test(location.search))warmUp();
 requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop);});
 }
 </script>
