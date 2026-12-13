@@ -232,3 +232,11 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - **Step 2 is built on Netlify** at https://run-the-board.netlify.app (project `run-the-board`, already created with one test deploy). Deploy with the Netlify MCP deploy-site command from a folder holding only `index.html` and `netlify.toml` (run with `NODE_USE_ENV_PROXY=1` in cloud sessions). `netlify.toml` sends `Cache-Control: no-cache`.
 - GitHub Pages caches about 10 minutes, so updates can take that long to show.
 - Saves are per browser (localStorage key `rtb_save_v3`), so each player keeps their own game.
+
+## Polish pass and fixes after the tower (Dec 2026)
+- Free visual polish, no paid remodels (a remodel only makes sense if it adds a real room). Done: surgery center lounge, billing, block room; pain clinic (check-in, chairs, fluoro tower, spine poster, lead rack, recovery recliners); IV poles at every PACU/ICU bed, ventilators in ICU/PICU, PACU nurse desks and crash carts; waiting area + family surgery-status screen in the surgery center, community and academic lobbies.
+- Tower to children's hospital connector (sky5), free and opened with the tower.
+- Thoracic now has Esophagectomy (about 1 in 4 cases), which recovers in the academic ICU when a bed is free. Tower has no ICU on purpose.
+- Pre-op: only one early patient at a time; an early patient steps out if a ready room needs the bay; "OR waiting" tag; PEC block hint and room label.
+- Send hint wins when a building's rooms sit empty for 8 s with no OR director.
+- Reopening runs ~90 s of game in the background so rooms aren't empty; button taps have a touchend backup.
