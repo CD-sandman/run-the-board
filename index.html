@@ -660,14 +660,18 @@ function teamOfPat(p){if(p.room)return p.room.d.team;if(p.surg){const r=ROOMDEFS
 function ownWaiting(b,team){return waitingInBay(b).filter(p=>teamOfPat(p)===team);}
 let preMd={c:null,h:null,a:null,k:null,t:null};
 function idleSpot(a){const rs=teamRooms(a.team).filter(r=>bOpen(r.d.b));if(!rs.length)return a.home;const i=actors.filter(x=>x.type==='md'&&x.team===a.team).indexOf(a);const r=rs[Math.max(0,i)%rs.length];return [r.d.cx+46,r.d.ty+30];}
+const jamT={};
 function preopTick(dt){
   for(const b in BLD){
     while(preQ[b].length){const i=bayFree(b);if(i<0)break;const r=preQ[b].shift();if(r.st!=='incoming')continue;const bp=BLD[b].preop[i];
       r.pat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:r,skin:rskin(),asleep:false,t0:gameT,small:b==='k'});}
     // waiting surgeons' patients arrive early (at most 2 bays, so one is always free for running rooms)
     if(!preQ[b].length){const early=actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.room).length;
-      if(early<2){const s=queues[b].find(s=>s.st==='queue'&&!s.prePat);const i=bayFree(b);
+      if(early<1){const s=queues[b].find(s=>s.st==='queue'&&!s.prePat);const i=bayFree(b);
         if(s&&i>=0){const bp=BLD[b].preop[i];s.prePat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:null,surg:s,skin:rskin(),asleep:false,t0:gameT,small:b==='k'});}}}
+    // a room is waiting but every bay is taken: an early patient steps back out to the waiting room
+    if(preQ[b].length&&bayFree(b)<0){jamT[b]=(jamT[b]||0)+dt;if(jamT[b]>1.5){jamT[b]=0;const e=actors.find(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.room);
+      if(e){if(e.surg&&e.surg.prePat===e)e.surg.prePat=null;e.mode='walk';e.bay=null;e.speed=105;const x=BLD[b].exit;goTo(e,x[0],x[1],z=>kill(z),60);}}}else jamT[b]=0;
     const w0=waitingInBay(b),pad=BLD[b].clearPad,auto=has(PRE_AUTO[b])&&actors.some(a=>a.type==='preop'&&a.b===b&&!a.path.length);
     const me=onPad(pad[0],pad[1]),md=preMd[b];
     if(md&&(!actors.includes(md)||!ownWaiting(b,md.team).length)){if(md.job&&md.job.pre)md.job=null;preMd[b]=null;}
@@ -1944,7 +1948,7 @@ function draw(){
     else if(r.st==='ready'){s=covered(r)?'Inducing…':personal(r)?'Ready to induce':'Ready: be there!';bg='#3b82f6';}
     else if(r.st==='hold'){s='Waiting for a bed';bg='#a855f7';}
     else if(r.st==='turnover'){s='Cleaning '+Math.ceil(Math.max(0,r.dur-r.t))+'s';}
-    else if(r.st==='incoming'){const pre=!r.flight&&!r.emerg&&(!r.pat||r.pat.mode==='bay'),blk=r.pat&&r.pat.blk;s=blk?'Nerve block':pre?'Waiting for pre-op':'Setting up';bg=blk?'#2fbf71':pre?'#14b8a6':'#f59e0b';}
+    else if(r.st==='incoming'){const pre=!r.flight&&!r.emerg&&(!r.pat||r.pat.mode==='bay'),blk=r.pat&&(r.pat.blk||spots.some(q=>q.k==='tblock'&&q.pat===r.pat&&q.st==='need'));s=blk?(r.d.spec==='breast'?'PEC block':'Nerve block'):pre?'Waiting for pre-op':'Setting up';bg=blk?'#2fbf71':pre?'#14b8a6':'#f59e0b';}
     else{s='Open';bg='#94a3b8';}
     chip(c[0],c[1],s,bg);
     if(r.st==='case'){ctx.fillStyle='rgba(255,255,255,.7)';rr(c[0]-30,c[1]+12,60,4,2);ctx.fill();ctx.fillStyle='#16a34a';rr(c[0]-30,c[1]+12,60*Math.min(1,r.t/r.dur),4,2);ctx.fill();}
@@ -2037,6 +2041,7 @@ function pickTarget(){
     if(r.st==='closing'||r.st==='ready'){const p=mdPad(r);cand(p[0],p[1],D(p[0],p[1])-(r.st==='closing'?60:0),(r.st==='closing'?(personal(r)?'Wake up your patient in ':'Be there for emergence in '):(personal(r)?'Put your patient to sleep in ':'Be there for induction in '))+r.d.name);}}
   for(const k in BLD){if(!bOpen(k)||pacuCovered(k))continue;const n=readyIn(k).length;if(n){const p=BLD[k].pacuPad;cand(p[0],p[1],Math.hypot(P.x-p[0],P.y-p[1])-20,'Post-op check: discharge PACU patient'+(n>1?'s':'')+' ('+n+' ready)');}}
   for(const k in BLD){if(!bOpen(k)||has(PRE_AUTO[k]))continue;const n=waitingInBay(k).length;if(n){const p=BLD[k].clearPad;cand(p[0],p[1],Math.hypot(P.x-p[0],P.y-p[1])-30,'Clear the patient'+(n>1?'s':'')+' waiting in pre-op ('+n+')');}}
+  for(const sp of spots){if((sp.k!=='tblock'&&sp.k!=='block')||sp.st!=='need'||sp.mdOn)continue;const p=spotPad(sp);cand(p[0],p[1],D(p[0],p[1])-40,sp.k==='tblock'?'Do the PEC block in pre-op (green pad)':'Do the nerve block (green pad)');}
   for(const k in BLD){const b=BLD[k];if(!bOpen(k)||has(b.boardBy)||!canSend(k))continue;const s=queues[k].find(s=>s.st==='queue'&&rooms.some(r=>fits(r,s)));const r=rooms.find(r=>fits(r,s));cand(b.board.px,b.board.py,D(b.board.px,b.board.py)+40,'Stand on the board: send '+SPECS[s.spec].n+' to '+r.d.name);}
   for(const [u,p] of PADS){if(u.opt)continue;const left=u.cost-(S.paid[u.id]||0);if(S.money>=left){cand(p[0],p[1],D(p[0],p[1])-220,'Unlock '+u.name+' ('+fmt(left)+')');break;}}
   if(jobs.meeting)cand(jobs.meeting.x,jobs.meeting.y,D(jobs.meeting.x,jobs.meeting.y)-120,'Meeting request: stand on the purple pad');
