@@ -2035,6 +2035,7 @@ function unlock(u){
 
 // ================= GUIDANCE =================
 let currentTarget=null;
+const sendSince={};
 function pickTarget(){
   let best=null,bd=1e9;const cand=(x,y,score,t)=>{if(score<bd){bd=score;best={x,y,txt:t};}};const D=(x,y)=>Math.hypot(P.x-x,P.y-y);
   for(const r of rooms){if(!roomOpen(r)||covered(r)||!bOpen(r.d.b))continue;
@@ -2042,7 +2043,8 @@ function pickTarget(){
   for(const k in BLD){if(!bOpen(k)||pacuCovered(k))continue;const n=readyIn(k).length;if(n){const p=BLD[k].pacuPad;cand(p[0],p[1],Math.hypot(P.x-p[0],P.y-p[1])-20,'Post-op check: discharge PACU patient'+(n>1?'s':'')+' ('+n+' ready)');}}
   for(const k in BLD){if(!bOpen(k)||has(PRE_AUTO[k]))continue;const n=waitingInBay(k).length;if(n){const p=BLD[k].clearPad;cand(p[0],p[1],Math.hypot(P.x-p[0],P.y-p[1])-30,'Clear the patient'+(n>1?'s':'')+' waiting in pre-op ('+n+')');}}
   for(const sp of spots){if((sp.k!=='tblock'&&sp.k!=='block')||sp.st!=='need'||sp.mdOn)continue;const p=spotPad(sp);cand(p[0],p[1],D(p[0],p[1])-40,sp.k==='tblock'?'Do the PEC block in pre-op (green pad)':'Do the nerve block (green pad)');}
-  for(const k in BLD){const b=BLD[k];if(!bOpen(k)||has(b.boardBy)||!canSend(k))continue;const s=queues[k].find(s=>s.st==='queue'&&rooms.some(r=>fits(r,s)));const r=rooms.find(r=>fits(r,s));cand(b.board.px,b.board.py,D(b.board.px,b.board.py)+40,'Stand on the board: send '+SPECS[s.spec].n+' to '+r.d.name);}
+  for(const k in BLD){const b=BLD[k];if(!bOpen(k)||has(b.boardBy)||!canSend(k))continue;const s=queues[k].find(s=>s.st==='queue'&&rooms.some(r=>fits(r,s)));const r=rooms.find(r=>fits(r,s));if(sendSince[k]==null)sendSince[k]=gameT;const wt=gameT-sendSince[k];cand(b.board.px,b.board.py,D(b.board.px,b.board.py)+40-(wt>8?450:0),(wt>8&&playerBld()!==k?b.name+' rooms are empty: send ':'Stand on the board: send ')+SPECS[s.spec].n+' to '+r.d.name);}
+  for(const k in BLD)if(!canSend(k)||has(BLD[k].boardBy))sendSince[k]=null;
   for(const [u,p] of PADS){if(u.opt)continue;const left=u.cost-(S.paid[u.id]||0);if(S.money>=left){cand(p[0],p[1],D(p[0],p[1])-220,'Unlock '+u.name+' ('+fmt(left)+')');break;}}
   if(jobs.meeting)cand(jobs.meeting.x,jobs.meeting.y,D(jobs.meeting.x,jobs.meeting.y)-120,'Meeting request: stand on the purple pad');
   if(jobs.teach)cand(jobs.teach.x,jobs.teach.y,D(jobs.teach.x,jobs.teach.y)-100,'Teaching time: give the lecture');
