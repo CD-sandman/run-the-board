@@ -291,15 +291,15 @@ const UPG=[
  U('kfellow','Peds anesthesia fellowship',600000,'staff','k','Peds fellows join: children\'s cases run 10% faster, and a fellow takes the spine room.'),
  // C-suite floor (elevator in the academic lobby)
  U('csuite','Executive elevator',620000,'bldg','a','An elevator in the academic lobby goes up to the C-suite floor and your chair\'s office.'),
- U('billteam','In-house billing team',640000,'bldg','a','Billers on the C-suite floor: every case pays 5% more.',[CSX+126,CSY+410]),
- U('recruit','Recruiting office',665000,'staff','a','Optional hires appear in the recruiting office. They\'re never required.',[CSX+600,CSY+320]),
- U('mips','Quality bonus (MIPS)',690000,'bldg','a','Great quality scores: every case pays 5% more.',[CSX+366,CSY+410]),
- U('stipend','Hospital stipend',720000,'bldg','a','The hospital pays the department a steady stipend.',[CSX+336,CSY+222]),
+ U('billteam','In-house billing team',640000,'bldg','a','Billers on the C-suite floor: every case pays 5% more.',[CSX+130,CSY+430]),
+ U('recruit','Recruiting office',665000,'staff','a','Optional hires appear in the recruiting office. They\'re never required.',[CSX+604,CSY+462]),
+ U('mips','Quality bonus (MIPS)',690000,'bldg','a','Great quality scores: every case pays 5% more.',[CSX+604,CSY+330]),
+ U('stipend','Hospital stipend',720000,'bldg','a','The hospital pays the department a steady stipend.',[CSX+360,CSY+372]),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
 const OPT=[
- Object.assign(U('p2b','Second hospital partner',450000,'staff','h','A second partner shares the community hospital rooms and post-op checks.',[CSX+560,CSY+470]),{opt:true}),
- Object.assign(U('acadp','Academic partner',650000,'staff','a','A partner who helps with academic post-op checks.',[CSX+650,CSY+470]),{opt:true}),
+ Object.assign(U('p2b','Second hospital partner',450000,'staff','h','A second partner shares the community hospital rooms and post-op checks.',[CSX+556,CSY+512]),{opt:true}),
+ Object.assign(U('acadp','Academic partner',650000,'staff','a','A partner who helps with academic post-op checks.',[CSX+652,CSY+512]),{opt:true}),
 ];
 const CS_IDS=new Set(['billteam','recruit','mips','stipend','p2b','acadp']);
 const inSuite=(x,y)=>x>CSX-150;
@@ -453,7 +453,7 @@ const BEDS={
 };
 // C-suite floor: one open-plan area with glass partitions, no doors to the campus
 hwall(CSX,CSX+720,CSY);hwall(CSX,CSX+720,CSY+548);vwall(CSX,CSY+12,CSY+548);vwall(CSX+708,CSY+12,CSY+548);
-area('cs_floor',CSX+12,CSY+12,696,536,{floor:'carpet',lock:'csuite'});
+area('cs_floor',CSX+12,CSY+12,696,536,{floor:'marble',lock:'csuite'});
 const EL_A=[40,Y_A+84],EL_S=[CSX+96,CSY+118];
 BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);
 const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1275],[630,Y_A+1275]]};
@@ -1103,7 +1103,7 @@ function stretcher(x,y,p){
 // ================= WORLD DRAW =================
 let camX=0,camY=0,viewW=0,viewH=0;
 function visible(x,y,w,h){return x+w>camX-40&&x<camX+viewW+40&&y+h>camY-60&&y<camY+viewH+60;}
-const FLOORS={lobby:['#f5ecdc','#eadfca','tile'],or:['#d6efe8','#c2e2d9','speck'],or2:['#d6efe8','#c2e2d9','speck'],hall:['#e6ebf2','#d5dde8','tile'],sky:['#dcecf7','#c8dff0','tile'],pacu:['#dce9fb','#cddcf2','tile'],wood:['#e9cda6','#d8b88e','wood'],office:['#efe5f7','#e2d5ee','tile'],block:['#e2f3df','#cfe6ca','tile'],ld:['#fde8ef','#f5d3df','tile'],resus:['#fff1e6','#f5dcc8','tile'],nicu:['#fdf3e7','#f3e2cc','tile'],play:['#fff6d6','#f5e6b0','tile'],carpet:['#e8e4f2','#dcd6ea','speck']};
+const FLOORS={lobby:['#f5ecdc','#eadfca','tile'],or:['#d6efe8','#c2e2d9','speck'],or2:['#d6efe8','#c2e2d9','speck'],hall:['#e6ebf2','#d5dde8','tile'],sky:['#dcecf7','#c8dff0','tile'],pacu:['#dce9fb','#cddcf2','tile'],wood:['#e9cda6','#d8b88e','wood'],office:['#efe5f7','#e2d5ee','tile'],block:['#e2f3df','#cfe6ca','tile'],ld:['#fde8ef','#f5d3df','tile'],resus:['#fff1e6','#f5dcc8','tile'],nicu:['#fdf3e7','#f3e2cc','tile'],play:['#fff6d6','#f5e6b0','tile'],carpet:['#e8e4f2','#dcd6ea','speck'],marble:['#f4f1eb','#e7e1d6','none']};
 function floorPattern(a,base,line,kind){
   ctx.fillStyle=base;ctx.fillRect(a.x,a.y,a.w,a.h);
   ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();
@@ -1643,39 +1643,62 @@ function decorSuite(){
   if(!visible(CSX,CSY,720,560))return;
   const L=CSX,T=CSY;
   if(!has('csuite')){txt('C-suite · coming',L+360,T+280,14,'rgba(90,90,100,.5)',800);return;}
-  // glass partitions between the zones (doorways left open)
-  const glass=(x,y,w,h)=>{ctx.fillStyle='rgba(170,215,245,.55)';ctx.fillRect(x,y,w,h);};
-  glass(L+204,T+12,5,200);glass(L+464,T+12,5,200);glass(L+12,T+254,150,5);glass(L+212,T+254,200,5);glass(L+462,T+254,150,5);glass(L+244,T+300,5,248);glass(L+484,T+300,5,248);
-  // elevator lobby
-  txt('Executive floor',L+100,T+30,12,'rgba(90,70,140,.7)',800);
-  add(T+70,()=>{elevatorDoors(L+96,T+64);});
+  // marble veins
+  ctx.save();ctx.beginPath();ctx.rect(L+12,T+12,696,536);ctx.clip();ctx.strokeStyle='rgba(170,160,150,.22)';ctx.lineWidth=1.2;
+  for(let i=0;i<14;i++){const x0=L+((i*137)%700),y0=T+((i*89)%540);ctx.beginPath();ctx.moveTo(x0,y0);ctx.bezierCurveTo(x0+40,y0+20,x0+70,y0-10,x0+120,y0+30);ctx.stroke();}ctx.restore();
+  // skyline windows along the top wall
+  {const y=T+12,h=30;ctx.fillStyle=vgrad(y,y+h,'#7ec8f5','#cfeaff');ctx.fillRect(L+12,y,696,h);ctx.fillStyle='#4a6a8f';
+   for(let i=0;i<30;i++){const bx=L+14+i*23.3,bh=8+((i*37)%17);ctx.fillRect(bx,y+h-bh,18,bh);}
+   ctx.fillStyle='rgba(255,236,150,.9)';for(let i=0;i<30;i++){const bx=L+17+i*23.3,bh=8+((i*37)%17);for(let j=0;j<2;j++)if((i+j)%3)ctx.fillRect(bx+(j*7),y+h-bh+3,3,2);}
+   ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++)ctx.fillRect(L+12+i*87,y,2,h);}
+  const glass=(x,y,w,h,r)=>{rr(x,y,w,h,r);ctx.fillStyle='rgba(205,232,250,.16)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='rgba(120,180,225,.75)';rr(x,y,w,h,r);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.8)';rr(x+3,y+3,w-6,h-6,Math.max(2,r-3));ctx.stroke();};
+  // reception and the elevator
+  add(T+70,()=>{elevatorDoors(L+96,T+64);fillRR(L+140,T+52,74,24,4,'#2d3436');fillRR(L+142,T+54,70,20,3,'#34495e');txt('RUN THE BOARD',L+177,T+60,6.5,'#ffd54a',800);txt('ANESTHESIA',L+177,T+69,5.5,'#dfe6e9',800);});
   padDraw(EL_S[0],EL_S[1],'#6c5ce7',inSuite(P.x,P.y)?Math.min(1,elevT/0.7):0,'pulse');txt('Down',EL_S[0],EL_S[1],9,'#fff',800);
-  add(T+210,()=>{shadow(L+40,T+210,10,4);fillRR(L+32,T+196,16,14,3,'#c9794f');circ(L+40,T+190,11,'#4fae5a');circ(L+36,T+186,6,'#69c56e');});
-  // boardroom: long table with the executives
-  txt('Boardroom',L+336,T+30,12,'rgba(90,70,140,.7)',800);
-  add(T+48,()=>{fillRR(L+286,T+40,100,8,2,'#2d3436');fillRR(L+288,T+42,96,4,1,'#74b9ff');});
-  const execs=[[L+266,T+128],[L+300,T+104],[L+336,T+104],[L+372,T+104],[L+406,T+128],[L+300,T+168],[L+372,T+168]];
-  add(T+136,()=>{shadow(L+336,T+150,80,8);fillRR(L+262,T+118,148,36,16,'#8d6e63');fillRR(L+266,T+120,140,30,14,'#a1887f');});
-  execs.forEach((e,i)=>add(e[1]+(i<5?0:2),()=>person(e[0],e[1],{body:['#2d3436','#34495e','#2c3e50','#4b4b4b','#3d3d5c','#2d3436','#40407a'][i],cap:SKINS[(i+2)%6],pat:null,skin:SKINS[(i+2)%6],seed:120+i,s:0.85})));
-  if(has('stipend'))add(T+232,()=>{fillRR(L+300,T+236,72,14,3,'#ffeaa7');txt('Stipend agreement ✓',L+336,T+243,6,'#7a5a00',800);});
-  // your office
-  txt("Chair's office",L+588,T+30,12,'rgba(90,70,140,.7)',800);
-  add(T+50,()=>{fillRR(L+520,T+40,140,10,2,'#9fd3ff');ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(L+540,T+42,30,6);});
-  const dip=Math.min(6,Math.floor(nOwned()/14));
-  add(T+80,()=>{for(let i=0;i<6;i++){const x=L+482+(i%3)*18,y=T+62+Math.floor(i/3)*18;if(i<dip){fillRR(x,y,14,12,1,'#b8860b');fillRR(x+2,y+2,10,8,1,'#fffbe6');}}});
-  add(T+132,()=>{fillRR(L+676,T+60,22,80,2,'#8d6e63');for(let i=0;i<4;i++)fillRR(L+676,T+76+i*18,22,2,1,'#6d4c41');if(nOwned()>=70)txt('🏆',L+687,T+70,10,'#000',800);if(has('residency'))fillRR(L+679,T+97,16,12,1,'#dfe6e9');if(has('kids'))ell(L+687,T+124,5,6,'#ff7675');});
-  add(T+176,()=>{shadow(L+588,T+178,44,6);fillRR(L+548,T+150,80,26,4,'#6d4c41');fillRR(L+548,T+148,80,10,4,'#8d6e63');fillRR(L+566,T+138,22,12,2,'#2d3436');fillRR(L+568,T+140,18,8,1,'#74b9ff');fillRR(L+600,T+151,22,6,1,'#ffd54a');txt('CHAIR',L+611,T+154.5,4.5,'#5a3d00',800);});
-  // billing team
-  txt('Billing',L+126,T+282,12,'rgba(90,70,140,.7)',800);
-  if(has('billteam'))[[L+60,T+340],[L+170,T+340],[L+60,T+460],[L+170,T+460]].forEach((d,i)=>{if(i===3)return;add(d[1]+20,()=>{fillRR(d[0]-24,d[1]+4,48,18,3,'#b2bec3');fillRR(d[0]+8,d[1]-2,16,11,2,'#2d3436');fillRR(d[0]+9.5,d[1]-0.5,13,8,1,'#55efc4');});add(d[1]+2,()=>person(d[0]-8,d[1]+6,{body:['#6c5ce7','#00b894','#e17055'][i],cap:SKINS[i+1],pat:null,skin:SKINS[i+1],seed:130+i,s:0.85}));});
-  // quality and contracts
-  txt('Quality & contracts',L+366,T+282,12,'rgba(90,70,140,.7)',800);
-  if(has('mips')){add(T+330,()=>{fillRR(L+300,T+296,90,40,3,'#ffffff');ctx.strokeStyle='#dfe6e9';ctx.lineWidth=1;ctx.strokeRect(L+300,T+296,90,40);ctx.strokeStyle='#00b894';ctx.lineWidth=2;ctx.beginPath();[[0,30],[20,26],[40,20],[60,14],[80,6]].forEach((q,i)=>i?ctx.lineTo(L+305+q[0],T+298+q[1]):ctx.moveTo(L+305+q[0],T+298+q[1]));ctx.stroke();txt('MIPS',L+322,T+304,6,'#00b894',800);});
-    add(T+372,()=>person(L+420,T+372,{body:'#0984e3',cap:SKINS[3],pat:null,skin:SKINS[3],seed:140,s:0.85}));}
+  add(T+206,()=>person(L+120,T+196,{body:'#2d3436',cap:'#6d4c41',pat:null,skin:SKINS[1],seed:160,s:0.85}));
+  add(T+224,()=>{shadow(L+120,T+226,64,6);ctx.fillStyle='#ece6dc';ctx.beginPath();ctx.ellipse(L+120,T+214,64,18,0,Math.PI*1.05,Math.PI*1.95,true);ctx.lineTo(L+180,T+222);ctx.ellipse(L+120,T+222,58,14,0,Math.PI*1.95,Math.PI*1.05,false);ctx.closePath();ctx.fill();ctx.strokeStyle='#c9bfb0';ctx.lineWidth=1.5;ctx.stroke();txt('Reception',L+120,T+232,6.5,'#8a7a66',800);});
+  add(T+120,()=>{shadow(L+36,T+124,11,4);fillRR(L+27,T+108,18,16,4,'#b08968');circ(L+36,T+100,13,'#4fae5a');circ(L+30,T+95,7,'#69c56e');});
+  // circular glass boardroom in the middle
+  {const cx=L+360,cy=T+228,R=104;ctx.fillStyle='rgba(120,100,160,.10)';ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.fill();
+   add(cy+40,()=>{shadow(cx,cy+26,56,10);ctx.fillStyle='#6d4c41';ctx.beginPath();ctx.ellipse(cx,cy+6,50,30,0,0,6.2832);ctx.fill();ctx.fillStyle='#8d6e63';ctx.beginPath();ctx.ellipse(cx,cy+2,48,27,0,0,6.2832);ctx.fill();ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(cx-12,cy-6,20,7,-0.3,0,6.2832);ctx.fill();});
+   const ex=[[-62,-10],[-40,-38],[0,-46],[40,-38],[62,-10],[-40,40],[40,40]];
+   ex.forEach((e,i)=>add(cy+e[1]+(e[1]<0?-2:44),()=>person(cx+e[0],cy+e[1]+(e[1]<0?0:4),{body:['#2d3436','#34495e','#2c3e50','#4b4b4b','#3d3d5c','#2d3436','#40407a'][i],cap:SKINS[(i+2)%6],pat:null,skin:SKINS[(i+2)%6],seed:120+i,s:0.82})));
+   add(cy-R+28,()=>{fillRR(cx-34,cy-R+12,68,16,3,'#2d3436');fillRR(cx-32,cy-R+14,64,12,2,'#74b9ff');txt('Q4 strategy',cx,cy-R+20.5,5.5,'#ffffff',800);});
+   add(cy+R+2,()=>{ctx.lineWidth=5;ctx.strokeStyle='rgba(120,180,225,.7)';ctx.beginPath();ctx.arc(cx,cy,R,0.35*Math.PI,2.65*Math.PI);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(cx,cy,R-4,0.4*Math.PI,2.6*Math.PI);ctx.stroke();});
+   txt('Boardroom',cx,cy-R-10,11,'rgba(90,70,140,.8)',800);
+   if(has('stipend'))add(T+394,()=>{fillRR(L+316,T+388,88,16,4,'#ffeaa7');txt('Hospital stipend ✓',L+360,T+396,6.5,'#7a5a00',800);});}
+  // your corner office
+  {const x=L+500,y=T+48;add(y+196,()=>glass(x,y,206,190,18));
+   ctx.fillStyle='rgba(140,90,60,.16)';rr(x+40,y+70,140,90,20);ctx.fill();
+   txt("Chair's office",x+103,y+16,11,'rgba(90,70,140,.8)',800);
+   const dip=Math.min(6,Math.floor(nOwned()/14));
+   add(y+70,()=>{fillRR(x+150,y+30,46,64,3,'#6d4c41');for(let i=0;i<4;i++){fillRR(x+152,y+44+i*13,42,2,1,'#4e342e');for(let j=0;j<4;j++)fillRR(x+154+j*10,y+35+i*13,6,9,1,['#c0392b','#2980b9','#27ae60','#f39c12'][(i+j)%4]);}});
+   add(y+60,()=>{for(let i=0;i<6;i++){const dx=x+16+(i%3)*20,dy=y+30+Math.floor(i/3)*18;if(i<dip){fillRR(dx,dy,15,13,1,'#b8860b');fillRR(dx+2,dy+2,11,9,1,'#fffbe6');}}if(nOwned()>=70)txt('🏆',x+120,y+36,12,'#000',800);if(has('kids'))ell(x+130,y+50,4,5,'#ff7675');});
+   add(y+130,()=>{shadow(x+103,y+132,52,7);fillRR(x+58,y+100,92,30,5,'#4e342e');fillRR(x+58,y+97,92,12,5,'#6d4c41');fillRR(x+78,y+84,26,15,2,'#2d3436');fillRR(x+80,y+86,22,10,1,'#74b9ff');fillRR(x+112,y+99,26,7,1,'#ffd54a');txt('CHAIR',x+125,y+102.5,4.8,'#5a3d00',800);});
+   add(y+96,()=>{ctx.fillStyle='#3e2723';ctx.beginPath();ctx.ellipse(x+103,y+80,14,10,0,0,6.2832);ctx.fill();fillRR(x+92,y+70,22,10,4,'#5d4037');});}
+  // billing: the revenue cycle pod with a live dashboard
+  {const x=L+16,y=T+286;add(y+520,()=>{});txt('Revenue cycle',x+112,y+8,11,'rgba(90,70,140,.8)',800);
+   add(y+56,()=>{fillRR(x+14,y+18,200,40,4,'#1b2230');fillRR(x+17,y+21,194,34,3,'#0f1724');txt('Revenue / min',x+60,y+30,6,'#7bed9f',800);txt(fmt(recentIncome()),x+60,y+44,10,'#ffffff',800);txt('Cases done',x+165,y+30,6,'#70a1ff',800);txt(String(S.cases),x+165,y+44,10,'#ffffff',800);
+     ctx.strokeStyle='rgba(123,237,159,.6)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<20;i++){const yy=y+52-Math.abs(Math.sin(i*0.7+gameT*0.5))*5-i*0.2;if(i)ctx.lineTo(x+110+i*2.2,yy);else ctx.moveTo(x+110,yy);}ctx.stroke();});
+   if(has('billteam')){[[x+40,y+110],[x+112,y+96],[x+184,y+110],[x+40,y+196],[x+112,y+210],[x+184,y+196]].forEach((d,i)=>{add(d[1]-6,()=>person(d[0],d[1]-4,{body:['#6c5ce7','#00b894','#e17055','#0984e3','#e84393','#fdcb6e'][i],cap:SKINS[(i+1)%6],pat:null,skin:SKINS[(i+1)%6],seed:130+i,s:0.8}));
+       add(d[1]+14,()=>{shadow(d[0],d[1]+16,24,4);fillRR(d[0]-24,d[1]+2,48,14,4,'#dcd3c4');fillRR(d[0]-17,d[1]-8,15,10,2,'#2d3436');fillRR(d[0]+2,d[1]-8,15,10,2,'#2d3436');fillRR(d[0]-15.5,d[1]-6.5,12,7,1,'#55efc4');fillRR(d[0]+3.5,d[1]-6.5,12,7,1,'#74b9ff');});});}
+   else txt('Billing · coming',x+112,y+150,11,'rgba(90,70,140,.45)',800);
+   add(y+262,()=>glass(x-2,y-4,232,258,16));}
+  // executive lounge
+  {const x=L+258,y=T+410;txt('Executive lounge',x+102,y+8,10,'rgba(90,70,140,.75)',800);
+   add(y+50,()=>{fillRR(x+8,y+22,70,26,5,'#3e2723');fillRR(x+8,y+20,70,8,4,'#6d4c41');fillRR(x+18,y+8,18,14,3,'#b2bec3');circ(x+27,y+15,3,'#2d3436');ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+27,y+6);ctx.quadraticCurveTo(x+30+Math.sin(gameT*3)*2,y+1,x+27,y-4);ctx.stroke();fillRR(x+46,y+12,8,8,2,'#ffffff');fillRR(x+58,y+12,8,8,2,'#ffffff');txt('ESPRESSO',x+43,y+36,5,'#ffeaa7',800);});
+   add(y+108,()=>{fillRR(x+96,y+70,90,30,10,'#5d4037');fillRR(x+100,y+64,82,18,8,'#795548');fillRR(x+96,y+64,10,34,5,'#4e342e');fillRR(x+176,y+64,10,34,5,'#4e342e');});
+   add(y+30,()=>{fillRR(x+110,y+14,52,30,2,'#ffffff');ctx.fillStyle='#e17055';ctx.beginPath();ctx.arc(x+126,y+30,8,0,6.2832);ctx.fill();ctx.fillStyle='#0984e3';ctx.fillRect(x+136,y+20,14,18);ctx.fillStyle='#fdcb6e';ctx.beginPath();ctx.moveTo(x+146,y+40);ctx.lineTo(x+158,y+22);ctx.lineTo(x+160,y+40);ctx.fill();});
+   add(y+128,()=>{shadow(x+20,y+128,11,4);fillRR(x+11,y+112,18,16,4,'#b08968');circ(x+20,y+104,13,'#4fae5a');circ(x+14,y+99,7,'#69c56e');});
+   add(y+102,()=>person(x+140,y+96,{body:'#2c3e50',cap:SKINS[4],pat:null,skin:SKINS[4],seed:170,s:0.82}));}
+  // quality and contracts office
+  {const x=L+500,y=T+256;add(y+140,()=>glass(x,y,206,140,16));txt('Quality & contracts',x+103,y+16,10,'rgba(90,70,140,.8)',800);
+   if(has('mips')){add(y+70,()=>{fillRR(x+20,y+28,96,44,3,'#ffffff');ctx.strokeStyle='#dfe6e9';ctx.lineWidth=1;ctx.strokeRect(x+20,y+28,96,44);ctx.strokeStyle='#00b894';ctx.lineWidth=2;ctx.beginPath();[[0,34],[22,28],[44,20],[66,14],[88,6]].forEach((q,i)=>i?ctx.lineTo(x+24+q[0],y+30+q[1]):ctx.moveTo(x+24+q[0],y+30+q[1]));ctx.stroke();txt('MIPS 98',x+46,y+36,6,'#00b894',800);});
+     add(y+112,()=>{fillRR(x+132,y+92,58,18,4,'#dcd3c4');fillRR(x+150,y+82,18,11,2,'#2d3436');});add(y+92,()=>person(x+160,y+90,{body:'#0984e3',cap:SKINS[3],pat:null,skin:SKINS[3],seed:140,s:0.82}));}}
   // recruiting
-  txt('Recruiting',L+600,T+282,12,'rgba(90,70,140,.7)',800);
-  if(has('recruit')){add(T+366,()=>{fillRR(L+560,T+350,80,18,3,'#b2bec3');fillRR(L+580,T+340,18,12,2,'#2d3436');});add(T+346,()=>person(L+620,T+346,{body:'#e84393',cap:SKINS[0],pat:null,skin:SKINS[0],seed:150,s:0.85}));
-    if(OPT.every(u=>has(u.id)))txt('All optional hires made',L+600,T+470,9,'rgba(90,70,140,.6)',800);else txt('Optional hires',L+600,T+420,9,'rgba(90,70,140,.6)',800);}
+  {const x=L+500,y=T+404;add(y+146,()=>glass(x,y,206,140,16));txt('Recruiting',x+103,y+14,10,'rgba(90,70,140,.8)',800);
+   if(has('recruit')){add(y+60,()=>person(x+162,y+58,{body:'#e84393',cap:SKINS[0],pat:null,skin:SKINS[0],seed:150,s:0.78}));add(y+76,()=>{fillRR(x+118,y+58,52,16,4,'#dcd3c4');fillRR(x+124,y+50,16,10,2,'#2d3436');});add(y+72,()=>person(x+96,y+70,{body:'#636e72',cap:SKINS[4],pat:null,skin:SKINS[4],seed:151,s:0.78}));
+     txt(OPT.every(u=>has(u.id))?'All optional hires made':'Optional hires',x+103,y+86,8,'rgba(90,70,140,.6)',800);}}
 }
 function decorHospital(){
   const y=Y_H,lo=AREA.h_lounge;
