@@ -252,3 +252,9 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Prices 1.40M → 2.42M; the bot takes about 200 game-seconds per upgrade.
 - Hints: tasks on the other side of town get a big penalty, blocks a partner covers there aren't hinted, teaching only calls you on the main campus. "Take the shuttle: …" when the target is across town.
 - Next: Eye center (cataracts ×2 + retina), maybe ortho later. Then academic extras, late C-suite contracts and the finale.
+
+## Lumière welcome pavilion (owner upgrades 122–127)
+- A pilot of "running the whole center" without new systems: at Lumière you're also a partner-owner. Each non-anesthesia piece is a normal upgrade with a real effect.
+- Pavilion at PX=LX+920, PY=150 (700×620), east of the valet drive. Grand lobby (glass front, chandelier, curved concierge desk, lounges); along the back: café, two consultation suites, two VIP suites. A garden walk joins it to Lumière's door.
+- Welcome pavilion 2.50M: Lumière cases +10%. Valet service 2.58M: valet loop with fountain; patients roll from pre-op to the OR twice as fast. Café 2.66M: Lumière surgeons' mood drains 60% slower. Consultation suites 2.75M: surgeons book one more case per visit. Garden walk 2.84M: overnight and VIP patients leave a 5-star review (small bonus). VIP suites 2.94M: facelift/rhinoplasty recover in a private suite (pool lvip, 2 beds) and pay 40% more; they leave through the valet loop.
+- About 230 game-seconds per upgrade in the bot run.
