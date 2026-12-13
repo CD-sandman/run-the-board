@@ -1653,10 +1653,13 @@ function decorSuite(){
    ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++)ctx.fillRect(L+12+i*87,y,2,h);}
   const glass=(x,y,w,h,r)=>{rr(x,y,w,h,r);ctx.fillStyle='rgba(205,232,250,.16)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='rgba(120,180,225,.75)';rr(x,y,w,h,r);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.8)';rr(x+3,y+3,w-6,h-6,Math.max(2,r-3));ctx.stroke();};
   // reception and the elevator
-  add(T+70,()=>{elevatorDoors(L+96,T+64);fillRR(L+140,T+52,74,24,4,'#2d3436');fillRR(L+142,T+54,70,20,3,'#34495e');txt('RUN THE BOARD',L+177,T+60,6.5,'#ffd54a',800);txt('ANESTHESIA',L+177,T+69,5.5,'#dfe6e9',800);});
+  add(T+70,()=>{elevatorDoors(L+96,T+64);const gx=L+132,gw=118;ctx.fillStyle='rgba(255,213,74,.18)';rr(gx-6,T+44,gw+12,58,10);ctx.fill();fillRR(gx,T+48,gw,50,6,'#1e2a3a');fillRR(gx+3,T+51,gw-6,44,4,'#26364d');ctx.strokeStyle='#ffd54a';ctx.lineWidth=1.6;ctx.beginPath();[[0,0],[8,0],[11,-7],[15,8],[19,-3],[22,0],[30,0]].forEach((q,i)=>i?ctx.lineTo(gx+44+q[0],T+62+q[1]):ctx.moveTo(gx+44+q[0],T+62+q[1]));ctx.stroke();txt('RUN THE BOARD',gx+gw/2,T+77,11,'#ffd54a',800);txt('ANESTHESIA',gx+gw/2,T+89,7.5,'#dfe6e9',800);});
   padDraw(EL_S[0],EL_S[1],'#6c5ce7',inSuite(P.x,P.y)?Math.min(1,elevT/0.7):0,'pulse');txt('Down',EL_S[0],EL_S[1],9,'#fff',800);
-  add(T+206,()=>person(L+120,T+196,{body:'#2d3436',cap:'#6d4c41',pat:null,skin:SKINS[1],seed:160,s:0.85}));
-  add(T+224,()=>{shadow(L+120,T+226,64,6);ctx.fillStyle='#ece6dc';ctx.beginPath();ctx.ellipse(L+120,T+214,64,18,0,Math.PI*1.05,Math.PI*1.95,true);ctx.lineTo(L+180,T+222);ctx.ellipse(L+120,T+222,58,14,0,Math.PI*1.95,Math.PI*1.05,false);ctx.closePath();ctx.fill();ctx.strokeStyle='#c9bfb0';ctx.lineWidth=1.5;ctx.stroke();txt('Reception',L+120,T+232,6.5,'#8a7a66',800);});
+  add(T+190,()=>person(L+125,T+184,{body:'#2d3436',cap:'#6d4c41',pat:null,skin:SKINS[1],seed:160,s:0.9}));
+  add(T+236,()=>{const cx=L+125,cy=T+176,a0=0.12*Math.PI,a1=0.88*Math.PI;shadow(cx,T+238,86,8);
+    const band=(ro,ri,dy,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(cx,cy+dy,ro[0],ro[1],0,a0,a1);ctx.ellipse(cx,cy+dy,ri[0],ri[1],0,a1,a0,true);ctx.closePath();ctx.fill();};
+    band([84,52],[66,36],10,'#a1887f');band([84,52],[66,36],0,'#efe8dc');ctx.strokeStyle='#c9bfb0';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(cx,cy,84,52,0,a0,a1);ctx.stroke();
+    fillRR(cx-30,cy+38,18,11,2,'#2d3436');fillRR(cx-28,cy+40,14,7,1,'#74b9ff');ell(cx+26,cy+42,6,4,'#ffffff');txt('Reception',cx,cy+60,7.5,'#5d4037',800);});
   add(T+120,()=>{shadow(L+36,T+124,11,4);fillRR(L+27,T+108,18,16,4,'#b08968');circ(L+36,T+100,13,'#4fae5a');circ(L+30,T+95,7,'#69c56e');});
   // circular glass boardroom in the middle
   {const cx=L+360,cy=T+228,R=104;ctx.fillStyle='rgba(120,100,160,.10)';ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.fill();
