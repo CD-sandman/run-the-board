@@ -2047,8 +2047,8 @@ function mapSVG(){
 function openMap(from){
   const box=$('mapin'),here=MAP_PIN[from];
   const pin=(k,lab,sub,bg,col,soon)=>{const p=MAP_PIN[k];return '<button class="pin" data-k="'+k+'" style="left:'+p[0]+'%;top:'+(p[1]/1.05)+'%;background:'+bg+';color:'+col+(soon?';opacity:.75':'')+'">'+lab+'<small>'+sub+'</small></button>';};
-  box.innerHTML=mapSVG()+pin('m','Main campus',from==='m'?'You are here':'Surgery center stop','#1e3a5f','#fff')+pin('l','Lumière',from==='l'?'You are here':'Plastic Surgery & Spa','#fffaf0','#8a6d1d')+(has('eyecenter')?pin('e','Clearview',from==='e'?'You are here':'Eye Institute','#e0f2fe','#0e7490'):pin('e','Eye center','Coming soon','#e5e7eb','#6b7280',true))+'<svg id="mapvan" viewBox="0 0 30 18" hidden><rect x="1" y="3" width="28" height="12" rx="4" fill="#ffffff" stroke="#c9a227" stroke-width="1.4"/><rect x="18" y="5" width="8" height="5" rx="1.5" fill="#9fd3ff"/><rect x="4" y="5" width="11" height="5" rx="1.5" fill="#9fd3ff"/><circle cx="8" cy="15.5" r="2.4" fill="#2d3436"/><circle cx="22" cy="15.5" r="2.4" fill="#2d3436"/></svg>';
-  box.querySelectorAll('.pin').forEach(b=>{const k=b.dataset.k;b.onclick=k==='e'&&!has('eyecenter')?()=>toast('Eye center','Coming soon.'):k==='l'&&!has('lumiere')?()=>{}:k===from?()=>{$('tmap').hidden=true;}:()=>travel(from,k);});
+  box.innerHTML=mapSVG()+pin('m','Main campus',from==='m'?'You are here':'Surgery center stop','#1e3a5f','#fff')+pin('l','Lumière',from==='l'?'You are here':'Plastic Surgery & Spa','#fffaf0','#8a6d1d')+(has('eyecenter')?pin('e','Clearview',from==='e'?'You are here':'Eye Institute','#e0f2fe','#0e7490'):pin('e','Clearview','Buy it at the main campus','#e5e7eb','#475569',true))+'<svg id="mapvan" viewBox="0 0 30 18" hidden><rect x="1" y="3" width="28" height="12" rx="4" fill="#ffffff" stroke="#c9a227" stroke-width="1.4"/><rect x="18" y="5" width="8" height="5" rx="1.5" fill="#9fd3ff"/><rect x="4" y="5" width="11" height="5" rx="1.5" fill="#9fd3ff"/><circle cx="8" cy="15.5" r="2.4" fill="#2d3436"/><circle cx="22" cy="15.5" r="2.4" fill="#2d3436"/></svg>';
+  box.querySelectorAll('.pin').forEach(b=>{const k=b.dataset.k;b.onclick=k==='e'&&!has('eyecenter')?()=>toast('Clearview Eye Institute','Buy it on the main campus street, next to the shuttle stop.'):k==='l'&&!has('lumiere')?()=>{}:k===from?()=>{$('tmap').hidden=true;}:()=>travel(from,k);});
   box.style.transition='none';box.style.transformOrigin=here[0]+'% '+(here[1]/1.05)+'%';box.style.transform='scale(2.6)';
   $('tmap').hidden=false;sfx('send');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{box.style.transition='transform 1s cubic-bezier(.2,.7,.2,1)';box.style.transform='scale(1)';}));
@@ -2607,6 +2607,7 @@ function startGame(){
   makeRooms();actors=[];queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[]};spots=[];preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[]};applyDefs();jobs={meeting:null,teach:null};
   {const nb=['t','k','a','h','c'].find(bOpen);if(nb==='c'){P.x=265;P.y=120;}else{P.x=BLD[nb].x0+436;P.y=BLD[nb].y0+146;}}
   // reopening the game: pick up where you were standing (Lumière, the C-suite or the main campus)
+  vanArmed=false; // reopening on a shuttle pad shouldn't open the map: step off first
   if(S.started&&Array.isArray(S.pos)){const [x,y]=S.pos,z=zoneOf(x,y);if(isFinite(x)&&isFinite(y)&&(z==='m'||(z==='l'&&has('lumiere'))||(z==='e'&&has('eyecenter'))||(z==='s'&&has('csuite')))){P.x=x;P.y=y;}}
   calcMods(); // start at the OR board of the newest building
   ensureStaff(true);ensureTeams(true);ensureSpots();
