@@ -1550,7 +1550,7 @@ function decorKids(){
   if(visible(720,y+90,140,40))txt(open?"Children's hospital →":"Children's hospital · coming",790,y+100,8,open?'rgba(225,112,85,.9)':'rgba(90,90,100,.5)',800);
   if(!visible(X,y,720,KH))return;
   // lobby: a bright mural and balloons
-  add(y+30,()=>{const cols=['#ff7675','#fdcb6e','#55efc4','#74b9ff','#a29bfe'];for(let i=0;i<5;i++){const bx=X+600+i*14,by=y+140+Math.sin(gameT*1.5+i)*2;ctx.strokeStyle='rgba(120,120,130,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx,by+8);ctx.lineTo(X+628,y+178);ctx.stroke();ell(bx,by,6,8,cols[i]);}});
+  add(y+80,()=>{const cols=['#ff7675','#fdcb6e','#55efc4','#74b9ff','#a29bfe'],ax=X+78,ay=y+64;for(let i=0;i<5;i++){const bx=X+52+i*11,by=y+26+(i%2)*7+Math.sin(gameT*1.5+i)*1.5;ctx.strokeStyle='rgba(120,120,130,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(bx,by+8);ctx.lineTo(ax,ay);ctx.stroke();ell(bx,by,5.5,7,cols[i]);}fillRR(ax-4,ay-2,8,6,2,'#636e72');});
   // parents with the kids in pre-op, in PACU and walking along with parent-present induction
   for(const a of actors){if(a.type!=='patient'||a.hidden)continue;
     if(a.mode==='bay'&&a.b==='k')add(a.y+24,()=>person(a.x+17,a.y+24,{body:'#a29bfe',cap:'#6c5ce7',pat:null,skin:SKINS[(a.id*3)%6],seed:a.id,s:0.75}));
