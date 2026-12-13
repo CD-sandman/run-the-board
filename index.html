@@ -1366,6 +1366,13 @@ function eduWing(y){
     if(seat)add(ry+4,()=>person(cx,ry-2,{body:k%5===0?'#24396b':STAFF_COL.res[0],cap:k%5===0?'#ff9f43':STAFF_COL.res[1],pat:'dots',skin:SKINS[(ri*3+ci)%6],mov:false,ph:0,dir:1,seed:90+k,coat:k%5!==0}));
   }));
 }
+function nirs(x,y,r){const on=r.st==='case'||r.st==='closing';
+  if(on&&r.pat&&r.pat.mode==='table'){ctx.strokeStyle='rgba(61,70,86,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-10,y-20);ctx.quadraticCurveTo(x-40,y-70,r.d.cx+4,r.d.ty+76);ctx.stroke();}
+  shadow(x,y+10,9,3);fillRR(x-1.5,y-14,3,24,1,'#8b99ad');fillRR(x-13,y-30,26,18,3,'#1b2230');
+  const L=on?70+Math.round(Math.sin(gameT*0.7)*3):'--',R=on?68+Math.round(Math.cos(gameT*0.6)*3):'--';
+  txt('L '+L,x-6,y-25,5.5,'#7bed9f',800);txt('R '+R,x+6.5,y-25,5.5,'#70a1ff',800);
+  if(on){fillRR(x-10,y-18,Math.max(2,(+L-50)/2),3,1,'#7bed9f');fillRR(x+1,y-18,Math.max(2,(+R-50)/2),3,1,'#70a1ff');}
+  txt('NIRS',x,y+17,5,'#5b6b88',800);}
 function mriBore(x,y,on){ctx.fillStyle='rgba(225,232,242,.93)';ctx.beginPath();ctx.ellipse(x,y,36,22,0,0,6.2832);ctx.fill();ctx.strokeStyle='#aab6c6';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(60,72,92,.55)';ctx.beginPath();ctx.ellipse(x,y,17,11,0,0,6.2832);ctx.fill();
   fillRR(x-32,y+14,64,10,4,'#d5dde8');txt('MRI',x,y+19.5,6.5,'#5b6b88',800);if(on){ctx.strokeStyle='rgba(120,200,255,'+(0.4+0.3*Math.sin(gameT*12))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,26,16,0,0,6.2832);ctx.stroke();}}
 function dentalCart(x,y){shadow(x,y+12,12,4);fillRR(x-1.5,y-18,3,30,1,'#8b99ad');circ(x,y-22,7,'#ffeaa7');circ(x,y-22,4,'#fffbe6');fillRR(x-12,y-4,24,12,3,'#dfe6e9');ctx.strokeStyle='#8b99ad';ctx.lineWidth=1;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x-8+i*6,y-2);ctx.lineTo(x-7+i*6,y+5);ctx.stroke();}txt('DENTAL',x,y+18,5,'#5b6b88',800);}
@@ -1438,6 +1445,7 @@ function roomFurniture(r){
   if(k==='cardiac')add(ty+92,()=>pump(d.cx+44,ty+72,r.st==='case'));
   if(k==='hybrid'||k==='spine'||k==='cathlab')add(ty+92,()=>carm(d.cx+52,ty+78));
   if(k==='cathlab'){add(ty+52,()=>bankMonitors(d.cx+(d.id==='cath'?72:50),ty+40));if(d.id==='cath')cathControl(r);}
+  if(d.id==='kcard')add(ty+168,()=>nirs(d.cx+52,ty+156,r));
   if(k==='mri')add(ty+150,()=>mriBore(d.cx,ty+138,r.st==='case'));
   if(k==='dental')add(ty+176,()=>dentalCart(d.cx-46,ty+166));
   if(k==='uro'&&has('robot'))add(ty+96,()=>robot(d.cx+48,ty+82,r.st==='case'&&r.cs&&/Robotic/.test(r.cs.n)));
