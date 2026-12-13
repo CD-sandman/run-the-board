@@ -2046,10 +2046,21 @@ function pavOutside(){
   ctx.fillStyle='#ede6d6';ctx.fillRect(LX+790,PY+136,PX-LX-790,48);ctx.fillStyle='#ddd3bd';ctx.fillRect(LX+790,PY+136,PX-LX-790,2);ctx.fillRect(LX+790,PY+182,PX-LX-790,2);
   if(has('lgarden')){
     for(let x=LX+800;x<PX-10;x+=26){[[PY+124,0],[PY+196,1]].forEach(([y,j])=>{circ(x,y,8,'#5fb86a');circ(x-3,y-2,2.6,['#f78fb3','#ffffff','#ffeaa7','#e84393'][(x/26+j)%4|0]);circ(x+3,y+1,2.6,['#ffeaa7','#f78fb3','#ffffff','#fd79a8'][(x/26+j)%4|0]);});}
-    add(PY+130,()=>{const x0=LX+812,x1=PX-22;fillRR(x0-4,PY+118,7,40,2,'#fffaf0');fillRR(x1-3,PY+118,7,40,2,'#fffaf0');fillRR(x0-6,PY+114,x1-x0+12,7,3,'#fffaf0');for(let x=x0+6;x<x1;x+=12)fillRR(x,PY+111,3,13,1,'#f3ead8');
-      for(let x=x0;x<x1;x+=10){circ(x,PY+113,4,'#6abf69');circ(x+2,PY+111,1.8,'#f78fb3');}});
-    [[LX+830,PY+240],[LX+890,PY+300]].forEach(b=>add(b[1]+8,()=>{shadow(b[0],b[1]+8,20,4);fillRR(b[0]-18,b[1]-6,36,8,3,'#a1887f');fillRR(b[0]-18,b[1]-14,36,6,2,'#bcaaa4');fillRR(b[0]-16,b[1]+2,3,8,1,'#6d4c41');fillRR(b[0]+13,b[1]+2,3,8,1,'#6d4c41');}));
-    add(PY+260,()=>{ctx.fillStyle='#8ecdf0';ctx.beginPath();ctx.ellipse(LX+860,PY+360,38,18,0,0,Math.PI*2);ctx.fill();circ(LX+850,PY+356,5,'#6abf69');circ(LX+872,PY+364,4,'#6abf69');circ(LX+851,PY+355,2,'#fff0f6');});
+    // low hedges and lantern posts along the path
+    [PY+128,PY+192].forEach(y=>add(y+6,()=>{fillRR(LX+796,y-6,PX-LX-806,12,6,'#4f9d5a');fillRR(LX+798,y-8,PX-LX-810,6,3,'#64b46e');}));
+    for(let x=LX+812;x<PX-10;x+=40)[PY+124,PY+196].forEach(y=>add(y+2,()=>{fillRR(x-1.5,y-16,3,16,1,'#5d6878');fillRR(x-4,y-22,8,8,2,'#3d3d48');circ(x,y-18,2.6,'rgba(255,224,138,'+(0.75+0.25*Math.sin(gameT*2+x))+')');}));
+    // pond with a stone edge, lily pads, reeds and a duck family
+    const pcx=LX+848,pcy=PY+410;
+    add(pcy-40,()=>{ctx.fillStyle='#c9c3b4';ctx.beginPath();ctx.ellipse(pcx,pcy,58,36,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#7fc4ea';ctx.beginPath();ctx.ellipse(pcx,pcy,52,31,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.25)';ctx.beginPath();ctx.ellipse(pcx-14,pcy-10,20,7,-0.2,0,Math.PI*2);ctx.fill();
+      [[-30,10],[24,-14],[30,14],[-8,20]].forEach((o,k)=>{circ(pcx+o[0],pcy+o[1],5,'#5cae5f');if(k===1)circ(pcx+o[0]+1,pcy+o[1]-1,2.4,'#f8a5c2');});
+      for(let k=0;k<6;k++){const rx=pcx+40+k*3,ry=pcy-24+k*2;ctx.strokeStyle='#4f8a3e';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(rx,ry+12);ctx.lineTo(rx+Math.sin(gameT+k)*1.5,ry);ctx.stroke();fillRR(rx-1,ry-3,2.5,5,1,'#8d6e63');}
+      const a=gameT*0.35;for(let k=0;k<4;k++){const b=a-k*0.32,dx=pcx+Math.cos(b)*34,dy=pcy+Math.sin(b)*17,big=k===0,sz=big?5:3;
+        ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(dx-Math.sin(b)*-4,dy+2,sz+3,sz*0.6,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=big?'#a1887f':'#ffe066';ctx.beginPath();ctx.ellipse(dx,dy,sz+1.5,sz,0,0,Math.PI*2);ctx.fill();const hx=dx-Math.sin(b)*(sz+1),hy=dy+Math.cos(b)*(sz*0.6)-sz*0.6;circ(hx,hy,sz*0.65,big?'#2e7d32':'#ffd43b');circ(hx-Math.sin(b)*sz*0.6,hy+0.6,sz*0.28,'#f39c12');}});
+    // benches facing the pond, shade trees, flower beds by the pavilion
+    [[pcx-46,pcy-56],[pcx+40,pcy-58]].forEach(b=>add(b[1]+8,()=>{shadow(b[0],b[1]+8,20,4);fillRR(b[0]-18,b[1]-6,36,8,3,'#a1887f');fillRR(b[0]-18,b[1]-14,36,6,2,'#bcaaa4');fillRR(b[0]-16,b[1]+2,3,8,1,'#6d4c41');fillRR(b[0]+13,b[1]+2,3,8,1,'#6d4c41');}));
+    [[LX+812,PY+560],[LX+880,PY+640]].forEach(t=>add(t[1]+8,()=>tree(t[0],t[1])));
+    for(let y=PY+250;y<PY+PH-20;y+=34){const c=['#f78fb3','#ffeaa7','#ffffff','#a29bfe'][(y/34|0)%4];circ(PX-16,y,7,'#5fb86a');circ(PX-18,y-2,2.4,c);circ(PX-13,y+2,2.4,c);}
     const t=(gameT*0.05)%1,wx=LX+800+(PX-LX-830)*(t<0.5?t*2:2-t*2);add(PY+166,()=>{person(wx,PY+160,{body:'#ffffff',cap:SKINS[3],pat:null,skin:SKINS[3],seed:420,mov:true,ph:gameT*6,s:0.85});person(wx+18,PY+162,{body:'#7cc4ff',cap:'#ffd166',pat:'dots',skin:SKINS[1],seed:421,mov:true,ph:gameT*6,s:0.85});});}
   if(!has('lpavilion')&&visible(PX,PY,PW,PH))add(PY+PH/2,()=>{fillRR(PX+250,PY+260,200,64,10,'rgba(255,250,240,.92)');txt('Welcome pavilion',PX+350,PY+282,14,'#8a6d1d',800);txt('coming soon',PX+350,PY+304,11,'rgba(138,109,29,.7)',800);});
 }
