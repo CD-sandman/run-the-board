@@ -157,6 +157,12 @@ const SPECS={
   thor:{n:'Thoracic',cap:'#546de5',cases:[['VATS lobectomy',15,180,1],['Esophagectomy',22,300,0.35]]},
   ir:{n:'IR',cap:'#778beb',cases:[['Port placement',5,45,2],['Microwave ablation',7,90,1],['Y-90 radioembolization',6,90,1]]},
   aendo:{n:'Advanced GI',cap:'#0fb9b1',cases:[['ERCP',6,60,1],['EUS',5,45,1]]},
+  // Clearview Eye Institute
+  ecat:{n:'Cataract surgery',cap:'#0ea5e9',cases:[['Cataract',3,25,3],['Cataract + MIGS',4,35,1]]},
+  eret:{n:'Retina',cap:'#0e7490',cases:[['Vitrectomy',6,90,2],['Retinal detachment repair',7,120,1]]},
+  ecorn:{n:'Cornea',cap:'#22d3ee',cases:[['Corneal transplant',6,90,1],['DMEK',5,60,1],['Open globe repair',7,120,0.35]]},
+  eocu:{n:'Orbit & lids',cap:'#64748b',cases:[['Ptosis repair',3,60,1],['Orbital fracture repair',6,120,1]]},
+  estr:{n:'Pediatric eye',cap:'#f59e0b',cases:[['Strabismus repair',4,60,2],['Exam under anesthesia',2,20,1]]},
   // Lumière plastic surgery
   pbreast:{n:'Plastic surgery',cap:'#e8b4b8',cases:[['Breast augmentation',4,90,2],['Breast reduction',6,150,1],['Implant exchange',4,75,1]]},
   pface:{n:'Facial plastics',cap:'#d4af37',cases:[['Facelift',7,180,1],['Rhinoplasty',5,120,1]]},
@@ -169,18 +175,19 @@ function casesFor(spec){const c=SPECS[spec].cases.slice();if(spec==='hearttx'&&h
 const BIG=new Set(['spine','neuro','cardiac','hearttx','liver','kidney','trauma','pspine','pcard']);
 const KBIG=new Set(['pspine','pcard']); // children's cases that recover in the PICU
 const ROOM_W=157;
-const Y_H=1200,Y_A=2400,AH=1592,KX=860,KH=1372,TH=1162,CSX=1900,CSY=2400,LX=3000,LH=1162,PX=3920,PY=150,PW=700,PH=620; // PX/PY: Lumière's welcome pavilion, east of its valet drive // LX: Lumière, a satellite campus across town, reached by shuttle // CSX/CSY: the C-suite top floor, reached only by elevator // KX: the children's hospital sits right of the academic center
+const Y_H=1200,Y_A=2400,AH=1592,KX=860,KH=1372,TH=1162,CSX=1900,CSY=2400,LX=3000,LH=1162,PX=3920,PY=150,PW=700,PH=620,EX=5000,EH=1162; // EX: Clearview Eye Institute, a second satellite across town // PX/PY: Lumière's welcome pavilion, east of its valet drive // LX: Lumière, a satellite campus across town, reached by shuttle // CSX/CSY: the C-suite top floor, reached only by elevator // KX: the children's hospital sits right of the academic center
 const TECH_HOME={k:[KX+533,Y_A+777],t:[KX+533,Y_H+777],a:[760,Y_A+440]};
 const BLD={
   c:{id:'c',y0:0,name:'Surgery center',exit:[265,-150],spawn:'street',home:[470,730],boardBy:'ordir1',boardLab:'OR director'},
   h:{id:'h',y0:Y_H,name:'Community hospital',exit:[-55,Y_H+150],spawn:'side',home:[470,Y_H+730],boardBy:'ordir2',boardLab:'OR director',gate:'affil'},
   a:{id:'a',y0:Y_A,name:'Academic medical center',exit:[-55,Y_A+150],spawn:'side',home:[340,Y_A+1110],boardBy:'chief',boardLab:'Chief resident',gate:'merger'},
   t:{id:'t',x0:KX,y0:Y_H,name:'Cancer tower',exit:[KX+775,Y_H+150],spawn:'right',home:[KX+340,Y_H+1100],boardBy:'tordir',boardLab:'Tower OR director',gate:'tower'},
+  e:{id:'e',x0:EX,y0:0,name:'Clearview',exit:[EX+775,150],spawn:'right',home:[EX+340,1100],boardBy:'eordir',boardLab:'Clearview OR director',gate:'eyecenter'},
   l:{id:'l',x0:LX,y0:0,name:'Lumière',exit:[LX+775,150],spawn:'right',home:[LX+340,1100],boardBy:'lordir',boardLab:'Lumière OR director',gate:'lumiere'},
   k:{id:'k',x0:KX,y0:Y_A,name:"Children's hospital",exit:[KX+775,Y_A+150],spawn:'right',home:[KX+340,Y_A+1110],boardBy:'kordir',boardLab:'Peds OR director',gate:'kids'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0,x=b.x0=b.x0||0;b.board={x:x+382,y:y+14,w:176,h:62,px:x+470,py:y+118};b.q0=[x+370,y+188];b.preop=[[x+48,y+198],[x+108,y+198],[x+168,y+198]];b.clearPad=[x+218,y+128];});
-BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+152,1047];
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',req2:'partner1b',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -196,6 +203,8 @@ const TEAMS={
   on2:{lab:'Oncology partner 2',req:'onc2',b:'t',home:[KX+420,Y_H+568],cap:'#3dc1d3'},
   pk1:{lab:'Peds attending 1',req:'katt1',b:'k',home:[KX+250,Y_A+568],cap:'#00cec9'},
   pk2:{lab:'Peds attending 2',req:'kspine',b:'k',home:[KX+420,Y_A+568],cap:'#55e6c1'},
+  e1:{lab:'Eye partner 1',req:'epart1',b:'e',home:[EX+250,568],cap:'#0e7490'},
+  e2:{lab:'Eye partner 2',req:'epart2',b:'e',home:[EX+420,568],cap:'#38bdf8'},
   l1:{lab:'Lumière partner 1',req:'lpart1',b:'l',home:[LX+250,568],cap:'#d4af37'},
   l2:{lab:'Lumière partner 2',req:'lpart2',b:'l',home:[LX+420,568],cap:'#e8b4b8'},
   pkc:{lab:'Peds cardiac attending',req:null,b:'k',home:[KX+600,Y_A+568],cap:'#ff7675',nicu:true},
@@ -236,6 +245,15 @@ const ROOMDEFS=[
   {id:'tir',name:'IR suite',spec:'ir',unlock:'tir',kind:'ir',b:'t',row:1,i:0,staff:'aa',team:'on2'},
   {id:'tendo',name:'Advanced endo',spec:'aendo',unlock:'tendo',kind:'endo',b:'t',row:1,i:1,staff:'crna',team:'on2'},
   {id:'tep',name:'Radiation oncology',spec:'radonc',unlock:'tep',kind:'radonc',b:'t',row:1,i:2,staff:'crna',team:'on2'},
+  // Clearview Eye Institute
+  {id:'ecat1',name:'Cataract 1',spec:'ecat',unlock:'eyecenter',kind:'eye',b:'e',row:0,i:0,staff:'crna',team:'e1'},
+  {id:'ecat2',name:'Cataract 2',spec:'ecat',unlock:'ecat2',kind:'eye',b:'e',row:0,i:1,staff:'crna',team:'e1'},
+  {id:'eret1',name:'Retina 1',spec:'eret',unlock:'eretina',kind:'eye',b:'e',row:0,i:2,staff:'aa',team:'e1'},
+  {id:'ecat3',name:'Cataract 3',spec:'ecat',unlock:'ecat3',kind:'eye',b:'e',row:0,i:3,staff:'crna',team:'e1'},
+  {id:'ecorn',name:'Cornea',spec:'ecorn',unlock:'ecornea',kind:'eye',b:'e',row:1,i:0,staff:'crna',team:'e2'},
+  {id:'estr',name:'Pediatric eye',spec:'estr',unlock:'estrab',kind:'eye',b:'e',row:1,i:1,staff:'crna',team:'e2'},
+  {id:'eret2',name:'Retina 2',spec:'eret',unlock:'eretina2',kind:'eye',b:'e',row:1,i:2,staff:'aa',team:'e2'},
+  {id:'eocu',name:'Orbit & lids',spec:'eocu',unlock:'eoculo',kind:'or',b:'e',row:1,i:3,staff:'aa',team:'e2'},
   // Lumière Plastic Surgery & Spa
   {id:'lbreast',name:'Breast OR',spec:'pbreast',unlock:'lumiere',kind:'or',b:'l',row:0,i:0,staff:'crna',team:'l1'},
   {id:'lface',name:'Face OR',spec:'pface',unlock:'lface',kind:'or',b:'l',row:0,i:1,staff:'aa',team:'l1'},
@@ -244,7 +262,7 @@ const ROOMDEFS=[
   {id:'lbreast2',name:'Breast OR 2',spec:'pbreast',unlock:'lbreast2',kind:'or',b:'l',row:1,i:0,staff:'crna',team:'l2'},
   {id:'lproc',name:'Procedure room',spec:'pproc',unlock:'lproc',kind:'or',b:'l',row:1,i:1,staff:'crna',team:'l2'},
 ];
-const ROW_TY={c:[290],h:[Y_H+290],a:[Y_A+290,Y_A+617],k:[Y_A+290,Y_A+617],t:[Y_H+290,Y_H+617],l:[290,617]};
+const ROW_TY={c:[290],h:[Y_H+290],a:[Y_A+290,Y_A+617],k:[Y_A+290,Y_A+617],t:[Y_H+290,Y_H+617],l:[290,617],e:[290,617]};
 ROOMDEFS.forEach(r=>{
   if(r.bay){r.cx=r.bay.cx;r.ty=r.bay.ty;r.area=r.bay.area;r.x0=r.cx-75;r.x1=r.cx+75;r.chip=[r.cx+96,r.ty+14];}
   else{if(r.x0==null)r.x0=(BLD[r.b].x0||0)+12+r.i*ROOM_W;r.x1=r.x0+ROOM_W;r.cx=r.x0+ROOM_W/2;r.bx=r.x0+42;r.ty=ROW_TY[r.b][r.row];r.area=r.id;r.chip=[r.cx,r.ty-28];}
@@ -387,6 +405,24 @@ const UPG=[
  U('lspa','Med spa',2750000,'room','l','Nurse injectors and an aesthetician: Botox, fillers, facials and laser. Runs itself: steady income.',[LX+340,1050]),
  U('lconcierge','Concierge service',2840000,'bldg','l','Cosmetic patients pay cash and expect the VIP treatment: Lumière cases pay 15% more.'),
  U('lhydra','IV hydration lounge',2940000,'equip','l','The spa adds IV vitamin drips in recliners: more income.'),
+ // Clearview Eye Institute (second satellite; the shuttle's third stop)
+ U('eyecenter','Clearview Eye Institute',3000000,'gate','c','An eye institute across town: the shuttle gets a third stop. Cataract 1 opens with a CRNA; you direct it for now.',[860,-92]),
+ U('ecat2','Cataract 2',3060000,'room','e','Fast cataracts under MAC with topical drops, with a CRNA.',doorPos('ecat2')),
+ U('eblocks','Retrobulbar and peribulbar blocks',3120000,'equip','e','Retina and cornea patients get an eye block in pre-op: they pay more and leave PACU sooner.'),
+ U('epart1','Eye partner 1',3180000,'staff','e','Directs the first floor of Clearview (1:4).'),
+ U('eretina','Retina OR',3250000,'room','e','Vitrectomies and retinal detachments, with an AA.',doorPos('eret1')),
+ U('epreop','Clearview pre-op nurse',3310000,'staff','e','Clears Clearview patients in pre-op for you.'),
+ U('edrivers','Family drivers\' lounge',3380000,'bldg','e','Cataract patients can\'t drive home. Their drivers wait in comfort, so patients leave PACU sooner.',[EX+630,230]),
+ U('ecat3','Cataract 3',3450000,'room','e','A third cataract room, with a CRNA.',doorPos('ecat3')),
+ U('ecornea','Cornea OR',3510000,'room','e','Corneal transplants and DMEK, with a CRNA. Now and then an open globe: no succinylcholine.',doorPos('ecorn')),
+ U('epacu8','Clearview PACU nurses',3590000,'staff','e','The Clearview PACU grows from 4 to 8 recliners.'),
+ U('eordir','Clearview OR director',3660000,'staff','e','Runs the Clearview board for you.'),
+ U('estrab','Pediatric eye OR',3730000,'room','e','Strabismus repairs and exams under anesthesia for kids, with a CRNA. Mask inductions with a parent.',doorPos('estr')),
+ U('eretina2','Second retina OR',3800000,'room','e','Another retina room, with an AA.',doorPos('eret2')),
+ U('epart2','Eye partner 2',3880000,'staff','e','Directs the second floor of Clearview.'),
+ U('eoptical','Optical shop',3960000,'room','e','Frames, mirrors and an optician: patients pick their new glasses. Runs itself: steady side income.',[EX+340,1050]),
+ U('eoculo','Orbit and lids OR',4040000,'room','e','Ptosis repairs and orbital fractures, with an AA.',doorPos('eocu')),
+ U('efemto','Femtosecond laser',4120000,'equip','e','Laser-assisted cataract surgery: cataracts pay 30% more.'),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
 const OPT=[
@@ -394,9 +430,9 @@ const OPT=[
  Object.assign(U('acadp','Academic partner',650000,'staff','a','A partner who helps with academic post-op checks.',[CSX+652,CSY+512]),{opt:true}),
 ];
 const CS_IDS=new Set(['billteam','recruit','mips','stipend','p2b','acadp']);
-const inSuite=(x,y)=>x>CSX-150&&x<LX-200,inLum=(x,y)=>x>=LX-200;
-const L_IDS=new Set(UPG.filter(u=>u.b==='l').map(u=>u.id));
-const zoneOf=(x,y)=>inLum(x,y)?'l':inSuite(x,y)?'s':'m';
+const inSuite=(x,y)=>x>CSX-150&&x<LX-200,inLum=(x,y)=>x>=LX-200&&x<EX-200,inEye=(x,y)=>x>=EX-200;
+const L_IDS=new Set(UPG.filter(u=>u.b==='l'||u.b==='e').map(u=>u.id));
+const zoneOf=(x,y)=>inEye(x,y)?'e':inLum(x,y)?'l':inSuite(x,y)?'s':'m';
 const TOTAL_UPG=UPG.length;
 const CAT_ROW={staff:0,equip:1,bldg:2};
 const CAT_NAME={staff:'Staff',equip:'Equipment',bldg:'Building',room:'Room',gate:'Gate'};
@@ -575,6 +611,25 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
   portal('l_corr2','l_hallS',X+340,y0+895,X+340,y0+965);
   portal('l_hallS','l_spa',X+340,y0+1050,X+420,y0+1050,'lspa');
 })();
+// Clearview Eye Institute: same frame, eight rooms (two full rows), PACU with recliners and an optical shop
+(function(){const X=EX,y0=0,bot=y0+EH-12;
+  hwall(X,X+720,y0);vwall(X,y0+12,y0+EH);vwall(X+708,y0+12,y0+EH,[[y0+120,y0+180]]);hwall(X,X+720,bot);
+  area('e_out',X+720,y0+12,70,266,{floor:'none'});area('e_lobby',X+12,y0+12,696,266,{floor:'elobby',b:'e'});
+  portal('e_out','e_lobby',X+750,y0+150,X+680,y0+150);
+  orRow(rowRooms('e',0),y0+290,'e_lobby','e_corr',X);
+  area('e_corr',X+12,y0+532,696,73,{floor:'hall'});
+  orRow(rowRooms('e',1),y0+617,'e_corr','e_corr2',X);
+  area('e_corr2',X+12,y0+859,696,73,{floor:'hall'});
+  const y=y0+932;
+  hwall(X+12,X+301,y,[[X+130,X+200]]);hwall(X+379,X+708,y);
+  vwall(X+295,y+12,bot);vwall(X+373,y+12,bot,[[y0+1020,y0+1080,'eoptical']]);
+  area('e_pacu',X+12,y+12,283,206,{floor:'pacu'});
+  area('e_hallS',X+307,y,66,bot-y,{floor:'hall'});
+  area('e_optical',X+385,y+12,323,206,{floor:'optical',lock:'eoptical'});
+  portal('e_corr2','e_pacu',X+165,y0+900,X+165,y0+975);
+  portal('e_corr2','e_hallS',X+340,y0+895,X+340,y0+965);
+  portal('e_hallS','e_optical',X+340,y0+1050,X+420,y0+1050,'eoptical');
+})();
 // Lumière welcome pavilion: grand lobby on top, café, two consult suites and two VIP suites along the back
 (function(){const X=PX,Y=PY,R=X+PW,B=Y+PH,iy=Y+300;
   hwall(X,R,Y,[[X+320,X+380,'lpavilion']]);vwall(X,Y+12,B,[[Y+130,Y+190,'lpavilion']]);vwall(R-12,Y+12,B);hwall(X,R,B-12);
@@ -616,7 +671,7 @@ const BEDS={
 hwall(CSX,CSX+720,CSY);hwall(CSX,CSX+720,CSY+548);vwall(CSX,CSY+12,CSY+548);vwall(CSX+708,CSY+12,CSY+548);
 area('cs_floor',CSX+12,CSY+12,696,536,{floor:'marble',lock:'csuite'});
 const EL_A=[40,Y_A+84],EL_S=[CSX+96,CSY+118];
-BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.t=BEDS.a.map(p=>[p[0]+KX,p[1]-Y_A+Y_H]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);BEDS.l=BEDS.a.map(p=>[p[0]+LX,p[1]-Y_A]);BEDS.lsuite=[[LX+372,700],[LX+446,700],[LX+520,700],[LX+594,700]];BEDS.lvip=[[PX+534,PY+420],[PX+641,PY+420]];
+BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.t=BEDS.a.map(p=>[p[0]+KX,p[1]-Y_A+Y_H]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);BEDS.l=BEDS.a.map(p=>[p[0]+LX,p[1]-Y_A]);BEDS.lsuite=[[LX+372,700],[LX+446,700],[LX+520,700],[LX+594,700]];BEDS.lvip=[[PX+534,PY+420],[PX+641,PY+420]];BEDS.e=BEDS.a.map(p=>[p[0]+EX,p[1]-Y_A]);
 const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1275],[630,Y_A+1275]]};
 SPOT_POS.block=[[470,930],[620,930]];
 SPOT_POS.nicu=[[KX+495,Y_A+1062],[KX+670,Y_A+1062]];
@@ -643,7 +698,7 @@ function calcMods(){
   m.emerge=1.8*(has('sugammadex')?0.55:1)*(has('bis')?0.8:1)*(has('vocera')?0.85:1);
   m.turnover=5*(has('tech')?0.6:1)*(has('evs')?0.7:1);
   m.pacu=10*(has('ponv')?0.65:1)*(has('tiva')?0.8:1)*(has('warm')?0.85:1);
-  m.beds={c:has('pacu6')?6:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8,k:has('kpacu8')?8:4,picu:8,t:has('tpacu8')?8:4,l:has('lpacu8')?8:4,lsuite:4,lvip:2};
+  m.beds={c:has('pacu6')?6:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8,k:has('kpacu8')?8:4,picu:8,t:has('tpacu8')?8:4,l:has('lpacu8')?8:4,lsuite:4,lvip:2,e:has('epacu8')?8:4};
   m.prep=has('preop')?0.15:0.8;m.patSpeed=has('preop')?165:115;
   m.moodDrain=has('preanes')?0.55:1;
   m.unit=22*Math.pow(1.02,nOwned())*(has('payer')?1.25:1)*(has('billteam')?1.05:1)*(has('mips')?1.05:1);
@@ -656,8 +711,8 @@ calcMods();
 const unitNow=()=>MOD.unit*(gameT<boost.priceUntil?1.25:1);
 const teaching=()=>gameT<boost.teachUntil;
 
-let rooms=[],actors=[],queues={c:[],h:[],a:[],k:[],t:[],l:[]},cashFx=[],floats=[],parts=[],rescues=0,spots=[],heli={st:'away',t:0},amb={st:'away',t:0,x:820},groundQ=[];
-let preQ={c:[],h:[],a:[],k:[],t:[],l:[]},clearProg={c:0,h:0,a:0,k:0,t:0,l:0},jobs={meeting:null,teach:null},jobT={meeting:90,teach:60},incomeHist=[];
+let rooms=[],actors=[],queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[]},cashFx=[],floats=[],parts=[],rescues=0,spots=[],heli={st:'away',t:0},amb={st:'away',t:0,x:820},groundQ=[];
+let preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[]},clearProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0},jobs={meeting:null,teach:null},jobT={meeting:90,teach:60},incomeHist=[];
 const P={x:265,y:120,vx:0,vy:0,ph:0,dir:1,mov:false};
 let timeScale=1,gameT=0;
 const roomOpen=r=>!r.d.unlock||has(r.d.unlock);
@@ -668,7 +723,7 @@ function applyDefs(){const d=ROOMDEFS.find(r=>r.id==='kspine');d.staff=has('kfel
 function makeRooms(){rooms=ROOMDEFS.map(d=>({d,st:'open',surg:null,pat:null,staffA:null,t:0,dur:1,prog:0,cash:0,cashN:0,cs:null,list:[],idle:0,busy:0,wait:0,mdOn:null}));}
 const SKINS=['#f6d2b8','#e9b48f','#c98e66','#a26a45','#7a4b2e','#f1c9a5'];
 const rskin=()=>SKINS[Math.floor(Math.random()*SKINS.length)];
-function playerBld(){if(inLum(P.x,P.y))return 'l';if(inSuite(P.x,P.y))return 'a';if(P.x>KX-60&&P.y<Y_A-100)return 't';return P.x>KX-60&&P.y>Y_A-100?'k':P.y>Y_A-100?'a':P.y>Y_H-100?'h':'c';}
+function playerBld(){if(inEye(P.x,P.y))return 'e';if(inLum(P.x,P.y))return 'l';if(inSuite(P.x,P.y))return 'a';if(P.x>KX-60&&P.y<Y_A-100)return 't';return P.x>KX-60&&P.y>Y_A-100?'k':P.y>Y_A-100?'a':P.y>Y_H-100?'h':'c';}
 
 // ================= ACTORS =================
 let aid=0;
@@ -745,8 +800,8 @@ function bringPatient(r){
 function bayFree(b){const used=new Set(actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b).map(a=>a.bay));for(let i=0;i<3;i++)if(!used.has(i))return i;return -1;}
 function waitingInBay(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.cleared).sort((x,y)=>(x.room?0:1)-(y.room?0:1)||x.t0-y.t0);}
 function rollToRoom(p,r){
-  const lb=r.d.b==='l'&&has('lblocks')&&(r.d.spec==='pbreast'||r.d.spec==='pbody');
-  if(((r.d.spec==='breast'&&has('pec')&&r.cs&&/Mastectomy/.test(r.cs.n))||lb)&&p.mode==='bay'&&!spots.some(q=>q.pat===p)){spots.push({k:'tblock',lab:lb?(r.d.spec==='pbody'?'TAP block':'PECS block'):'PEC block',team:r.d.team,b:r.d.b,x:p.x,y:p.y,st:'need',t:8,mdOn:null,prog:0,pat:p,room:r});return;}
+  const lb=r.d.b==='l'&&has('lblocks')&&(r.d.spec==='pbreast'||r.d.spec==='pbody'),eb=r.d.b==='e'&&has('eblocks')&&(r.d.spec==='eret'||(r.d.spec==='ecorn'&&r.cs&&!/Open globe/.test(r.cs.n)));
+  if(((r.d.spec==='breast'&&has('pec')&&r.cs&&/Mastectomy/.test(r.cs.n))||lb||eb)&&p.mode==='bay'&&!spots.some(q=>q.pat===p)){spots.push({k:'tblock',lab:eb?(r.d.spec==='eret'?'Retrobulbar block':'Peribulbar block'):lb?(r.d.spec==='pbody'?'TAP block':'PECS block'):'PEC block',pad:eb?(r.d.spec==='eret'?'Retro':'Peri'):null,team:r.d.team,b:r.d.b,x:p.x,y:p.y,st:'need',t:8,mdOn:null,prog:0,pat:p,room:r});return;}
   if(r.d.spec==='ortho'&&has('block')){const sp=spots.find(q=>q.k==='block'&&q.st==='empty');
     if(sp){sp.st='arriving';sp.pat=p;sp.room=r;sp.prog=0;p.mode='stretcher';p.bay=null;p.blk=true;
       later(()=>goTo(p,sp.x,sp.y+4,()=>{p.mode='blk';sp.st='need';sp.t=7;sp.prog=0;},40),MOD.prep);return;}}
@@ -754,17 +809,17 @@ function rollToRoom(p,r){
 function toRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep*(r.d.b==='l'&&has('lvalet')?0.5:1));}
 function teamOfPat(p){if(p.room)return p.room.d.team;if(p.surg){const r=ROOMDEFS.find(r=>r.spec===p.surg.spec&&r.b===p.b);return r?r.team:null;}return null;}
 function ownWaiting(b,team){return waitingInBay(b).filter(p=>teamOfPat(p)===team);}
-let preMd={c:null,h:null,a:null,k:null,t:null,l:null};
+let preMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null};
 function idleSpot(a){const rs=teamRooms(a.team).filter(r=>bOpen(r.d.b));if(!rs.length)return a.home;const i=actors.filter(x=>x.type==='md'&&x.team===a.team).indexOf(a);const r=rs[Math.max(0,i)%rs.length];return [r.d.cx+46,r.d.ty+30];}
 const jamT={};
 function preopTick(dt){
   for(const b in BLD){
     while(preQ[b].length){const i=bayFree(b);if(i<0)break;const r=preQ[b].shift();if(r.st!=='incoming')continue;const bp=BLD[b].preop[i];
-      r.pat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:r,skin:rskin(),asleep:false,t0:gameT,small:b==='k'||r.d.spec==='radonc'});}
+      r.pat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:r,skin:rskin(),asleep:false,t0:gameT,small:b==='k'||r.d.spec==='radonc'||r.d.spec==='estr'});}
     // waiting surgeons' patients arrive early (at most 2 bays, so one is always free for running rooms)
     if(!preQ[b].length){const early=actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.room).length;
       if(early<1){const s=queues[b].find(s=>s.st==='queue'&&!s.prePat);const i=bayFree(b);
-        if(s&&i>=0){const bp=BLD[b].preop[i];s.prePat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:null,surg:s,skin:rskin(),asleep:false,t0:gameT,small:b==='k'||s.spec==='radonc'});}}}
+        if(s&&i>=0){const bp=BLD[b].preop[i];s.prePat=actor('patient',bp[0],bp[1]-2,{speed:MOD.patSpeed,mode:'bay',bay:i,b,room:null,surg:s,skin:rskin(),asleep:false,t0:gameT,small:b==='k'||s.spec==='radonc'||s.spec==='estr'});}}}
     // a room is waiting but every bay is taken: an early patient steps back out to the waiting room
     if(preQ[b].length&&bayFree(b)<0){jamT[b]=(jamT[b]||0)+dt;if(jamT[b]>1.5){jamT[b]=0;const e=actors.find(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.room);
       if(e){if(e.surg&&e.surg.prePat===e)e.surg.prePat=null;e.mode='walk';e.bay=null;e.speed=105;const x=BLD[b].exit;goTo(e,x[0],x[1],z=>kill(z),60);}}}else jamT[b]=0;
@@ -792,7 +847,7 @@ function ensureStaff(instant){
     r.staffA=a;if(!instant)goTo(a,sp[0],sp[1],null,40);
   }
 }
-const PRE_AUTO={c:'preopnp',h:'preanes',a:'preopteam',k:'kpreop',t:'tpreop',l:'lpreop'},PRE_LAB={c:'Pre-op NP',h:'Clinic NP',a:'Pre-op resident',k:'Peds pre-op nurse',t:'Pre-op NP',l:'Pre-op nurse'};
+const PRE_AUTO={c:'preopnp',h:'preanes',a:'preopteam',k:'kpreop',t:'tpreop',l:'lpreop',e:'epreop'},PRE_LAB={c:'Pre-op NP',h:'Clinic NP',a:'Pre-op resident',k:'Peds pre-op nurse',t:'Pre-op NP',l:'Pre-op nurse',e:'Pre-op nurse'};
 const WEIGHT={crna:0.25,aa:0.25,res:0.5,fel:0.5};
 function teamRooms(t){return rooms.filter(r=>r.d.team===t&&roomOpen(r));}
 function teamNeed(t){
@@ -864,6 +919,7 @@ function payFor(r,c,happy){
   if(r.flight)mult*=2;
   if(r.d.b==='l'&&has('lconcierge'))mult*=1.15;
   if(r.d.b==='l'&&has('lpavilion'))mult*=1.1;
+  if(r.d.spec==='ecat'&&has('efemto'))mult*=1.3;
   if(r.d.spec==='pface'&&has('lvip'))mult*=1.4;
   return {amt:Math.round((u.b+u.t)*unitNow()*mult*(happy?1.25:1)),u,happy,flight:r.flight,blocked:r.blocked};
 }
@@ -882,7 +938,7 @@ function roomTick(r,dt){
     case 'ready':{
       r.wait+=dt;if(r.wait>3.5&&s&&!s.say&&Math.random()<dt*0.5)say(s,LINES.ready);
       if(here()){r.prog+=dt/(MOD.induce*(r.d.b==='k'&&has('ppi')?0.75:1));if(onPad(pad[0],pad[1]))sfx('pad');}else r.prog=Math.max(0,r.prog-dt*0.5);
-      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;r.urine=false;if(s&&Math.random()<0.5)say(s,r.d.kind==='radonc'?['Mask on, all clear.','Beam on in 3…','Everyone out of the vault!']:LINES.start);sfx('induce');if(r.d.b==='k'&&has('caudal')&&/hernia|Circumcision|Orchiopexy/i.test(r.cs.n)){r.blocked=true;floats.push({x:r.d.cx,y:r.d.ty+40,t:0,txt:'Caudal block',sub:'',col:'#2fbf71'});}if(s&&(r.d.id==='uro'&&has('robot')||r.d.robotic)&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
+      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;r.urine=false;if(s&&r.cs&&/Open globe/.test(r.cs.n))say(s,'Open globe: no sux, please!',3);else if(s&&Math.random()<0.5)say(s,r.d.kind==='radonc'?['Mask on, all clear.','Beam on in 3…','Everyone out of the vault!']:LINES.start);sfx('induce');if(r.d.b==='k'&&has('caudal')&&/hernia|Circumcision|Orchiopexy/i.test(r.cs.n)){r.blocked=true;floats.push({x:r.d.cx,y:r.d.ty+40,t:0,txt:'Caudal block',sub:'',col:'#2fbf71'});}if(s&&(r.d.id==='uro'&&has('robot')||r.d.robotic)&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
       break;}
     case 'case':{
       r.t+=dt;if(!r.said&&r.t>r.dur*0.55&&s&&Math.random()<0.6){say(s,LINES.closing);r.said=true;}
@@ -898,7 +954,7 @@ function roomTick(r,dt){
       const pool=poolFor(r),b=freeBed(pool);
       if(b<0){if(s&&!s.say&&Math.random()<dt*0.2)say(s,LINES.pacu);break;}
       const p=r.pat;p.bed=b;p.pool=pool;p.mode='stretcher';
-      const stay=(pool==='icu'||pool==='picu'||pool==='lsuite'||pool==='lvip')?14:MOD.pacu*(r.d.b==='l'&&has('lponv')?0.75:1)*((r.blocked||(r.d.spec==='joints'&&has('block')))?0.7:1)*(has('eras')&&(r.d.spec==='colo'||r.d.spec==='gynonc')?0.7:1);
+      const stay=(pool==='icu'||pool==='picu'||pool==='lsuite'||pool==='lvip')?14:MOD.pacu*(r.d.b==='l'&&has('lponv')?0.75:1)*(r.d.b==='e'&&has('edrivers')?0.7:1)*((r.blocked||(r.d.spec==='joints'&&has('block')))?0.7:1)*(has('eras')&&(r.d.spec==='colo'||r.d.spec==='gynonc')?0.7:1);
       const bp=BEDS[pool][b];
       goTo(p,bp[0],bp[1]+6,()=>{p.mode='bed';p.pacuT=stay;},40);
       const happy=s?s.mood>=0.5:false;
@@ -1046,7 +1102,7 @@ function ambTick(dt){
   else if(amb.st==='leaving'){amb.x+=dt*190;if(amb.x>840){amb.st='away';amb.t=0;}}
   for(const a of actors)if(a.follow){if(!actors.includes(a.follow)){a.follow=null;continue;}const f=a.follow;a.mov=f.path.length>0;if(a.mov)a.ph+=dt*10;a.dir=f.path.length&&f.path[0][0]<f.x?-1:1;a.x=f.x+a.fo[0];a.y=f.y+a.fo[1];}
 }
-let elevT=0,elevFlash=0,spaT=6,vanT=0,vanArmed=true,painT=5,pianoT=0,pianoI=0;
+let elevT=0,elevFlash=0,spaT=6,optT=7,vanT=0,vanArmed=true,painT=5,pianoT=0,pianoI=0;
 const PIANO=[523,659,784,988,880,784,659,587,523,659,784,1047,988,784,698,659];
 const HARP=[392,494,587,784,659,587,494,440,392,523,659,784,880,784,659,523];let harpT=0,harpI=0;
 function harpTick(dt){if(!has('lpavilion')||!AC||!S.sound||timeScale>1)return;const a=AREA.p_lobby;if(!inR(a,P.x,P.y))return;harpT-=dt;if(harpT>0)return;harpT=0.32;const f=HARP[harpI++%HARP.length];tone(f,0.9,'triangle',0.014);if(harpI%8===1)tone(f/2,1.6,'sine',0.01);}
@@ -1074,14 +1130,14 @@ function jobsTick(dt){
       else{boost.priceUntil=gameT+120;toast('Contract win!','Every case pays 25% more for 2 minutes.');}
       sfx('unlock');}}}
   jobT.teach-=dt;
-  if(!jobs.teach&&has('residency')&&has('merger')&&jobT.teach<=0&&!inLum(P.x,P.y)){jobs.teach={x:TEACH_PAD[0],y:TEACH_PAD[1],until:gameT+75,prog:0};toast('Teaching time','Residents are waiting for your lecture in the lecture hall, down by the ICU.');}
+  if(!jobs.teach&&has('residency')&&has('merger')&&jobT.teach<=0&&zoneOf(P.x,P.y)==='m'){jobs.teach={x:TEACH_PAD[0],y:TEACH_PAD[1],until:gameT+75,prog:0};toast('Teaching time','Residents are waiting for your lecture in the lecture hall, down by the ICU.');}
   if(jobs.teach){const m=jobs.teach;if(gameT>m.until){jobs.teach=null;jobT.teach=140+Math.random()*60;}
     else if(onPad(m.x,m.y)){m.prog+=dt/3;sfx('pad');if(m.prog>=1){jobs.teach=null;jobT.teach=170+Math.random()*60;boost.teachUntil=gameT+120;toast('Great lecture!','Residents and fellows work 20% faster for 2 minutes.');sfx('unlock');}}}
 }
 function pacuCovered(b){return actors.some(a=>a.type==='md'&&TEAMS[a.team].b===b&&(!TEAMS[a.team].req||has(TEAMS[a.team].req)));}
 function discharge(a){a.mode='walk';a.ready=false;a.walkT=gameT;a.fromIcu=a.pool==='icu'||a.pool==='picu';const pool=a.pool;a.bed=null;a.speed=105;const e=BLD[pool==='icu'?'a':pool==='picu'?'k':pool==='lsuite'||pool==='lvip'?'l':pool].exit.slice();if(pool==='lvip'){e[0]=PX+350;e[1]=PY-60;}if((pool==='lsuite'||pool==='lvip')&&has('lgarden'))giveCash(a.x,a.y-30,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'5-star review',happy:false});goTo(a,e[0],e[1],x=>kill(x),60);}
 function readyIn(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bed'&&a.ready&&a.pool===b).sort((x,y)=>x.readyT-y.readyT);}
-let pacuProg={c:0,h:0,a:0,k:0,t:0,l:0},pacuMd={c:null,h:null,a:null,k:null,t:null,l:null};
+let pacuProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0},pacuMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null};
 function pacuTick(dt){
   for(const b in BLD){const w=readyIn(b),p=BLD[b].pacuPad;const me=onPad(p[0],p[1]),md=mdAt(pacuMd[b],p);
     if(w.length&&(me||md)){pacuProg[b]+=dt/(me?1.0:1.2);if(me)sfx('pad');
@@ -1147,7 +1203,8 @@ function movePlayer(dt){
   [nx,ny]=collide(nx,P.y+P.vy*dt,R);const by=Math.abs(ny-(P.y+P.vy*dt))>0.5;
   if(by&&Math.abs(P.vy)>40){for(const g of doorsH){if(!doorOpen(g))continue;const wy=g.y+T/2;if(Math.abs(wy-ny)<30&&Math.sign(wy-ny)===Math.sign(P.vy)){const c=(g.x1+g.x2)/2;if(Math.abs(c-nx)<72&&Math.abs(c-nx)>2){nx+=Math.sign(c-nx)*Math.min(Math.abs(c-nx),Math.abs(P.vy)*dt*0.9);[nx,ny]=collide(nx,ny,R);break;}}}}
   if(bx&&Math.abs(P.vx)>40){for(const g of doorsV){if(!doorOpen(g))continue;const wx=g.x+T/2;if(Math.abs(wx-nx)<30&&Math.sign(wx-nx)===Math.sign(P.vx)){const c=(g.y1+g.y2)/2;if(Math.abs(c-ny)<72&&Math.abs(c-ny)>2){ny+=Math.sign(c-ny)*Math.min(Math.abs(c-ny),Math.abs(P.vx)*dt*0.9);[nx,ny]=collide(nx,ny,R);break;}}}}
-  if(inLum(P.x,P.y)){nx=Math.max(LX-60,Math.min(PX+PW+60,nx));ny=Math.max(-165,Math.min(LH+60,ny));}
+  if(inEye(P.x,P.y)){nx=Math.max(EX-60,Math.min(EX+860,nx));ny=Math.max(-165,Math.min(EH+60,ny));}
+  else if(inLum(P.x,P.y)){nx=Math.max(LX-60,Math.min(PX+PW+60,nx));ny=Math.max(-165,Math.min(LH+60,ny));}
   else{if(inSuite(P.x,P.y))nx=Math.max(CSX+20,Math.min(CSX+700,nx));else nx=Math.max(-60,Math.min(maxX(),nx));ny=Math.max(-165,Math.min(maxY(),ny));}
   const moved=Math.hypot(nx-P.x,ny-P.y);
   P.spd=moved/Math.max(dt,1e-6);P.mov=moved>dt*25;if(P.mov)P.ph+=moved*0.09;if(Math.abs(P.vx)>20)P.dir=P.vx>0?1:-1;
@@ -1204,6 +1261,7 @@ function coverageHTML(){
     if(T.req&&!has(T.req)){rows.push([T.lab+' (not hired yet)','Until then you cover: '+rs.map(roomLine).join(', ')]);continue;}
     const tr0=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr0+(T.nicu&&has('nicu')?1:0),tr=tr0+(T.labor==='a'&&has('aepi')?1:0)+(T.resus&&has('resus')?1:0);
     rows.push([T.lab+(n>1?'s ×'+n:''),rs.map(roomLine).concat(extra).join(', ')+'. '+(tr?tr+' trainee'+(tr>1?'s':''):'')+(tr&&cr?' + ':'')+(cr?cr+' CRNA/AA':'')+' → '+n+' attending'+(n>1?'s':'')+'.']);}
+  if(has('eoptical'))rows.push(['Optical shop','An optician fits new glasses. No anesthesia needed.']);
   if(has('lspa'))rows.push(['Med spa','Nurse injectors and an aesthetician. No anesthesia needed.']);
   if(has('pain'))rows.push(['Pain clinic','Pain physician supervising a pain fellow and a resident (1:2).']);
   rows.push(['PACU post-op checks',Object.values(BLD).filter(b=>bOpen(b.id)).map(b=>b.name+': '+(pacuCovered(b.id)?'attendings':'you')).join(' · ')+'. ICU and PICU patients transfer on their own.']);
@@ -1214,7 +1272,7 @@ function coverageHTML(){
 function upcomingHTML(){
   const nx=UPG.filter(u=>!has(u.id)).slice(0,6);
   if(!nx.length)return '<div class="cr">Everything bought! More next update.</div>';
-  return nx.map((u,i)=>'<div class="cr"><b>'+(i<2?'▶ ':'')+u.name+' · '+fmt(u.cost)+'</b>'+(CS_IDS.has(u.id)?'C-suite floor':u.id==='lumiere'?'Surgery center':BLD[u.b].name)+' · '+(CS_IDS.has(u.id)?'take the elevator':u.id==='lumiere'?'at the shuttle stop on the street':L_IDS.has(u.id)&&!inLum(P.x,P.y)?'take the shuttle':u.cat==='room'?'at its door':u.cat==='gate'?'at the skybridge':'the Department office ('+CAT_NAME[u.cat]+')')+'</div>').join('');
+  return nx.map((u,i)=>'<div class="cr"><b>'+(i<2?'▶ ':'')+u.name+' · '+fmt(u.cost)+'</b>'+(CS_IDS.has(u.id)?'C-suite floor':u.id==='lumiere'||u.id==='eyecenter'?'Surgery center':BLD[u.b].name)+' · '+(CS_IDS.has(u.id)?'take the elevator':u.id==='lumiere'||u.id==='eyecenter'?'by the shuttle stop on the street':L_IDS.has(u.id)&&zoneOf(P.x,P.y)!==u.b?'take the shuttle':u.cat==='room'?'at its door':u.cat==='gate'?'at the skybridge':'the Department office ('+CAT_NAME[u.cat]+')')+'</div>').join('');
 }
 let toastT=0;
 function toast(t,s){$('tt').textContent=t;$('ts').textContent=s||'';$('toast').classList.add('on');toastT=3.2;}
@@ -1283,7 +1341,7 @@ function stretcher(x,y,p){
 // ================= WORLD DRAW =================
 let camX=0,camY=0,viewW=0,viewH=0;
 function visible(x,y,w,h){return x+w>camX-40&&x<camX+viewW+40&&y+h>camY-60&&y<camY+viewH+60;}
-const FLOORS={lobby:['#f5ecdc','#eadfca','tile'],or:['#d6efe8','#c2e2d9','speck'],or2:['#d6efe8','#c2e2d9','speck'],hall:['#e6ebf2','#d5dde8','tile'],sky:['#dcecf7','#c8dff0','tile'],pacu:['#dce9fb','#cddcf2','tile'],wood:['#e9cda6','#d8b88e','wood'],office:['#efe5f7','#e2d5ee','tile'],block:['#e2f3df','#cfe6ca','tile'],ld:['#fde8ef','#f5d3df','tile'],resus:['#fff1e6','#f5dcc8','tile'],nicu:['#fdf3e7','#f3e2cc','tile'],play:['#fff6d6','#f5e6b0','tile'],tlobby:['#f6f1f7','#e9e0ee','tile'],carpet:['#e8e4f2','#dcd6ea','speck'],marble:['#f4f1eb','#e7e1d6','none'],llobby:['#fbf8f1','#ece3cf','tile'],suite:['#f1e6d6','#e2d3bd','wood'],spa:['#eef3ec','#dce7d8','tile'],pav:['#fbf9f4','#eee6d6','tile'],cafe:['#f2e2cc','#e4cfb4','wood'],consult:['#f6f2ec','#e9e2d6','tile'],vip:['#efe2d0','#e0cfb8','wood']};
+const FLOORS={lobby:['#f5ecdc','#eadfca','tile'],or:['#d6efe8','#c2e2d9','speck'],or2:['#d6efe8','#c2e2d9','speck'],hall:['#e6ebf2','#d5dde8','tile'],sky:['#dcecf7','#c8dff0','tile'],pacu:['#dce9fb','#cddcf2','tile'],wood:['#e9cda6','#d8b88e','wood'],office:['#efe5f7','#e2d5ee','tile'],block:['#e2f3df','#cfe6ca','tile'],ld:['#fde8ef','#f5d3df','tile'],resus:['#fff1e6','#f5dcc8','tile'],nicu:['#fdf3e7','#f3e2cc','tile'],play:['#fff6d6','#f5e6b0','tile'],tlobby:['#f6f1f7','#e9e0ee','tile'],carpet:['#e8e4f2','#dcd6ea','speck'],marble:['#f4f1eb','#e7e1d6','none'],llobby:['#fbf8f1','#ece3cf','tile'],suite:['#f1e6d6','#e2d3bd','wood'],spa:['#eef3ec','#dce7d8','tile'],pav:['#fbf9f4','#eee6d6','tile'],cafe:['#f2e2cc','#e4cfb4','wood'],consult:['#f6f2ec','#e9e2d6','tile'],vip:['#efe2d0','#e0cfb8','wood'],elobby:['#f3f8fb','#e2edf3','tile'],optical:['#f4f1ec','#e6e0d6','wood']};
 function floorPattern(a,base,line,kind){
   ctx.fillStyle=base;ctx.fillRect(a.x,a.y,a.w,a.h);
   ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();
@@ -1318,7 +1376,7 @@ function drawOutside(){
     [[60,-40],[160,-48],[640,-40],[700,-50],[880,-44],[1000,-50]].forEach(t=>tree(t[0],t[1]));
     car(560,-158,'#ff8a65');car(80,-130,'#6aa9ff');
   }
-  lumiereOutside();
+  lumiereOutside();eyeOutside();
   // side paths for hospital and academic
   [Y_H,Y_A].forEach(y0=>{if(visible(-80,y0+100,90,100)){ctx.fillStyle='#e7e2d6';ctx.fillRect(-80,y0+125,80,50);}});
   if(has('parking')&&visible(-80,Y_H+300,100,700)){for(let i=0;i<6;i++)car(-58,Y_H+330+i*110,['#ff8a65','#6aa9ff','#ffd166','#a29bfe','#55efc4','#fab1a0'][i]);}
@@ -1732,7 +1790,7 @@ function officeBusy(b){return PADS.some(([u,p,s,o])=>o&&u.b===b);}
 function padSpots(){let n=0;return nextUpgrades().concat(has('recruit')?OPT.filter(u=>!has(u.id)):[]).map(u=>{if(u.pos)return [u,u.pos,0,false];const slot=n++;return [u,[BLD[u.b].x0+OFF_X[Math.min(slot,1)],BLD[u.b].y0+OFF_DY],slot,true];});}
 function decorBuilding(b){
   const y0=b.y0,open=bOpen(b.id),X=b.x0||0;
-  if(visible(X+200,y0+20,200,40))add(y0+56,()=>{fillRR(X+212,y0+30,160,24,8,b.id==='k'?'#e17055':b.id==='t'?'#a29bfe':b.id==='l'?'#c9a227':'#1e3a5f');fillRR(X+215,y0+32,154,20,6,b.id==='k'?'#fab1a0':b.id==='t'?'#efe9fb':b.id==='l'?'#fffaf0':'#27497a');txt(b.id==='a'?'Academic Medical Center':b.name,X+292+(b.id==='t'?8:0),y0+42.5,11.5,b.id==='k'?'#6d2a16':b.id==='t'?'#5b4a8a':b.id==='l'?'#8a6d1d':'#ffffff',800);if(b.id==='t'){ctx.strokeStyle='#f78fb3';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X+236,y0+50);ctx.quadraticCurveTo(X+232,y0+32,X+240,y0+36);ctx.quadraticCurveTo(X+248,y0+40,X+242,y0+50);ctx.stroke();ctx.lineCap='butt';}});
+  if(visible(X+200,y0+20,200,40))add(y0+56,()=>{fillRR(X+212,y0+30,160,24,8,b.id==='k'?'#e17055':b.id==='t'?'#a29bfe':b.id==='l'?'#c9a227':b.id==='e'?'#0e7490':'#1e3a5f');fillRR(X+215,y0+32,154,20,6,b.id==='k'?'#fab1a0':b.id==='t'?'#efe9fb':b.id==='l'?'#fffaf0':b.id==='e'?'#e0f2fe':'#27497a');txt(b.id==='a'?'Academic Medical Center':b.name,X+292+(b.id==='t'?8:0),y0+42.5,11.5,b.id==='k'?'#6d2a16':b.id==='t'?'#5b4a8a':b.id==='l'?'#8a6d1d':b.id==='e'?'#0c4a6e':'#ffffff',800);if(b.id==='t'){ctx.strokeStyle='#f78fb3';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X+236,y0+50);ctx.quadraticCurveTo(X+232,y0+32,X+240,y0+36);ctx.quadraticCurveTo(X+248,y0+40,X+242,y0+50);ctx.stroke();ctx.lineCap='butt';}});
   // department office: top-right corner beside the OR board
   if(open&&officeBusy(b.id)&&visible(X+580,y0+10,130,120))fillRR(X+566,y0+18,122,82,12,'rgba(253,203,110,.25)');
   if(visible(X+12,y0+120,260,160)){
@@ -1760,11 +1818,11 @@ function decorBuilding(b){
   if(visible(pa.x,pa.y,pa.w,pa.h)){
     txt('PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
     drawBeds(b.id,MOD.beds[b.id]);
-    const wd=b.id==='a'||b.id==='k'||b.id==='t'||b.id==='l',bd0=BEDS[b.id];
+    const wd=b.id==='a'||b.id==='k'||b.id==='t'||b.id==='l'||b.id==='e',bd0=BEDS[b.id];
     if(b.id==='c'){add(1014,()=>nurseDesk(148,1004));add(1012,()=>crashCart(272,1002));}
     else if(b.id==='h')add(y0+658,()=>crashCart(30,y0+648));
     else if(wd){add(bd0[4][1]+38,()=>nurseDesk(X+152,bd0[4][1]+30));add(bd0[0][1]-2,()=>crashCart(X+152,bd0[0][1]-8));}
-    const bd=BEDS[b.id],nN=Math.floor(MOD.beds[b.id]/2),wide=b.id==='a'||b.id==='k'||b.id==='t'||b.id==='l';for(let i=0;i<nN;i++){const L=bd[i*2],Rt=bd[i*2+1];const nx=X+(wide?(i<2?72+160*i:72):148),ny=L[1]+(wide?48:14);if(wide&&i>=2)continue;add(ny,()=>person(nx,ny,{body:'#7cc4ff',cap:['#ffd166','#ff9ff3','#81ecec','#a29bfe'][i%4],pat:'dots',skin:SKINS[(i*2+2)%6],seed:5+i}));}
+    const bd=BEDS[b.id],nN=Math.floor(MOD.beds[b.id]/2),wide=b.id==='a'||b.id==='k'||b.id==='t'||b.id==='l'||b.id==='e';for(let i=0;i<nN;i++){const L=bd[i*2],Rt=bd[i*2+1];const nx=X+(wide?(i<2?72+160*i:72):148),ny=L[1]+(wide?48:14);if(wide&&i>=2)continue;add(ny,()=>person(nx,ny,{body:'#7cc4ff',cap:['#ffd166','#ff9ff3','#81ecec','#a29bfe'][i%4],pat:'dots',skin:SKINS[(i*2+2)%6],seed:5+i}));}
   }
   const pp=b.pacuPad;if(open&&visible(pp[0]-30,pp[1]-30,60,60)){const n=readyIn(b.id).length;padDraw(pp[0],pp[1],n?'#7c8cf0':'#b9c4d2',pacuProg[b.id],n?'pulse':'idle');txt('Post-op',pp[0],pp[1],10,'#fff',800);badge(pp[0]+19,pp[1]-15,n);}
 }
@@ -1780,9 +1838,10 @@ function lobbyExtras(X,y0,id){
 function badge(x,y,n){if(!n)return;shadow(x,y+3,8,3);circ(x,y,9,'#ffffff');circ(x,y,7.5,'#ef4444');txt(String(n),x,y+0.5,10,'#fff',800);}
 function drawBeds(pool,open){
   BEDS[pool].forEach((p,i)=>{const on=i<open;ctx.globalAlpha=on?1:0.35;
-    shadow(p[0],p[1]+26,20,5);fillRR(p[0]-15,p[1]-28,30,54,7,'#b8c3d1');fillRR(p[0]-13,p[1]-26,26,49,6,'#ffffff');fillRR(p[0]-10,p[1]-24,20,8,4,'#e8f0fa');
-    monitor(p[0]+(pool==='a'||pool==='icu'||pool==='k'||pool==='picu'||pool==='t'||pool==='l'?-10:18),p[1]-(pool==='a'||pool==='icu'||pool==='k'||pool==='picu'||pool==='t'||pool==='l'?44:34),20,13,on&&actors.some(a=>a.type==='patient'&&a.pool===pool&&a.bed===i&&a.mode==='bed'));
-    if(on){const icu=pool==='icu'||pool==='picu',wide=icu||pool==='a'||pool==='k'||pool==='t'||pool==='l';
+    if(pool==='e'){shadow(p[0],p[1]+24,20,5);fillRR(p[0]-17,p[1]-26,34,50,11,'#0e7490');fillRR(p[0]-13,p[1]-22,26,42,9,'#7dd3fc');fillRR(p[0]-19,p[1]-6,6,22,3,'#0c4a6e');fillRR(p[0]+13,p[1]-6,6,22,3,'#0c4a6e');fillRR(p[0]-10,p[1]-20,20,8,4,'#e0f2fe');}
+    else{shadow(p[0],p[1]+26,20,5);fillRR(p[0]-15,p[1]-28,30,54,7,'#b8c3d1');fillRR(p[0]-13,p[1]-26,26,49,6,'#ffffff');fillRR(p[0]-10,p[1]-24,20,8,4,'#e8f0fa');}
+    monitor(p[0]+(pool==='a'||pool==='icu'||pool==='k'||pool==='picu'||pool==='t'||pool==='l'||pool==='e'?-10:18),p[1]-(pool==='a'||pool==='icu'||pool==='k'||pool==='picu'||pool==='t'||pool==='l'||pool==='e'?44:34),20,13,on&&actors.some(a=>a.type==='patient'&&a.pool===pool&&a.bed===i&&a.mode==='bed'));
+    if(on){const icu=pool==='icu'||pool==='picu',wide=icu||pool==='a'||pool==='k'||pool==='t'||pool==='l'||pool==='e';
       const ix=icu?p[0]-24:wide?p[0]+21:p[0]-26,iy=p[1]-8;ivPole(ix,iy);
       if(icu){const vx=p[0]+24,vy=p[1]-6;shadow(vx,vy+12,7,2);fillRR(vx-6,vy-12,12,24,3,'#dfe6e9');fillRR(vx-5,vy-10,10,7,1,'#1b2230');ctx.strokeStyle='#55efc4';ctx.lineWidth=0.9;ctx.beginPath();for(let k=0;k<9;k++){const t=(gameT*1.2+k/9)%1;ctx.lineTo(vx-4+k,vy-5-(t<0.4?Math.sin(t/0.4*Math.PI)*2.4:0));}ctx.stroke();
         ctx.strokeStyle='rgba(116,185,255,.9)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(vx-6,vy-2);ctx.quadraticCurveTo(p[0]+8,p[1]-30,p[0]+2,p[1]-20);ctx.stroke();}}
@@ -1962,14 +2021,14 @@ function decorSuite(){
      txt(OPT.every(u=>has(u.id))?'All optional hires made':'Optional hires',x+103,y+86,8,'rgba(90,70,140,.6)',800);}}
 }
 // ===== shuttle across town and the town map =====
-const VAN_M=[740,-92],VAN_L=[LX+755,236];
-const MAP_PIN={m:[27,70],l:[74,27],e:[77,84]},MAP_ROUTE={ml:[[27,70],[27,52],[74,52],[74,27]],lm:[[74,27],[74,52],[27,52],[27,70]]};
+const VAN_M=[740,-92],VAN_L=[LX+755,236],VAN_E=[EX+755,236],VAN_STOP={m:VAN_M,l:VAN_L,e:VAN_E};
+const MAP_PIN={m:[27,70],l:[74,27],e:[77,84]},MAP_ROUTE={ml:[[27,70],[27,52],[74,52],[74,27]],lm:[[74,27],[74,52],[27,52],[27,70]],me:[[27,70],[27,92],[74,92],[77,84]],em:[[77,84],[74,92],[27,92],[27,70]],le:[[74,27],[74,84],[77,84]],el:[[77,84],[74,84],[74,27]]};
 function vanTick(dt){
   if(!has('lumiere')||!$('tmap').hidden){vanT=0;return;}
-  const lz=inLum(P.x,P.y),v=lz?VAN_L:VAN_M,on=onPad(v[0],v[1]);
+  const z=zoneOf(P.x,P.y),v=VAN_STOP[z]||VAN_M,on=onPad(v[0],v[1]);if(z==='s'){vanT=0;return;}
   if(!on){vanT=0;vanArmed=true;return;}
   if(!vanArmed||(P.spd||0)>=80)return;
-  vanT+=dt;if(vanT>0.6){vanT=0;vanArmed=false;openMap(lz?'l':'m');}
+  vanT+=dt;if(vanT>0.6){vanT=0;vanArmed=false;openMap(z);}
 }
 function mapSVG(){
   const b=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="1.2" fill="'+c+'"/>';
@@ -1982,18 +2041,18 @@ function mapSVG(){
   [[6,8],[34,6],[84,40],[86,60],[36,60],[8,30],[84,10],[40,96],[60,60],[6,82]].forEach((q,i)=>g+=b(q[0],q[1],9,7,['#e4e7ec','#f3d6c6','#dbe4f3','#e9e2f5','#f6ecd2'][i%5]));
   g+=b(14,60,10,20,'#ffffff')+b(30,58,12,16,'#ffffff')+b(30,76,12,12,'#ffffff')+'<rect x="16" y="64" width="6" height="2" fill="#e74c3c"/><rect x="18" y="62" width="2" height="6" fill="#e74c3c"/>';
   g+=b(64,16,20,12,'#fff8e7')+'<rect x="64" y="16" width="20" height="2.4" fill="#d4af37"/>';
-  g+=b(78,72,14,10,'#e5e7eb');
+  g+=b(78,72,14,10,has('eyecenter')?'#e0f2fe':'#e5e7eb')+(has('eyecenter')?'<rect x="78" y="72" width="14" height="2.2" fill="#0e7490"/>':'');
   return g+'</svg>';
 }
 function openMap(from){
   const box=$('mapin'),here=MAP_PIN[from];
   const pin=(k,lab,sub,bg,col,soon)=>{const p=MAP_PIN[k];return '<button class="pin" data-k="'+k+'" style="left:'+p[0]+'%;top:'+(p[1]/1.05)+'%;background:'+bg+';color:'+col+(soon?';opacity:.75':'')+'">'+lab+'<small>'+sub+'</small></button>';};
-  box.innerHTML=mapSVG()+pin('m','Main campus',from==='m'?'You are here':'Surgery center stop','#1e3a5f','#fff')+pin('l','Lumière',from==='l'?'You are here':'Plastic Surgery & Spa','#fffaf0','#8a6d1d')+pin('e','Eye center','Coming soon','#e5e7eb','#6b7280',true)+'<svg id="mapvan" viewBox="0 0 30 18" hidden><rect x="1" y="3" width="28" height="12" rx="4" fill="#ffffff" stroke="#c9a227" stroke-width="1.4"/><rect x="18" y="5" width="8" height="5" rx="1.5" fill="#9fd3ff"/><rect x="4" y="5" width="11" height="5" rx="1.5" fill="#9fd3ff"/><circle cx="8" cy="15.5" r="2.4" fill="#2d3436"/><circle cx="22" cy="15.5" r="2.4" fill="#2d3436"/></svg>';
-  box.querySelectorAll('.pin').forEach(b=>{const k=b.dataset.k;b.onclick=k==='e'?()=>toast('Eye center','Coming in the next update.'):k===from?()=>{$('tmap').hidden=true;}:()=>travel(from,k);});
+  box.innerHTML=mapSVG()+pin('m','Main campus',from==='m'?'You are here':'Surgery center stop','#1e3a5f','#fff')+pin('l','Lumière',from==='l'?'You are here':'Plastic Surgery & Spa','#fffaf0','#8a6d1d')+(has('eyecenter')?pin('e','Clearview',from==='e'?'You are here':'Eye Institute','#e0f2fe','#0e7490'):pin('e','Eye center','Coming soon','#e5e7eb','#6b7280',true))+'<svg id="mapvan" viewBox="0 0 30 18" hidden><rect x="1" y="3" width="28" height="12" rx="4" fill="#ffffff" stroke="#c9a227" stroke-width="1.4"/><rect x="18" y="5" width="8" height="5" rx="1.5" fill="#9fd3ff"/><rect x="4" y="5" width="11" height="5" rx="1.5" fill="#9fd3ff"/><circle cx="8" cy="15.5" r="2.4" fill="#2d3436"/><circle cx="22" cy="15.5" r="2.4" fill="#2d3436"/></svg>';
+  box.querySelectorAll('.pin').forEach(b=>{const k=b.dataset.k;b.onclick=k==='e'&&!has('eyecenter')?()=>toast('Eye center','Coming soon.'):k==='l'&&!has('lumiere')?()=>{}:k===from?()=>{$('tmap').hidden=true;}:()=>travel(from,k);});
   box.style.transition='none';box.style.transformOrigin=here[0]+'% '+(here[1]/1.05)+'%';box.style.transform='scale(2.6)';
   $('tmap').hidden=false;sfx('send');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{box.style.transition='transform 1s cubic-bezier(.2,.7,.2,1)';box.style.transform='scale(1)';}));
-  if(window.RTB&&window.RTB.bot)setTimeout(()=>{if(!$('tmap').hidden)travel(from,from==='m'?'l':'m');},250);
+  if(window.RTB&&window.RTB.bot)setTimeout(()=>{if($('tmap').hidden)return;const t=window.RTB._dest;travel(from,t&&t!==from?t:from==='m'?(has('eyecenter')?'e':'l'):'m');},250);
 }
 let mapBusy=false;
 function travel(from,to){
@@ -2001,7 +2060,7 @@ function travel(from,to){
   const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);tot+=d;}
   const step=now=>{let k=Math.min(1,(now-t0)/dur);k=k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;let d=k*tot,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++;}
     const a=pts[i],b=pts[i+1],f=Math.min(1,d/seg[i]);v.style.left=(a[0]+(b[0]-a[0])*f)+'%';v.style.top=((a[1]+(b[1]-a[1])*f)/1.05)+'%';
-    if(k<1)requestAnimationFrame(step);else setTimeout(()=>{const dst=to==='l'?VAN_L:VAN_M;P.x=dst[0];P.y=dst[1]+42;vanArmed=false;elevFlash=0.5;$('tmap').hidden=true;mapBusy=false;sfx('done');},250);};
+    if(k<1)requestAnimationFrame(step);else setTimeout(()=>{const dst=VAN_STOP[to];P.x=dst[0];P.y=dst[1]+42;vanArmed=false;elevFlash=0.5;$('tmap').hidden=true;mapBusy=false;sfx('done');},250);};
   requestAnimationFrame(step);
 }
 function shuttleVan(x,y){shadow(x+40,y+30,44,7);fillRR(x,y,82,32,9,'#d9dee6');fillRR(x+2,y,78,28,9,'#ffffff');fillRR(x+2,y+18,78,4,1,'#c9a227');fillRR(x+8,y+4,18,11,3,'#9fd3ff');fillRR(x+30,y+4,18,11,3,'#9fd3ff');fillRR(x+52,y+4,22,11,3,'#9fd3ff');circ(x+16,y+31,5,'#2d3436');circ(x+66,y+31,5,'#2d3436');txt('LUMIÈRE',x+41,y+24.5,5.5,'#8a6d1d',800);}
@@ -2010,9 +2069,12 @@ function palm(x,y){shadow(x+4,y+6,14,5);ctx.strokeStyle='#a1785a';ctx.lineWidth=
 function decorShuttle(){
   if(visible(VAN_M[0]-120,-180,240,200)){
     if(has('lumiere')){add(-130,()=>shuttleVan(VAN_M[0]-60,-162));
-      add(VAN_M[1]-4,()=>{ctx.fillStyle='#8b99ad';ctx.fillRect(VAN_M[0]+36,VAN_M[1]-30,3,30);fillRR(VAN_M[0]+16,VAN_M[1]-46,44,18,4,'#c9a227');fillRR(VAN_M[0]+18,VAN_M[1]-44,40,14,3,'#fffaf0');txt('Shuttle',VAN_M[0]+38,VAN_M[1]-40.5,6.5,'#8a6d1d',800);txt('to Lumière',VAN_M[0]+38,VAN_M[1]-34.5,5.5,'#8a6d1d',800);});
-      padDraw(VAN_M[0],VAN_M[1],'#c9a227',!inLum(P.x,P.y)?Math.min(1,vanT/0.6):0,'pulse');txt('Shuttle',VAN_M[0],VAN_M[1],9,'#fff',800);}
+      add(VAN_M[1]-4,()=>{ctx.fillStyle='#8b99ad';ctx.fillRect(VAN_M[0]+36,VAN_M[1]-30,3,30);fillRR(VAN_M[0]+16,VAN_M[1]-46,44,18,4,'#c9a227');fillRR(VAN_M[0]+18,VAN_M[1]-44,40,14,3,'#fffaf0');txt('Shuttle',VAN_M[0]+38,VAN_M[1]-40.5,6.5,'#8a6d1d',800);txt(has('eyecenter')?'across town':'to Lumière',VAN_M[0]+38,VAN_M[1]-34.5,5.5,'#8a6d1d',800);});
+      padDraw(VAN_M[0],VAN_M[1],'#c9a227',zoneOf(P.x,P.y)==='m'?Math.min(1,vanT/0.6):0,'pulse');txt('Shuttle',VAN_M[0],VAN_M[1],9,'#fff',800);}
   }
+  if(has('eyecenter')&&visible(VAN_E[0]-60,VAN_E[1]-100,180,200)){
+    add(VAN_E[1]-40,()=>{ctx.save();ctx.translate(EX+838,VAN_E[1]-60);ctx.rotate(Math.PI/2);shuttleVan(0,0);ctx.restore();});
+    padDraw(VAN_E[0],VAN_E[1],'#0e7490',inEye(P.x,P.y)?Math.min(1,vanT/0.6):0,'pulse');txt('Shuttle',VAN_E[0],VAN_E[1],9,'#fff',800);}
   if(has('lumiere')&&visible(VAN_L[0]-60,VAN_L[1]-100,180,200)){
     add(VAN_L[1]-40,()=>{ctx.save();ctx.translate(LX+838,VAN_L[1]-60);ctx.rotate(Math.PI/2);shuttleVan(0,0);ctx.restore();});
     padDraw(VAN_L[0],VAN_L[1],'#c9a227',inLum(P.x,P.y)?Math.min(1,vanT/0.6):0,'pulse');txt('Shuttle',VAN_L[0],VAN_L[1],9,'#fff',800);}
@@ -2128,6 +2190,43 @@ function pavilion(){
     add(b[1]-46,()=>{shadow(b[0],b[1]+32,26,6);fillRR(b[0]-24,b[1]-44,48,14,5,'#c9a227');fillRR(b[0]-22,b[1]-42,44,10,4,'#e8c766');fillRR(b[0]-21,b[1]-32,42,62,8,'#efe7d6');fillRR(b[0]-19,b[1]-30,38,58,7,'#ffffff');fillRR(b[0]-15,b[1]-28,13,8,4,'#f4efe6');fillRR(b[0]+2,b[1]-28,13,8,4,'#f4efe6');fillRR(b[0]-19,b[1]+12,38,12,4,'#b08a1e');});
     add(a.y+48,()=>{fillRR(a.x+a.w-30,a.y+28,18,14,3,'#a1887f');circ(a.x+a.w-21,a.y+24,4,'#ffe08a');fillRR(a.x+10,a.y+26,30,16,2,'#1b2230');fillRR(a.x+12,a.y+28,26,12,1,'#5f7fa8');});
     add(a.y+a.h-14,()=>{fillRR(a.x+12,a.y+a.h-44,a.w-24,22,7,'#cdb79e');fillRR(a.x+14,a.y+a.h-48,a.w-28,12,6,'#e3d3bd');fillRR(a.x+a.w-24,a.y+a.h-70,14,16,4,'#fffaf0');[[-3,-3],[2,-6],[5,-2]].forEach(o=>circ(a.x+a.w-17+o[0],a.y+a.h-72+o[1],3,'#f8a5c2'));});});
+}
+function eyeOutside(){
+  if(!visible(EX-320,-200,1300,EH+300))return;
+  if(visible(EX-320,-180,1300,180)){ctx.fillStyle='#606b7b';ctx.fillRect(EX-320,-175,1300,62);ctx.strokeStyle='#f6e27a';ctx.lineWidth=3;ctx.setLineDash([18,14]);ctx.beginPath();ctx.moveTo(EX-320,-144);ctx.lineTo(EX+980,-144);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#dfe4ec';ctx.fillRect(EX-320,-113,1300,38);}
+  ctx.fillStyle='#e7e2d6';ctx.fillRect(EX+720,-75,150,330);ctx.fillStyle='#d8d2c4';ctx.fillRect(EX+720,-75,2,330);ctx.fillRect(EX+868,-75,2,330);
+  [[EX-36,120],[EX-36,420],[EX-36,720],[EX-36,1020],[EX+900,420],[EX+900,720],[EX+900,1020],[EX+60,-40],[EX+330,-40],[EX+600,-40]].forEach(t=>{if(visible(t[0]-30,t[1]-40,60,60))add(t[1]+8,()=>tree(t[0],t[1]));});
+  if(visible(EX+720,40,150,120))add(120,()=>{fillRR(EX+738,70,64,30,6,'#0e7490');fillRR(EX+740,72,60,26,5,'#e0f2fe');txt('Clearview',EX+770,82,9.5,'#0c4a6e',800);txt('Eye Institute',EX+770,92,6,'#0c4a6e',800);ctx.fillStyle='#8b99ad';ctx.fillRect(EX+768,100,4,18);});
+}
+function phaco(x,y,on){shadow(x,y+12,12,4);fillRR(x-10,y-18,20,30,3,'#e5e9ef');fillRR(x-8,y-26,16,10,2,'#1b2230');fillRR(x-6,y-24,12,6,1,on?'#38bdf8':'#334155');fillRR(x-6,y-6,12,4,1,'#94a3b8');txt('PHACO',x,y+6,3.6,'#5d6878',800);}
+function vitConsole(x,y,on){shadow(x,y+12,14,4);fillRR(x-13,y-18,26,30,3,'#e5e9ef');fillRR(x-11,y-28,22,12,2,'#1b2230');if(on){ctx.strokeStyle='#22d3ee';ctx.lineWidth=0.9;ctx.beginPath();for(let k=0;k<10;k++)ctx.lineTo(x-9+k*2,y-22+Math.sin(gameT*5+k)*2);ctx.stroke();}fillRR(x-10,y-12,6,6,1,'#f59e0b');fillRR(x+4,y-12,6,6,1,'#22d3ee');txt('VITRECTOMY',x,y+6,3.2,'#5d6878',800);}
+function decorEye(){
+  if(!has('eyecenter')||!visible(EX,0,720,EH))return;
+  const X=EX;
+  // room gear
+  rooms.forEach(r=>{const d=r.d;if(d.b!=='e'||!roomOpen(r)||!visible(d.x0,d.ty,ROOM_W,240))return;const ty=d.ty,on=r.st==='case';
+    if(d.spec==='ecat'){add(ty+182,()=>phaco(d.cx-46,ty+172,on));if(has('efemto'))add(ty+86,()=>{fillRR(d.cx+40,ty+56,22,28,3,'#e5e9ef');fillRR(d.cx+42,ty+58,18,8,2,'#1b2230');circ(d.cx+51,ty+76,4,on?'rgba(56,189,248,.9)':'#94a3b8');txt('FEMTO',d.cx+51,ty+88,3.6,'#5d6878',800);});}
+    if(d.spec==='eret')add(ty+182,()=>vitConsole(d.cx-46,ty+172,on));
+    if(d.spec==='ecorn')add(ty+182,()=>{shadow(d.cx-46,ty+182,12,4);fillRR(d.cx-58,ty+164,24,16,4,'#f8fafc');fillRR(d.cx-58,ty+164,24,5,2,'#ef4444');txt('EYE BANK',d.cx-46,ty+175,3.8,'#1e293b',800);});
+    if(d.spec==='estr')add(ty+184,()=>{shadow(d.cx-46,ty+184,10,3);circ(d.cx-50,ty+176,6,'#fbbf24');circ(d.cx-42,ty+178,5,'#60a5fa');fillRR(d.cx-49,ty+168,6,6,2,'#f472b6');});
+  });
+  // drivers' lounge in the lobby
+  if(has('edrivers')&&visible(X+560,180,150,100)){txt("Drivers' lounge",X+632,192,7.5,'rgba(12,74,110,.7)',800);
+    [[X+596,236],[X+632,236],[X+668,236]].forEach((q,i)=>add(q[1]+8,()=>{shadow(q[0],q[1]+8,12,3);fillRR(q[0]-12,q[1]-12,24,9,4,'#0e7490');fillRR(q[0]-12,q[1]-6,24,13,5,'#38bdf8');if(i!==1)person(q[0],q[1]-6,{body:['#f6b93b','#a29bfe','#55efc4'][i],cap:SKINS[(i+2)%6],pat:null,skin:SKINS[(i+2)%6],seed:500+i,s:0.82});}));
+    add(212,()=>{fillRR(X+600,198,64,14,2,'#1b2230');txt('PATIENT READY',X+632,203,4.2,'#22d3ee',800);fillRR(X+606,207,20,2,1,'#2fbf71');fillRR(X+630,207,26,2,1,'#f59e0b');});}
+  // optical shop
+  const op=AREA.e_optical,L=op.x,T=op.y;
+  if(visible(L,T,op.w,op.h)){
+    if(has('eoptical')){txt('Optical shop',L+64,T+16,12,'rgba(12,74,110,.75)',800);
+      add(T+40,()=>{fillRR(L+130,T+8,180,30,4,'#fdfaf5');ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;rr(L+130,T+8,180,30,4);ctx.stroke();for(let k=0;k<10;k++){const fx=L+142+k*17,fy=T+16+(k%2)*11;ctx.strokeStyle=['#1e293b','#b45309','#0e7490','#be185d','#334155'][k%5];ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(fx-3.5,fy,3,0,Math.PI*2);ctx.arc(fx+3.5,fy,3,Math.PI,Math.PI*3);ctx.stroke();}});
+      add(T+120,()=>{shadow(L+120,T+120,30,5);fillRR(L+90,T+96,60,22,5,'#cbd5e1');fillRR(L+90,T+93,60,16,5,'#f1f5f9');ctx.fillStyle='rgba(186,230,253,.6)';rr(L+92,T+95,56,12,4);ctx.fill();});
+      add(T+92,()=>person(L+120,T+86,{body:'#0e7490',cap:'#e0f2fe',pat:null,skin:SKINS[2],seed:510,s:0.9}));
+      add(T+150,()=>{person(L+120,T+142,{body:'#f6b93b',cap:SKINS[4],pat:null,skin:SKINS[4],seed:511,s:0.88});ctx.strokeStyle='#1e293b';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(L+117,T+129,2.2,0,Math.PI*2);ctx.arc(L+123,T+129,2.2,0,Math.PI*2);ctx.stroke();});
+      add(T+120,()=>{fillRR(L+230,T+60,30,44,4,'#e2e8f0');fillRR(L+233,T+63,24,38,3,'rgba(224,242,254,.9)');ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(L+236,T+66,4,30);});
+      add(T+184,()=>{shadow(L+250,T+184,12,3);fillRR(L+238,T+164,24,20,3,'#94a3b8');fillRR(L+240,T+166,20,8,2,'#1b2230');txt('LENS EDGER',L+250,T+188,3.6,'#475569',800);});
+      add(T+200,()=>{fillRR(L+290,T+170,18,24,4,'#c0754a');tree(L+299,T+166);});}
+    else txt('Optical shop · coming',L+op.w/2,T+100,12,'rgba(90,90,100,.5)',800);
+  }
 }
 function decorLumiere(){
   if(!has('lumiere')||!visible(LX,0,720,LH))return;
@@ -2301,14 +2400,14 @@ function draw(){
   const jm=jobs.meeting,jt=jobs.teach;
   if(jm&&visible(jm.x-40,jm.y-40,80,80)){padDraw(jm.x,jm.y,'#8e44ad',jm.prog,'idle');txt('Meeting',jm.x,jm.y,10,'#fff',800);}
   if(jt&&visible(jt.x-40,jt.y-40,80,80)){padDraw(jt.x,jt.y,'#0984e3',jt.prog,'idle');txt('Teach',jt.x,jt.y,10,'#fff',800);}
-  spots.forEach(s=>{if(s.st!=='need')return;const p=spotPad(s);if(!visible(p[0]-30,p[1]-30,60,60))return;padDraw(p[0],p[1],s.k==='resus'?'#e67e22':s.k==='block'||s.k==='tblock'?'#2fbf71':'#ff6fa8',s.prog,s.k==='resus'?'sleep':'idle');if(s.k!=='resus')txt(s.k==='block'?'Block':s.k==='tblock'?(s.lab||'PEC').split(' ')[0]:s.k==='nicu'?'PDA':'Epidural',p[0],p[1],s.k==='block'?10:8,'#fff',800);});
+  spots.forEach(s=>{if(s.st!=='need')return;const p=spotPad(s);if(!visible(p[0]-30,p[1]-30,60,60))return;padDraw(p[0],p[1],s.k==='resus'?'#e67e22':s.k==='block'||s.k==='tblock'?'#2fbf71':'#ff6fa8',s.prog,s.k==='resus'?'sleep':'idle');if(s.k!=='resus')txt(s.k==='block'?'Block':s.k==='tblock'?(s.pad||(s.lab||'PEC').split(' ')[0]):s.k==='nicu'?'PDA':'Epidural',p[0],p[1],s.k==='block'?10:8,'#fff',800);});
   doorsH.forEach(g=>{if(g.lock&&!has(g.lock))add(g.y+T,()=>lockedDoorDraw(g,true));});
   doorsV.forEach(g=>{if(g.lock&&!has(g.lock))add(g.y2,()=>lockedDoorDraw(g,false));});
   for(const wl of walls)add(wl.y+wl.h,()=>wallDraw(wl));
   for(const k in BLD){const b=BLD[k];const bd=b.board;
     if(visible(bd.px-30,bd.py-30,60,60)&&bOpen(k)){const cs=canSend(k);padDraw(bd.px,bd.py,cs?'#f08a4b':'#b9c4d2',cs?(boardProg[k]||0):0,'idle');txt('Send',bd.px,bd.py,11,'#fff',800);}
     add(bd.y+bd.h,()=>drawBoard(b));}
-  decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorLumiere();pavilion();decorShuttle();
+  decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorLumiere();pavilion();decorEye();decorShuttle();
   rooms.forEach(r=>{if(roomOpen(r)&&visible(r.d.x0,r.d.ty-20,r.d.x1-r.d.x0,250))roomFurniture(r);});
   for(const a of actors){if(!visible(a.x-24,a.y-56,48,66))continue;add(a.y,()=>drawActor(a));}
   add(P.y,()=>person(P.x,P.y,{body:'#24396b',cap:'#ff7f50',pat:'stars',skin:SKINS[0],mov:P.mov,ph:P.ph,dir:P.dir,seed:1,badge:'#ffd54a'}));
@@ -2412,7 +2511,7 @@ function unlock(u){
   S.owned[u.id]=true;delete S.paid[u.id];calcMods();applyDefs();if(u.id==='kfellow'){const r=rooms.find(r=>r.d.id==='kspine');if(r&&r.staffA)r.staffA.kind='fel';}unlockLog.push([u.id,Math.round(gameT)]);
   ensureStaff(false);ensureTeams(false);ensureSpots();
   toast(u.name,u.d);sfx('unlock');confetti();save();
-  if(nOwned()>=TOTAL_UPG)later(()=>{confetti();toast('Lumière complete!','The eye center comes in the next update.');},3.3);
+  if(nOwned()>=TOTAL_UPG)later(()=>{confetti();toast('Clearview complete!','The fetal surgery center comes in a later update.');},3.3);
   PADS=padSpots();updateHud();
 }
 
@@ -2430,19 +2529,19 @@ function pickTarget(){
   for(const k in BLD)if(!canSend(k)||has(BLD[k].boardBy))sendSince[k]=null;
   for(const [u,p] of PADS){if(u.opt)continue;const left=u.cost-(S.paid[u.id]||0);if(S.money>=left){cand(p[0],p[1],D(p[0],p[1])-220,'Unlock '+u.name+' ('+fmt(left)+')');break;}}
   if(jobs.meeting)cand(jobs.meeting.x,jobs.meeting.y,D(jobs.meeting.x,jobs.meeting.y)-120,'Meeting request: stand on the purple pad');
-  if(jobs.teach&&pz0!=='l')cand(jobs.teach.x,jobs.teach.y,D(jobs.teach.x,jobs.teach.y)-100,'Teaching time: give the lecture');
+  if(jobs.teach&&pz0==='m')cand(jobs.teach.x,jobs.teach.y,D(jobs.teach.x,jobs.teach.y)-100,'Teaching time: give the lecture');
   if(!MOD.auto){for(const r of rooms){if(r.cash>0){const x=r.d.cx+46,y=r.d.ty+16;cand(x,y,D(x,y)+20,'Walk over the cash to scoop it up');}}}
   if(best){const tz=zoneOf(best.x,best.y),pz=zoneOf(P.x,P.y);if(tz!==pz){const lc=best.txt.charAt(0).toLowerCase()+best.txt.slice(1);
       if(pz==='s'||(tz==='s'&&pz==='m'))return {x:(pz==='s'?EL_S:EL_A)[0],y:(pz==='s'?EL_S:EL_A)[1],txt:'Take the elevator: '+lc};
-      const v=pz==='l'?VAN_L:VAN_M;return {x:v[0],y:v[1],txt:'Take the shuttle: '+lc};}return best;}
+      const v=VAN_STOP[pz]||VAN_M;if(window.RTB)window.RTB._dest=tz;return {x:v[0],y:v[1],txt:'Take the shuttle: '+lc};}return best;}
   const k=playerBld();
   const u=nextUpgrades()[0];
   if(u){const left=u.cost-(S.paid[u.id]||0);return {x:null,txt:'Cases running… next: '+u.name+' at '+fmt(left)};}
-  return {x:null,txt:'All caught up! The eye center comes in the next update.'};
+  return {x:null,txt:'All caught up! The fetal surgery center comes in a later update.'};
 }
 
 // ================= MAIN LOOP =================
-let boardProg={},spawnT={c:1,h:1,a:1,k:1,t:1,l:1},saveT=0,beepT=0,qEmpty=0,unlockLog=[],boardT={c:0,h:0,a:0,k:0,t:0,l:0},histT=0;
+let boardProg={},spawnT={c:1,h:1,a:1,k:1,t:1,l:1,e:1},saveT=0,beepT=0,qEmpty=0,unlockLog=[],boardT={c:0,h:0,a:0,k:0,t:0,l:0,e:0},histT=0;
 function update(dt){
   gameT+=dt;S.time+=dt;
   for(let i=timers.length-1;i>=0;i--)if(timers[i].t<=gameT){const f=timers[i].f;timers.splice(i,1);f();}
@@ -2473,6 +2572,7 @@ function update(dt){
   if(has('pain')){painT-=dt;if(painT<=0){painT=4+Math.random()*2;const rf=has('rfa')&&Math.random()<0.45;giveCash(KX+560,Y_H+990,null,{amt:Math.round((rf?9:4)*unitNow()),u:{b:rf?7:3,t:rf?2:1},flat:rf?'RF ablation':'Epidural steroid injection',happy:false});}}
   pianoTick(dt);harpTick(dt);
   if(has('lspa')){spaT-=dt;if(spaT<=0){spaT=4+Math.random()*2.5;const iv=has('lhydra')&&Math.random()<0.4,k=Math.floor(Math.random()*3);const n=iv?'IV hydration drip':['Botox','Filler','Laser facial'][k];giveCash(LX+560,990,null,{amt:Math.round((iv?5:[3,4,3][k])*unitNow()),u:{b:iv?4:3,t:1},flat:n,happy:false});}}
+  if(has('eoptical')){optT-=dt;if(optT<=0){optT=5+Math.random()*2.5;const k=Math.floor(Math.random()*3);giveCash(EX+560,990,null,{amt:Math.round([3,4,2][k]*unitNow()),u:{b:[3,3,2][k],t:[0,1,0][k]},flat:['New glasses','Progressive lenses','Sunglasses'][k],happy:false});}}
   vanTick(dt);
   if(has('stipend')){const v=recentIncome()/60*0.08*dt;S.money+=v;S.earned+=v;}
   updateUnlocks(dt);
@@ -2488,7 +2588,7 @@ function frame(dtReal){
   while(dt>0){const s=Math.min(dt,0.04);update(s);dt-=s;}
   const w=VW/SC,h=VH/SC;
   let tx=P.x-w/2,ty=P.y-h*0.5;
-  const su=inSuite(P.x,P.y),lu=inLum(P.x,P.y),minX=lu?LX-80:su?CSX-40:-60,maxXc=(lu?PX+PW+80:su?CSX+760:maxX())-w,minY=-180,maxYc=(lu?LH+70:maxY()+70)-h;
+  const su=inSuite(P.x,P.y),lu=inLum(P.x,P.y),eu=inEye(P.x,P.y),minX=eu?EX-80:lu?LX-80:su?CSX-40:-60,maxXc=(eu?EX+880:lu?PX+PW+80:su?CSX+760:maxX())-w,minY=-180,maxYc=(eu?EH+70:lu?LH+70:maxY()+70)-h;
   tx=maxXc<minX?(minX+maxXc)/2:Math.max(minX,Math.min(maxXc,tx));ty=Math.max(minY,Math.min(maxYc,ty));
   const k=1-Math.exp(-dtReal*8);camX+=(tx-camX)*k;camY+=(ty-camY)*k;
   if(Math.abs(tx-camX)>900||Math.abs(ty-camY)>900){camX=tx;camY=ty;}
@@ -2504,10 +2604,10 @@ function loop(now){const d=(now-last)/1000;last=now;try{frame(d);}catch(e){conso
 
 // ================= START / MENU =================
 function startGame(){
-  makeRooms();actors=[];queues={c:[],h:[],a:[],k:[],t:[],l:[]};spots=[];preQ={c:[],h:[],a:[],k:[],t:[],l:[]};applyDefs();jobs={meeting:null,teach:null};
+  makeRooms();actors=[];queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[]};spots=[];preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[]};applyDefs();jobs={meeting:null,teach:null};
   {const nb=['t','k','a','h','c'].find(bOpen);if(nb==='c'){P.x=265;P.y=120;}else{P.x=BLD[nb].x0+436;P.y=BLD[nb].y0+146;}}
   // reopening the game: pick up where you were standing (Lumière, the C-suite or the main campus)
-  if(S.started&&Array.isArray(S.pos)){const [x,y]=S.pos,z=zoneOf(x,y);if(isFinite(x)&&isFinite(y)&&(z==='m'||(z==='l'&&has('lumiere'))||(z==='s'&&has('csuite')))){P.x=x;P.y=y;}}
+  if(S.started&&Array.isArray(S.pos)){const [x,y]=S.pos,z=zoneOf(x,y);if(isFinite(x)&&isFinite(y)&&(z==='m'||(z==='l'&&has('lumiere'))||(z==='e'&&has('eyecenter'))||(z==='s'&&has('csuite')))){P.x=x;P.y=y;}}
   calcMods(); // start at the OR board of the newest building
   ensureStaff(true);ensureTeams(true);ensureSpots();
   spawnSurgeon('c');for(const k in spawnT)spawnT[k]=1.2;
