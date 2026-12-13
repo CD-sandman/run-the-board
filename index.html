@@ -285,7 +285,7 @@ const UPG=[
  U('picu','PICU',500000,'room','k','8 beds: scoliosis and heart patients recover there on their own.',[KX+340,Y_A+1262]),
  U('kwork','Anesthesia workroom',515000,'room','k','A Pyxis, airway carts and an anesthesia tech: quicker turnovers in the children\'s hospital.',[KX+561,Y_A+567]),
  U('kcard','Peds cardiac OR',530000,'room','k','Congenital heart surgery. A peds cardiac attending and a fellow arrive.',doorPos('kcard')),
- U('nicu','NICU',550000,'room','k','8 incubators. Now and then a CRNA does a bedside PDA ligation; an attending must be present.',[KX+340,Y_A+1050]),
+ U('nicu','NICU',550000,'room','k','8 incubators. A float CRNA joins: helps in the workroom and does bedside PDA ligations in the NICU, with an attending present.',[KX+340,Y_A+1050]),
  U('kcath','Peds cath lab',570000,'room','k','Peds cardiac caths, with an AA. The peds cardiac attending covers it.',doorPos('kcath')),
  U('kfellow','Peds anesthesia fellowship',600000,'staff','k','Peds fellows join: children\'s cases run 10% faster, and a fellow takes the spine room.'),
 ];
@@ -716,7 +716,7 @@ function roomTick(r,dt){
       S.cases++;r.pat=null;r.st='turnover';r.t=0;r.dur=MOD.turnover;r.flight=false;r.emerg=false;
       break;}
     case 'turnover':{
-      r.t+=dt*(r.techOn?1.4:1);
+      r.t+=dt*(r.techOn?1.4:1)*(r.d.b==='k'&&floatIdle()?1.15:1);
       if(r.t>=r.dur){
         if(s&&r.list.length){r.st='incoming';bringPatient(r);}
         else{r.st='open';if(s){s.st='leaving';const e=BLD[r.d.b].exit;goTo(s,e[0],e[1],a=>kill(a),45);}r.surg=null;}
@@ -755,11 +755,14 @@ function childLifeTick(dt){
   if(a.path.length)return;a.stay-=dt;if(a.stay>0)return;
   a.at=1-a.at;a.stay=a.at?18:28;const p=CL_SPOTS[a.at];goTo(a,p[0],p[1],null,40);
 }
-const NICU_HOME=[KX+545,Y_A+1110];
+// the float CRNA (arrives with the NICU): helps in the workroom, walks to the NICU when a PDA ligation is paged
+const floatHome=()=>has('kwork')?[KX+590,Y_A+770]:[KX+340,Y_A+1110];
+const floatIdle=()=>actors.some(x=>x.type==='nicucrna'&&!x.spot&&!x.path.length&&has('kwork'));
 function nicuCrnaTick(){
-  if(!has('nicu'))return;let a=actors.find(x=>x.type==='nicucrna');
-  if(!a)a=actor('nicucrna',NICU_HOME[0],NICU_HOME[1],{speed:130,skin:rskin(),spot:null});
-  if(a.spot&&!(a.spot.st==='need'||a.spot.st==='labor')){a.spot=null;goTo(a,NICU_HOME[0],NICU_HOME[1],null,20);}
+  if(!has('nicu'))return;let a=actors.find(x=>x.type==='nicucrna');const H=floatHome();
+  if(!a){a=actor('nicucrna',H[0],H[1],{speed:130,skin:rskin(),spot:null});}
+  if(a.spot&&!(a.spot.st==='need'||a.spot.st==='labor')){a.spot=null;goTo(a,H[0],H[1],null,30);}
+  else if(!a.spot&&!a.path.length&&Math.hypot(a.x-H[0],a.y-H[1])>6)goTo(a,H[0],H[1],null,30);
   if(!a.spot){const s=spots.find(q=>q.k==='nicu'&&(q.st==='need'||q.st==='labor'));if(s){a.spot=s;goTo(a,s.x+28,s.y+8,null,20);}}
 }
 function ensureSpots(){
@@ -990,7 +993,7 @@ function coverageHTML(){
   else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. Ratio '+(mine.some(r=>r.d.staff==='res'||r.d.staff==='fel')?mine.length+':2 max':mine.length+' of 4')+'.':'Not covering any room. Step in anywhere to help!']);
   for(const t in TEAMS){const T=TEAMS[t];const rs=teamRooms(t).filter(r=>bOpen(r.d.b));if(!rs.length&&!(T.resus&&has('resus')))continue;
     const n=actors.filter(a=>a.type==='md'&&a.team===t).length;
-    const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay (resident)');if(T.nicu&&has('nicu'))extra.push('NICU bedside cases (CRNA)');
+    const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay (resident)');if(T.nicu&&has('nicu'))extra.push('NICU bedside cases (float CRNA)');
     if(T.req&&!has(T.req)){rows.push([T.lab+' (not hired yet)','Until then you cover: '+rs.map(roomLine).join(', ')]);continue;}
     const tr0=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr0+(T.nicu&&has('nicu')?1:0),tr=tr0+(T.labor==='a'&&has('aepi')?1:0)+(T.resus&&has('resus')?1:0);
     rows.push([T.lab+(n>1?'s ×'+n:''),rs.map(roomLine).concat(extra).join(', ')+'. '+(tr?tr+' trainee'+(tr>1?'s':''):'')+(tr&&cr?' + ':'')+(cr?cr+' CRNA/AA':'')+' → '+n+' attending'+(n>1?'s':'')+'.']);}
@@ -1699,7 +1702,7 @@ function draw(){
   DL.sort((a,b)=>a.y-b.y);for(const d of DL)d.f();DL=[];
   rooms.forEach(r=>{if(roomOpen(r)&&r.d.kind!=='endo'&&r.d.kind!=='cathlab'&&visible(r.d.x0,r.d.ty,150,240))lights(r);});
   helicopter();
-  for(const a of actors){const L=a.type==='md'||a.type==='board'||a.type==='preop'?a.lab:a.type==='epires'||a.type==='resusres'?'Resident':a.type==='nicucrna'?'CRNA':a.type==='clife'?'Child life':a.type==='fetch'||a.type==='ems'?(a.hidden?null:a.lab):a.type==='staff'?STAFF_LABEL[a.kind]:a.type==='tech'?'Anesthesia tech':a.type==='evs'?'EVS':null;
+  for(const a of actors){const L=a.type==='md'||a.type==='board'||a.type==='preop'?a.lab:a.type==='epires'||a.type==='resusres'?'Resident':a.type==='nicucrna'?'Float CRNA':a.type==='clife'?'Child life':a.type==='fetch'||a.type==='ems'?(a.hidden?null:a.lab):a.type==='staff'?STAFF_LABEL[a.kind]:a.type==='tech'?'Anesthesia tech':a.type==='evs'?'EVS':null;
     if(!L||!visible(a.x-60,a.y-10,120,30))continue;ctx.font='800 8.5px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
     ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(L,a.x,a.y+10);ctx.fillStyle='#1e3a5f';ctx.fillText(L,a.x,a.y+10);}
 
