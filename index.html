@@ -508,6 +508,11 @@ const OPT=[
  Object.assign(U('p2b','Second hospital partner',450000,'staff','h','A second partner shares the community hospital rooms and post-op checks.',[CSX+556,CSY+512]),{opt:true}),
  Object.assign(U('acadp','Academic partner',650000,'staff','a','A partner who helps with academic post-op checks.',[CSX+652,CSY+512]),{opt:true}),
 ];
+// Realistic dollars (Dec 2026 rebalance): one billing unit no longer grows 2% per upgrade owned, so every price is divided by the
+// growth it used to have at its place in the list. Unlock pacing stays the same; the dollar amounts become believable.
+const niceCost=v=>{if(v<1000)return Math.round(v/10)*10;const q=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/q)*q;};
+UPG.forEach((u,i)=>{u.cost0=u.cost;u.cost=niceCost(u.cost/Math.pow(1.02,i));});
+{const ri=UPG.findIndex(u=>u.id==='recruit')+1;OPT.forEach(u=>{u.cost0=u.cost;u.cost=niceCost(u.cost/Math.pow(1.02,ri));});}
 const CS_IDS=new Set(['billteam','recruit','mips','stipend','p2b','acadp','roof','rpayer','rexcl','rmalp','rdash']);
 const inSuite=(x,y)=>x>CSX-150&&x<LX-200,inLum=(x,y)=>x>=LX-200&&x<EX-300,inEye=(x,y)=>x>=EX-300;
 const L_IDS=new Set(UPG.filter(u=>u.b==='l'||u.b==='e').map(u=>u.id));
@@ -859,6 +864,9 @@ function load(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.o
 let noSave=false;
 function save(){if(noSave)return;if(S.started){S.pos=[Math.round(P.x),Math.round(P.y)];S.posV=2;}try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 S=load();
+// convert a save from before the rebalance: money and part-payments keep the same buying power
+if(S.econ!==2){const f=Math.pow(1.02,Object.keys(S.owned).filter(k=>UPG.some(u=>u.id===k)).length);S.money/=f;S.earned/=f;
+  for(const id in S.paid){const u=UPG.find(x=>x.id===id)||OPT.find(x=>x.id===id);if(u)S.paid[id]*=u.cost/u.cost0;else delete S.paid[id];}S.econ=2;}
 const has=id=>!!(S&&S.owned[id]);
 const signed=id=>has(id)&&!!(S.signed&&S.signed[id]);
 const pendingDeal=()=>ROOFC.find(id=>has(id)&&!signed(id));
@@ -876,7 +884,7 @@ function calcMods(){
   for(const k in IPODS)m.beds[k]=has(IPODS[k].lock)?IPODS[k].nb:0;if(has('icutower'))m.beds.icu=0;
   m.prep=has('preop')?0.15:0.8;m.patSpeed=has('preop')?165:115;
   m.moodDrain=(has('preanes')?0.55:1)*(signed('rdash')?0.75:1);
-  m.unit=22*Math.pow(1.02,nOwned())*(has('payer')?1.25:1)*(has('billteam')?1.05:1)*(has('mips')?1.05:1)*(signed('rpayer')?1.08:1);
+  m.unit=22*(has('payer')?1.25:1)*(has('billteam')?1.05:1)*(has('mips')?1.05:1)*(signed('rpayer')?1.08:1);
   m.qBonus=(has('desk')?1:0)+(has('parking')?1:0)+(has('grand')?1:0);
   m.helper=has('sim')?1.35:1;
   m.auto=has('billing');

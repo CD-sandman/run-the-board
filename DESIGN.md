@@ -334,3 +334,9 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
   - Call rooms speed up C-sections here as well as trauma.
 - OB procedure room: cerclage and version pads that wait for you. Hemorrhage page: a pink PPH pad in birthing or recovery. The attending handles both automatically.
 - Test: tools/fullw.js (181→201, about 140 game-seconds per upgrade, 0 rescues).
+
+## Realistic dollars rebalance (Dec 14, 2026)
+- The owner pointed out that late-game pay had become absurd: an intubation paid about $7,000. The cause was a hidden 2%-per-owned-upgrade growth in the billing unit (22 × 1.02^n, about 50 times by 200 upgrades).
+- Now one unit is $22 (about the Medicare anesthesia conversion factor), raised only by payer, billing team, MIPS and payer renegotiation, to about $33 at most. Every upgrade price is divided by 1.02^(its index) and rounded to two significant figures (`cost0` keeps the original). Optional hires use the recruiting office's index.
+- Pacing is unchanged: the fetal center runs about 200 game-seconds per upgrade, the women's center about 140. Late buildings cost about $250–300K. An ICU intubation pays about $130; big cases pay a few thousand.
+- Saves without `econ:2` are converted on load: money and earnings are divided by 1.02^(upgrades owned), and part-payments keep the same fraction of the new price.
