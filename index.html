@@ -881,7 +881,7 @@ function ensureTeams(instant){
   for(const [u,b] of [['kwork','k'],['twork','t'],['awork','a']])if(has(u)&&!actors.some(a=>a.type==='tech'&&a.b===b)){const h=TECH_HOME[b];actor('tech',h[0]+30,h[1]-20,{speed:140,skin:rskin(),busy:false,b});}
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
-function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx-34,r.d.ty+204];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
+function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx,r.d.ty+212];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
 function spotPad(s){return s.k==='tblock'?[s.x,s.y+52]:s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
 function updateDirectors(){
   for(const a of actors){
@@ -1542,7 +1542,7 @@ function drawRoomFloor(r){
   }
   const lit=r.st==='case'||r.st==='closing';
   if(lit&&d.kind!=='endo'&&d.kind!=='cathlab'){const g=ctx.createRadialGradient(d.cx,ty+115,4,d.cx,ty+115,70);g.addColorStop(0,'rgba(255,246,200,.55)');g.addColorStop(1,'rgba(255,246,200,0)');ctx.fillStyle=g;ctx.fillRect(d.cx-75,ty+40,150,150);}
-  if(d.b==='e'&&d.row===0)txt(d.name,d.cx,ty+262,11,'rgba(12,74,110,.7)',800);else txt(d.name,d.cx,ty+204,13,'rgba(40,90,85,.55)',800);
+  if(d.b==='e'&&d.row===0)txt(d.name,d.cx,ty+282,11,'rgba(12,74,110,.7)',800);else txt(d.name,d.cx,ty+204,13,'rgba(40,90,85,.55)',800);
   shadow(d.cx+48,ty+198,18,5);fillRR(d.cx+30,ty+180,36,18,4,'#9fb0c4');fillRR(d.cx+31,ty+179,34,15,4,'#4f8fd8');
   ctx.strokeStyle='#e8eef5';ctx.lineWidth=1.3;for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(d.cx+36+i*7,ty+182);ctx.lineTo(d.cx+38+i*7,ty+191);ctx.stroke();}
   shadow(d.cx,ty+156,22,6);
@@ -1576,8 +1576,8 @@ function drawRoomFloor(r){
   }
   if(playerPad(r)&&bOpen(d.b)){
     const need=r.st==='ready'||r.st==='closing';
-    padDraw(d.cx,ty+32,need?(r.st==='ready'?'#4f8ff0':'#2fbf71'):'#b9c4d2',need?r.prog:0,r.st==='ready'?(d.peds?'mask':'sleep'):r.st==='closing'?'wake':'idle');
-  }else if((r.st==='ready'||r.st==='closing')&&r.prog>0){ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(d.cx,ty+32,16,-Math.PI/2,-Math.PI/2+r.prog*6.2832);ctx.stroke();}
+    const mp=mdPad(r);padDraw(mp[0],mp[1],need?(r.st==='ready'?'#4f8ff0':'#2fbf71'):'#b9c4d2',need?r.prog:0,r.st==='ready'?(d.peds?'mask':'sleep'):r.st==='closing'?'wake':'idle');
+  }else if((r.st==='ready'||r.st==='closing')&&r.prog>0){const mp=mdPad(r);ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(mp[0],mp[1],16,-Math.PI/2,-Math.PI/2+r.prog*6.2832);ctx.stroke();}
 }
 
 function ionmCart(x,y,on){shadow(x,y+10,12,4);fillRR(x-12,y-4,24,14,3,'#c8d2de');fillRR(x-11,y-5,22,11,3,'#eef2f7');fillRR(x-10,y-17,20,12,2,'#1b2230');fillRR(x-12,y-6,24,2,1,'#8b99ad');
