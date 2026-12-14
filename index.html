@@ -487,10 +487,10 @@ const UPG=[
  U('women',"Women's Hospital",9700000,'bldg','w','A tall women\'s hospital right under the fetal center, joined by a hallway. Gyn surgery opens first; labor, C-sections and fertility follow.',[KX+680,FY+568]),
  U('wretr','Fertility & IVF',9860000,'room','w','Egg retrievals: quick propofol sedations, back to back.',[WX+82,WY+403]),
  U('wpreop',"Women's pre-op nurse",10020000,'staff','w',"Clears women's center patients in pre-op for you."),
- U('wembryo','Embryology lab',10180000,'room','w','Incubators and microscopes across the corridor from egg retrieval: egg retrievals pay 30% more.',[WX+496,WY+445]),
+ U('wembryo','Embryology lab',10180000,'room','w','Incubators and microscopes across the corridor from egg retrieval: egg retrievals pay 30% more.',[WX+496,WY+513]),
  U('wgyn2','Second gyn OR',10340000,'room','w','More hysteroscopies, D&Cs and laparoscopies.',[WX+386,WY+403]),
  U('wrecov','Recliner recovery',10500000,'staff','w',"Women's recovery grows from 4 to 8 recliners."),
- U('wtransfer','Embryo transfer rooms',10660000,'room','w','Calm, dim rooms. No anesthesia needed: steady income.',[WX+496,WY+597]),
+ U('wtransfer','Embryo transfer rooms',10660000,'room','w','Calm, dim rooms. No anesthesia needed: steady income.',[WX+496,WY+665]),
  U('wattend',"Women's anesthesia attending",10820000,'staff','w',"Directs the women's center rooms and does the OB procedures and hemorrhage calls."),
  U('wbirth','Labor & delivery',10980000,'room','w','L&D moves here: labor rooms 1–5 with epidurals, C-section room 1, OB triage and its own 24/7 entrance. The old academic L&D empties for a renovation.',[WX+420,WY+1775]),
  U('wresus','Trauma resus expansion',11140000,'room','a','Renovate the old academic L&D into resus bays 3 and 4, right beside the trauma bay.',[340,Y_A+1540]),
@@ -505,7 +505,7 @@ const UPG=[
  U('wbridge','Maternal-fetal medicine team',12100000,'staff','w','MFM specialists shared with the fetal center next door: fetal and accreta cases pay 10% more.'),
  U('wordir',"Women's center OR director",12260000,'staff','w',"Runs the women's center board for you."),
  U('wlact','Lactation & postpartum',12420000,'bldg','w','A private lactation and postpartum suite: women\'s recovery is 30% shorter.',[WX+120,WY+2205]),
- U('wpharm','Boutique pharmacy',12580000,'bldg','w','A little shop off the lobby for prenatal vitamins and fertility meds: a small steady income.',[WX+496,WY+870]),
+ U('wpharm','Boutique pharmacy',12580000,'bldg','w','A little shop off the lobby for prenatal vitamins and fertility meds: a small steady income.',[WX+496,WY+938]),
  U('wgarden','Green atrium seating',12740000,'bldg','w','Benches and a café cart in the green atrium: women\'s hospital surgeons get grumpy half as fast.',[WX+496,WY+1300]),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
@@ -768,11 +768,10 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
 // and the fertility clinic + a long green atrium on the east. Labor floor and the L&D arrivals lobby at the south end.
 // Central blood bank: a small building below the academic center by the helipad.
 (function(){const X=WX,Y=WY,R=WX+WW,B=WY+WDH,C=456,S0=468,S1=524,E0=536;
-  hwall(X,R,Y,[[X+652,X+708,'women']]);vwall(X,Y+12,B,[[Y+180,Y+240,'women'],[Y+2480,Y+2540,'wbirth']]);vwall(R-12,Y+12,B,[[Y+713,Y+773,'wretr']]);hwall(X,R,B-12);
-  hwall(X+12,R-12,Y+363,[[X+12,X+S1]]);
+  hwall(X,R,Y,[[X+652,X+708,'women']]);vwall(X,Y+12,B,[[Y+180,Y+240,'women'],[Y+2480,Y+2540,'wbirth']]);vwall(R-12,Y+12,B,[[Y+781,Y+841,'wretr']]);hwall(X,R,B-12);
   vwall(X+C,Y+431,B-12,[[Y+690,Y+736],[Y+1000,Y+1046],[Y+1310,Y+1356],[Y+1752,Y+1798],[Y+1952,Y+1998],[Y+2182,Y+2228],[Y+2430,Y+2530]]);
-  vwall(X+S1,Y+375,B-12,[[Y+415,Y+475,'wembryo'],[Y+567,Y+627,'wtransfer'],[Y+710,Y+770,'wretr'],[Y+840,Y+900,'wpharm'],[Y+980,Y+1040],[Y+1300,Y+1360],[Y+1760,Y+1820],[Y+2300,Y+2360]]);
-  hwall(X+E0,R-12,Y+515);hwall(X+E0,R-12,Y+667);hwall(X+E0,R-12,Y+807);hwall(X+E0,R-12,Y+937);hwall(X+E0,R-12,Y+1067,[[X+590,X+654]]);
+  vwall(X+S1,Y+431,B-12,[[Y+483,Y+543,'wembryo'],[Y+635,Y+695,'wtransfer'],[Y+778,Y+838,'wretr'],[Y+908,Y+968,'wpharm'],[Y+1048,Y+1108],[Y+1300,Y+1360],[Y+1760,Y+1820],[Y+2300,Y+2360]]);
+  hwall(X+S1,R-12,Y+431);hwall(X+E0,R-12,Y+583);hwall(X+E0,R-12,Y+735);hwall(X+E0,R-12,Y+875);hwall(X+E0,R-12,Y+1005);hwall(X+E0,R-12,Y+1135,[[X+590,X+654]]);
   const cx3=[X+82,X+234,X+386];
   hwall(X+12,X+C,Y+431,[[cx3[0]-30,cx3[0]+30,'wretr'],[cx3[1]-30,cx3[1]+30,'women'],[cx3[2]-30,cx3[2]+30,'wgyn2']]);
   vwall(X+152,Y+443,Y+673);vwall(X+304,Y+443,Y+673);hwall(X+12,X+C,Y+673);
@@ -787,15 +786,15 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
   const A=(id,x,y,w,h,o)=>area(id,X+x,Y+y,w,h,Object.assign({lock:'women'},o||{}));
   
   A('w_lobby',12,12,696,351,{floor:'lobby',b:'w'});
-  A('w_h1',12,375,444,56,{floor:'hall'});A('w_h2',12,685,444,56,{floor:'hall'});A('w_pacu',12,753,444,230,{floor:'pacu'});A('w_h3',12,995,444,56,{floor:'hall'});A('w_h4',12,1305,444,56,{floor:'hall'});
+  A('w_h1',12,375,696,56,{floor:'hall'});A('w_h2',12,685,444,56,{floor:'hall'});A('w_pacu',12,753,444,230,{floor:'pacu'});A('w_h3',12,995,444,56,{floor:'hall'});A('w_h4',12,1305,444,56,{floor:'hall'});
   A('w_work',316,1373,140,230,{floor:'office'});
   A('w_laborA',12,1615,444,120,{floor:'ld',lock:'wbirth'});A('w_ldhall',12,1747,444,56,{floor:'hall'});A('w_laborB',12,1815,444,120,{floor:'ld',lock:'wlabor'});
   A('w_h6',12,1947,444,56,{floor:'hall'});A('w_birth',12,2015,216,150,{floor:'ld',lock:'wbirth'});A('w_obproc',240,2015,216,150,{floor:'ld',lock:'wobproc'});
   A('w_h7',12,2177,444,56,{floor:'hall'});A('w_lact',12,2245,216,150,{floor:'carpet',lock:'wlact'});A('w_triage',240,2245,216,150,{floor:'resus',lock:'wbirth'});
   A('w_arrive',12,2407,444,205,{floor:'ld',lock:'wbirth'});
-  A('w_spine',S0,375,56,2237,{floor:'hall'});
-  A('w_embryo',E0,375,172,140,{floor:'office',lock:'wembryo'});A('w_trans',E0,527,172,140,{floor:'office',lock:'wtransfer'});A('w_fwait',E0,679,172,128,{floor:'carpet',lock:'wretr'});
-  A('w_pharm',E0,819,172,118,{floor:'office',lock:'wpharm'});A('w_family',E0,949,172,118,{floor:'carpet'});A('w_atrium',E0,1079,172,1533,{floor:'garden'});
+  A('w_spine',S0,443,56,2169,{floor:'hall'});
+  A('w_embryo',E0,443,172,140,{floor:'office',lock:'wembryo'});A('w_trans',E0,595,172,140,{floor:'office',lock:'wtransfer'});A('w_fwait',E0,747,172,128,{floor:'carpet',lock:'wretr'});
+  A('w_pharm',E0,887,172,118,{floor:'office',lock:'wpharm'});A('w_family',E0,1017,172,118,{floor:'carpet'});A('w_atrium',E0,1147,172,1465,{floor:'garden'});
   const rows=[[443,['wretr','wgyn1','wgyn2']],[1063,['wcsec','wcsec2','wcsec3']]];
   rows.forEach(([ty,ids])=>ids.forEach((id,i)=>{const d=ROOMDEFS.find(q=>q.id===id);area(id,X+12+i*152,Y+ty,140,230,{room:d,floor:'or'});}));
   area('waccr',X+12,Y+1373,292,230,{room:ROOMDEFS.find(q=>q.id==='waccr'),floor:'or'});
@@ -803,8 +802,8 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
   const P=(a,b,ax,ay,bx,by,l)=>portal(a,b,X+ax,Y+ay,X+bx,Y+by,l);
   portal('f_link','w_lobby',X+680,Y-30,X+680,Y+40,'women');
   P('w_front','w_lobby',-20,210,40,210,'women');
-  P('w_lobby','w_h1',90,340,90,400);P('w_lobby','w_h1',330,340,330,400);P('w_lobby','w_spine',496,340,496,400);
-  [['w_h1',403],['w_h2',713],['w_h3',1023],['w_h4',1333],['w_ldhall',1775],['w_h6',1975],['w_h7',2205],['w_arrive',2480]].forEach(([h,y])=>P(h,'w_spine',436,y,496,y));
+  P('w_lobby','w_h1',90,340,90,400);P('w_lobby','w_h1',330,340,330,400);P('w_lobby','w_h1',600,340,600,400);P('w_h1','w_spine',496,415,496,470);
+  [['w_h2',713],['w_h3',1023],['w_h4',1333],['w_ldhall',1775],['w_h6',1975],['w_h7',2205],['w_arrive',2480]].forEach(([h,y])=>P(h,'w_spine',436,y,496,y));
   rows.forEach(([ty,ids])=>ids.forEach((id,i)=>{const cx=82+i*152;P(ty<700?'w_h1':'w_h3',id,cx,ty-28,cx,ty+30,ROOMDEFS.find(q=>q.id===id).unlock);}));
   P('w_h2','w_pacu',230,730,230,790);P('w_pacu','w_h3',230,960,230,1020);
   P('w_h4','waccr',158,1335,158,1400,'waccreta');P('w_h4','w_work',386,1335,386,1400);
@@ -812,7 +811,7 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
   P('w_h6','w_birth',120,1990,120,2050,'wbirth');P('w_h6','w_obproc',348,1990,348,2050,'wobproc');
   P('w_h7','w_lact',120,2220,120,2280,'wlact');P('w_h7','w_triage',348,2220,348,2280,'wbirth');P('w_triage','w_arrive',348,2380,348,2440,'wbirth');
   P('w_ldfront','w_arrive',-20,2510,40,2510,'wbirth');
-  P('w_spine','w_embryo',510,445,560,445,'wembryo');P('w_spine','w_trans',510,597,560,597,'wtransfer');P('w_spine','w_fwait',510,740,560,740,'wretr');P('w_spine','w_pharm',510,870,560,870,'wpharm');P('w_spine','w_family',510,1010,560,1010);P('w_family','w_atrium',622,1050,622,1100);
+  P('w_spine','w_embryo',510,513,560,513,'wembryo');P('w_spine','w_trans',510,665,560,665,'wtransfer');P('w_spine','w_fwait',510,808,560,808,'wretr');P('w_spine','w_pharm',510,938,560,938,'wpharm');P('w_spine','w_family',510,1078,560,1078);P('w_family','w_atrium',622,1118,622,1168);
   P('w_spine','w_atrium',510,1330,560,1330);P('w_spine','w_atrium',510,1790,560,1790);P('w_spine','w_atrium',510,2330,560,2330);
   // central blood bank below the academic center
   hwall(258,422,Y_A+AH+208,[[310,370,'wbank']]);vwall(258,Y_A+AH+220,Y_A+AH+342);vwall(410,Y_A+AH+220,Y_A+AH+342);hwall(258,422,Y_A+AH+330);
@@ -1369,8 +1368,8 @@ function womenTick(dt){
     else{let done=false;if(onPad(wpage.x,wpage.y)&&(P.spd||0)<90){wpage.prog+=dt/1.2;if(wpage.prog>=1)done=true;}else wpage.prog=Math.max(0,wpage.prog-dt);
       if(!done&&has('wattend')){wpage.auto+=dt;if(wpage.auto>=10)done=true;}
       if(done){giveCash(wpage.x,wpage.y-60,null,{amt:Math.round(8*unitNow()),u:{b:8,t:0},flat:'hemorrhage controlled',happy:false});wpage=null;wpageT=60+Math.random()*40;}}}
-  if(has('wtransfer')){wtrT-=dt;if(wtrT<=0){wtrT=6+Math.random()*3;giveCash(WX+622,WY+597,null,{amt:Math.round(3*unitNow()),u:{b:3,t:0},flat:'embryo transfer',happy:false});}}
-  if(has('wpharm')){wphT-=dt;if(wphT<=0){wphT=9+Math.random()*4;giveCash(WX+622,WY+878,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'pharmacy',happy:false});}}
+  if(has('wtransfer')){wtrT-=dt;if(wtrT<=0){wtrT=6+Math.random()*3;giveCash(WX+622,WY+665,null,{amt:Math.round(3*unitNow()),u:{b:3,t:0},flat:'embryo transfer',happy:false});}}
+  if(has('wpharm')){wphT-=dt;if(wphT<=0){wphT=9+Math.random()*4;giveCash(WX+622,WY+946,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'pharmacy',happy:false});}}
 }
 // ---- Critical Care Tower: steady bed income, admissions, bedside procedures, airway pager ----
 let iprocs=[],ipage=null,ipageT=30,iadmT={},ibedAcc=0,ibedT=0;
@@ -2780,8 +2779,8 @@ function decorWomen(){
   add(Y+232,()=>{fillRR(AMB_TURN-18,Y+190,28,48,7,'#f8fafc');fillRR(AMB_TURN-15,Y+198,22,12,4,'#93c5fd');circ(AMB_TURN-16,Y+232,3.5,'#334155');circ(AMB_TURN+8,Y+232,3.5,'#334155');});
   // L&D entrance (west, south end) and the fertility door (east) with a little parking
   if(has('wbirth'))add(Y+2550,()=>{ctx.fillStyle='rgba(225,29,72,.28)';ctx.fillRect(X-40,Y+2470,40,80);fillRR(X-42,Y+2468,4,84,2,'#9f1239');fillRR(X-44,Y+2450,40,14,3,'#e11d48');txt('L&D 24/7',X-24,Y+2457,5,'#fff',800);});
-  if(has('wretr')){fillRR(R,Y+690,70,100,6,'#9aa3ad');for(let i=0;i<3;i++){ctx.strokeStyle='#f8fafc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(R+6,Y+722+i*24);ctx.lineTo(R+64,Y+722+i*24);ctx.stroke();}
-    add(Y+760,()=>{fillRR(R+16,Y+700,36,18,6,'#c4b5fd');fillRR(R+16,Y+748,36,18,6,'#fde68a');});txt('Fertility',R+35,Y+682,7,'rgba(91,33,182,.8)',800);}
+  if(has('wretr')){fillRR(R,Y+758,70,100,6,'#9aa3ad');for(let i=0;i<3;i++){ctx.strokeStyle='#f8fafc';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(R+6,Y+790+i*24);ctx.lineTo(R+64,Y+790+i*24);ctx.stroke();}
+    add(Y+828,()=>{fillRR(R+16,Y+768,36,18,6,'#c4b5fd');fillRR(R+16,Y+816,36,18,6,'#fde68a');});txt('Fertility',R+35,Y+750,7,'rgba(91,33,182,.8)',800);}
   // pharmacy and family lounge, side by side in the east column above the atrium
   {const a=AREA.w_pharm;if(has('wpharm')){txt('Pharmacy',a.x+a.w/2,a.y+14,9,'rgba(76,29,149,.8)',800);
       add(a.y+90,()=>{fillRR(a.x+10,a.y+26,152,14,2,'#e9d5ff');for(let j=0;j<16;j++)fillRR(a.x+12+j*9.4,a.y+28,7,10,1.5,['#f472b6','#fbbf24','#a78bfa','#34d399'][j%4]);fillRR(a.x+30,a.y+70,112,14,4,'#c4b5fd');fillRR(a.x+32,a.y+68,108,5,2,'#ede9fe');fillRR(a.x+50,a.y+62,12,7,2,'#2d3442');person(a.x+100,a.y+62,{body:'#ffffff',cap:'#4c1d95',pat:null,skin:SKINS[2],seed:1020,coat:true,s:0.78});person(a.x+70,a.y+104,{body:'#f9a8d4',cap:'#5b3a29',pat:null,skin:SKINS[4],seed:1021,s:0.75});});}
