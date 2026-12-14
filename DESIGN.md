@@ -272,3 +272,10 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Owner touches: Family drivers' lounge (Clearview PACU stay ×0.7, "PATIENT READY" board), Optical shop (runs itself, side income), Femtosecond laser (cataracts +30%).
 - Prices 3.00M → 4.12M (2% steps); about 220 game-seconds each in the bot run.
 - Name is a placeholder the user can change. Next after this: fetal surgery center (later), then academic extras, late C-suite contracts and the finale.
+
+### Clearview redesign (user: "we're losing our creativity")
+- Clearview is now shaped like an eye: a white stone almond plaza (the sclera) around the building, a round glass-domed atrium (the iris, with a dark pupil medallion) holding the OR board and the surgeon line.
+- Upper lid: Cataract 1–3 (the cataract flow suite, next to the drops lounge) and Retina 1; lower lid: Pediatric eye, Cornea, Orbit & lids, Retina 2. Retina rooms form a dim blue "retina wing". Pediatric eye has an animal mural and a toy chest; Cornea has an eye-bank fridge station.
+- West tip: entrance, shuttle stop (VAN_E at [EX-60,480]), welcome lobby, and the drops & pre-op lounge (recliners, patients with eye patches, a drops nurse). East tip: the recovery lounge (8 recliners in an arc facing the window, juice and cookies), side door to the curbside pickup lane with the drivers' canopy, and a small optical boutique by the curb.
+- Rooms use bay placement; BLD.e overrides board, queue, pre-op, clear pad, PACU pad, exit, office pads (BLD.e.off) and a 'west' surgeon spawn. Saves from the old layout put you in the welcome lobby (S.posV).
+- Rule going forward: every new area gets its own shape and character; don't reuse the tower frame.
