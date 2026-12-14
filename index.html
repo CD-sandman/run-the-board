@@ -412,7 +412,7 @@ const UPG=[
  U('epart1','Eye partner 1',3180000,'staff','e','Directs the first floor of Clearview (1:4).'),
  U('eretina','Retina OR',3250000,'room','e','Vitrectomies and retinal detachments, with an AA.',doorPos('eret1')),
  U('epreop','Clearview pre-op nurse',3310000,'staff','e','Clears Clearview patients in pre-op for you.'),
- U('edrivers','Family drivers\' lounge',3380000,'bldg','e','Cataract patients can\'t drive home. Their drivers wait in comfort, so patients leave PACU sooner.',[EX+1340,390]),
+ U('edrivers','Family drivers\' lounge',3380000,'bldg','e','Cataract patients can\'t drive home. Their drivers wait in comfort, so patients leave PACU sooner.',[EX+1344,458]),
  U('ecat3','Cataract 3',3450000,'room','e','A third cataract room, with a CRNA.',doorPos('ecat3')),
  U('ecornea','Cornea OR',3510000,'room','e','Corneal transplants and DMEK, with a CRNA. Now and then an open globe: no succinylcholine.',doorPos('ecorn')),
  U('epacu8','Clearview PACU nurses',3590000,'staff','e','The Clearview PACU grows from 4 to 8 recliners.'),
@@ -626,13 +626,15 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
   // east wing: recovery lounge over the optical shop
   hwall(X+964,X+1280,290);hwall(X+964,X+1280,710);vwall(X+1268,302,710,[[470,530]]);vwall(X+952,302,698,[[470,530]]);
   // optical shop: a small glass boutique by the curbside lane
+  // drivers' lounge: a small glass lounge facing the pickup lane
+  hwall(X+1300,X+1396,300);hwall(X+1300,X+1396,420,[[X+1318,X+1370,'edrivers']]);vwall(X+1300,312,420);vwall(X+1384,312,420);
   hwall(X+1300,X+1396,592,[[X+1318,X+1370,'eoptical']]);hwall(X+1300,X+1396,748);vwall(X+1300,604,748);vwall(X+1384,604,748);
-  area('e_wout',X-280,380,300,240,{floor:'none'});area('e_eout',X+1280,420,200,170,{floor:'none'});
+  area('e_wout',X-280,380,300,240,{floor:'none'});area('e_eout',X+1280,432,200,158,{floor:'none'});
   area('e_wlobby',X+32,302,316,396,{floor:'elobby'});
   area('e_lobby',X+348,302,604,396,{floor:'iris',b:'e'});
-  area('e_pacu',X+964,302,304,396,{floor:'pacu'});area('e_optical',X+1312,604,72,144,{floor:'optical',lock:'eoptical'});
+  area('e_pacu',X+964,302,304,396,{floor:'pacu'});area('e_optical',X+1312,604,72,144,{floor:'optical',lock:'eoptical'});area('e_drivers',X+1312,312,72,108,{floor:'optical',lock:'edrivers'});
   portal('e_wout','e_wlobby',X-10,430,X+60,430);portal('e_wlobby','e_lobby',X+320,500,X+380,500);
-  portal('e_lobby','e_pacu',X+930,500,X+990,500);portal('e_pacu','e_eout',X+1250,500,X+1310,500);portal('e_eout','e_optical',X+1344,570,X+1344,630,'eoptical');
+  portal('e_lobby','e_pacu',X+930,500,X+990,500);portal('e_pacu','e_eout',X+1250,500,X+1310,500);portal('e_eout','e_optical',X+1344,570,X+1344,630,'eoptical');portal('e_eout','e_drivers',X+1344,450,X+1344,396,'edrivers');
   up.forEach(r=>portal('e_lobby',r.id,r.cx,322,r.cx,262));lo.forEach(r=>portal('e_lobby',r.id,r.cx,678,r.cx,742));
 })();
 // Lumière welcome pavilion: grand lobby on top, café, two consult suites and two VIP suites along the back
@@ -2218,10 +2220,13 @@ function eyeOutside(){
   if(visible(EX+1280,280,240,320)){
     const t=(gameT*0.08)%1,cyc=t<0.35?t/0.35:t<0.75?1:1+(t-0.75)/0.25;const carY=cyc<=1?-60+cyc*440:380+(cyc-1)*200;
     add(carY+20,()=>luxCar(EX+1408,carY,'#3b82f6'));add(470,()=>luxCar(EX+1408,440,'#f5f6fa'));
-    if(has('edrivers')){add(352,()=>{fillRR(EX+1296,300,96,10,3,'#0e7490');fillRR(EX+1296,302,96,4,2,'#38bdf8');[EX+1300,EX+1386].forEach(x=>fillRR(x,306,4,46,1,'#8b99ad'));});
-      [[EX+1316,340],[EX+1346,340],[EX+1376,340]].forEach((q,i)=>add(q[1]+8,()=>{fillRR(q[0]-12,q[1]-4,24,8,3,'#a1887f');if(i!==1)person(q[0],q[1]-8,{body:['#f6b93b','#55efc4','#a29bfe'][i],cap:SKINS[(i+3)%6],pat:null,skin:SKINS[(i+3)%6],seed:520+i,s:0.82});}));
-      add(318,()=>{fillRR(EX+1318,312,56,12,2,'#1b2230');txt('PATIENT READY',EX+1346,318,4.2,'#22d3ee',800);});
-      txt("Drivers' lounge",EX+1344,292,7.5,'rgba(12,74,110,.75)',800);}
+    if(has('edrivers')){const L=EX+1312,T=312;
+      add(T-30,()=>{fillRR(L-10,T-50,92,16,4,'#0e7490');fillRR(L-8,T-48,88,12,3,'#e0f2fe');txt("DRIVERS' LOUNGE",L+36,T-42,6,'#0c4a6e',800);});
+      add(T+12,()=>{fillRR(L+10,T+2,52,12,2,'#1b2230');txt('PATIENT READY',L+36,T+7,4.2,'#22d3ee',800);fillRR(L+14,T+10,18,2,1,'#2fbf71');fillRR(L+36,T+10,22,2,1,'#f59e0b');});
+      add(T+62,()=>{shadow(L+36,T+66,30,5);fillRR(L+6,T+48,60,12,5,'#0e7490');fillRR(L+6,T+56,60,14,6,'#38bdf8');});
+      add(T+60,()=>{person(L+22,T+56,{body:'#f6b93b',cap:SKINS[3],pat:null,skin:SKINS[3],seed:520,s:0.8});person(L+50,T+56,{body:'#a29bfe',cap:SKINS[5],pat:null,skin:SKINS[5],seed:522,s:0.8});});
+      add(T+98,()=>{shadow(L+16,T+98,8,3);fillRR(L+8,T+82,16,16,3,'#3d3d48');fillRR(L+10,T+85,12,5,1,'#2fbf71');fillRR(L+48,T+86,18,12,4,'#c8a27a');circ(L+57,T+84,3,'#fde68a');});
+      add(T+104,()=>{for(let x=L;x<L+72;x+=18)if(x<L+4||x>L+60)fillRR(x,T+104,14,4,1,'rgba(170,215,245,.95)');});}
   }
 }
 function decorEyeBuilding(b){
