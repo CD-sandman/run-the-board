@@ -327,7 +327,7 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Other effects:
   - Embryology lab: egg retrievals pay 30% more.
   - Cell saver & IR balloons: accreta pays 25% more and runs 10% faster.
-  - Skybridge: fetal and accreta cases pay 10% more.
+  - Skybridge: fetal and accreta cases pay 10% more. It runs hallway to hallway: from the fetal center's main corridor (between the Fetal OR and maternal recovery) to a short east hallway in the women's lobby (`w_east`). The blood bank sits below that hallway. It first came out of maternal recovery, and the owner pointed out that bridges must connect hallways.
   - Lactation suite: women's recovery is 30% shorter.
   - Family seating in the garden: women's center surgeons get grumpy half as fast.
   - Steady income: transfer rooms and the pharmacy.
