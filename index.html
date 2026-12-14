@@ -157,6 +157,9 @@ const SPECS={
   thor:{n:'Thoracic',cap:'#546de5',cases:[['VATS lobectomy',15,180,1],['Esophagectomy',22,300,0.35]]},
   ir:{n:'IR',cap:'#778beb',cases:[['Port placement',5,45,2],['Microwave ablation',7,90,1],['Y-90 radioembolization',6,90,1]]},
   aendo:{n:'Advanced GI',cap:'#0fb9b1',cases:[['ERCP',6,60,1],['EUS',5,45,1]]},
+  // Fetal and Neonatal Surgery Center
+  fetal:{n:'Fetal surgery',cap:'#f472b6',cases:[['EXIT procedure',16,240,1],['Open spina bifida repair',14,240,1]]},
+  fscope:{n:'Fetoscopy',cap:'#c084fc',cases:[['Laser for twin-to-twin',7,90,2],['Tracheal plug (FETO)',6,75,1]]},
   // Clearview Eye Institute
   ecat:{n:'Cataract surgery',cap:'#0ea5e9',cases:[['Cataract',3,25,3],['Cataract + MIGS',4,35,1]]},
   eret:{n:'Retina',cap:'#0e7490',cases:[['Vitrectomy',6,90,2],['Retinal detachment repair',7,120,1]]},
@@ -171,23 +174,24 @@ const SPECS={
   pproc:{n:'Oculoplastics',cap:'#778ca3',cases:[['Eyelid lift',3,60,2],['Mole excisions',2,30,1]]},
   radonc:{n:'Radiation oncology',cap:'#f6b93b',cases:[['Peds radiation sedation',4,35,1]]},
 };
-function casesFor(spec){const c=SPECS[spec].cases.slice();if(spec==='hearttx'&&has('ecmo'))c.push(['Lung transplant',20,360,1]);return c;}
+function casesFor(spec){const c=SPECS[spec].cases.slice();if(spec==='fetal'&&has('fecmo'))c.push(['EXIT-to-ECMO',22,300,0.6]);if(spec==='hearttx'&&has('ecmo'))c.push(['Lung transplant',20,360,1]);return c;}
 const BIG=new Set(['spine','neuro','cardiac','hearttx','liver','kidney','trauma','pspine','pcard']);
 const KBIG=new Set(['pspine','pcard']); // children's cases that recover in the PICU
 const ROOM_W=157;
-const Y_H=1200,Y_A=2400,AH=1592,KX=860,KH=1372,TH=1162,CSX=1900,CSY=2400,LX=3000,LH=1162,PX=3920,PY=150,PW=700,PH=620,EX=5000,EH=1162; // EX: Clearview Eye Institute, a second satellite across town // PX/PY: Lumière's welcome pavilion, east of its valet drive // LX: Lumière, a satellite campus across town, reached by shuttle // CSX/CSY: the C-suite top floor, reached only by elevator // KX: the children's hospital sits right of the academic center
+const Y_H=1200,Y_A=2400,AH=1592,KX=860,KH=1372,TH=1162,CSX=1900,CSY=2400,LX=3000,LH=1162,PX=3920,PY=150,PW=700,PH=620,EX=5000,EH=1162,FY=3800,FH=860; // FY: the Fetal and Neonatal Surgery Center, a wing below the children's hospital // EX: Clearview Eye Institute, a second satellite across town // PX/PY: Lumière's welcome pavilion, east of its valet drive // LX: Lumière, a satellite campus across town, reached by shuttle // CSX/CSY: the C-suite top floor, reached only by elevator // KX: the children's hospital sits right of the academic center
 const TECH_HOME={k:[KX+533,Y_A+777],t:[KX+533,Y_H+777],a:[760,Y_A+440]};
 const BLD={
   c:{id:'c',y0:0,name:'Surgery center',exit:[265,-150],spawn:'street',home:[470,730],boardBy:'ordir1',boardLab:'OR director'},
   h:{id:'h',y0:Y_H,name:'Community hospital',exit:[-55,Y_H+150],spawn:'side',home:[470,Y_H+730],boardBy:'ordir2',boardLab:'OR director',gate:'affil'},
   a:{id:'a',y0:Y_A,name:'Academic medical center',exit:[-55,Y_A+150],spawn:'side',home:[340,Y_A+1110],boardBy:'chief',boardLab:'Chief resident',gate:'merger'},
   t:{id:'t',x0:KX,y0:Y_H,name:'Cancer tower',exit:[KX+775,Y_H+150],spawn:'right',home:[KX+340,Y_H+1100],boardBy:'tordir',boardLab:'Tower OR director',gate:'tower'},
+  f:{id:'f',x0:KX,y0:FY,name:'Fetal & Neonatal Surgery',exit:[KX+340,3770],spawn:'bridge',home:[KX+600,FY+568],boardBy:'fordir',boardLab:'Fetal center coordinator',gate:'fetal'},
   e:{id:'e',x0:EX,y0:0,name:'Clearview',exit:[EX+775,150],spawn:'right',home:[EX+340,1100],boardBy:'eordir',boardLab:'Clearview OR director',gate:'eyecenter'},
   l:{id:'l',x0:LX,y0:0,name:'Lumière',exit:[LX+775,150],spawn:'right',home:[LX+340,1100],boardBy:'lordir',boardLab:'Lumière OR director',gate:'lumiere'},
   k:{id:'k',x0:KX,y0:Y_A,name:"Children's hospital",exit:[KX+775,Y_A+150],spawn:'right',home:[KX+340,Y_A+1110],boardBy:'kordir',boardLab:'Peds OR director',gate:'kids'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0,x=b.x0=b.x0||0;b.board={x:x+382,y:y+14,w:176,h:62,px:x+470,py:y+118};b.q0=[x+370,y+188];b.preop=[[x+48,y+198],[x+108,y+198],[x+168,y+198]];b.clearPad=[x+218,y+128];});
-BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1068,500];Object.assign(BLD.e,{board:{x:EX+140,y:304,w:176,h:56,px:EX+228,py:410},q0:[EX+430,488],meet:[EX+100,410],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+306,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.f.pacuPad=[KX+148,FY+735];BLD.f.clearPad=[KX+218,FY+120];BLD.f.meet=[KX+344,FY+120];BLD.e.pacuPad=[EX+1068,500];Object.assign(BLD.e,{board:{x:EX+140,y:304,w:176,h:56,px:EX+228,py:410},q0:[EX+430,488],meet:[EX+100,410],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+306,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',req2:'partner1b',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -203,6 +207,7 @@ const TEAMS={
   on2:{lab:'Oncology partner 2',req:'onc2',b:'t',home:[KX+420,Y_H+568],cap:'#3dc1d3'},
   pk1:{lab:'Peds attending 1',req:'katt1',b:'k',home:[KX+250,Y_A+568],cap:'#00cec9'},
   pk2:{lab:'Peds attending 2',req:'kspine',b:'k',home:[KX+420,Y_A+568],cap:'#55e6c1'},
+  fa:{lab:'Fetal anesthesia attending',req:'fattend',b:'f',home:[KX+250,FY+568],cap:'#f472b6'},
   e1:{lab:'Eye partner 1',req:'epart1',b:'e',home:[EX+480,600],cap:'#0e7490'},
   e2:{lab:'Eye partner 2',req:'epart2',b:'e',home:[EX+820,600],cap:'#38bdf8'},
   l1:{lab:'Lumière partner 1',req:'lpart1',b:'l',home:[LX+250,568],cap:'#d4af37'},
@@ -245,6 +250,9 @@ const ROOMDEFS=[
   {id:'tir',name:'IR suite',spec:'ir',unlock:'tir',kind:'ir',b:'t',row:1,i:0,staff:'aa',team:'on2'},
   {id:'tendo',name:'Advanced endo',spec:'aendo',unlock:'tendo',kind:'endo',b:'t',row:1,i:1,staff:'crna',team:'on2'},
   {id:'tep',name:'Radiation oncology',spec:'radonc',unlock:'tep',kind:'radonc',b:'t',row:1,i:2,staff:'crna',team:'on2'},
+  // Fetal and Neonatal Surgery Center
+  {id:'ffetal',name:'Fetal OR',spec:'fetal',unlock:'fetal',kind:'or',b:'f',row:0,i:0,staff:'fel',team:'fa',bay:{cx:KX+169,ty:FY+290,area:'ffetal'}},
+  {id:'ffeto',name:'Fetoscopy',spec:'fscope',unlock:'ffeto',kind:'or',b:'f',row:0,i:2,staff:'crna',team:'fa',bay:{cx:KX+567,ty:FY+290,area:'ffeto'}},
   // Clearview Eye Institute
   {id:'ecat1',name:'Cataract 1',spec:'ecat',unlock:'eyecenter',kind:'eye',b:'e',row:0,i:0,staff:'crna',team:'e1',bay:{cx:EX+336+0*157+78,ty:60,area:'ecat1'}},
   {id:'ecat2',name:'Cataract 2',spec:'ecat',unlock:'ecat2',kind:'eye',b:'e',row:0,i:1,staff:'crna',team:'e1',bay:{cx:EX+336+1*157+78,ty:60,area:'ecat2'}},
@@ -262,7 +270,7 @@ const ROOMDEFS=[
   {id:'lbreast2',name:'Breast OR 2',spec:'pbreast',unlock:'lbreast2',kind:'or',b:'l',row:1,i:0,staff:'crna',team:'l2'},
   {id:'lproc',name:'Procedure room',spec:'pproc',unlock:'lproc',kind:'or',b:'l',row:1,i:1,staff:'crna',team:'l2'},
 ];
-const ROW_TY={c:[290],h:[Y_H+290],a:[Y_A+290,Y_A+617],k:[Y_A+290,Y_A+617],t:[Y_H+290,Y_H+617],l:[290,617],e:[290,617]};
+const ROW_TY={c:[290],h:[Y_H+290],a:[Y_A+290,Y_A+617],k:[Y_A+290,Y_A+617],t:[Y_H+290,Y_H+617],l:[290,617],e:[290,617],f:[FY+290,FY+617]};
 ROOMDEFS.forEach(r=>{
   if(r.bay){r.cx=r.bay.cx;r.ty=r.bay.ty;r.area=r.bay.area;r.x0=r.cx-75;r.x1=r.cx+75;r.chip=r.b==='e'?[r.cx,r.row===0?308:692]:[r.cx+96,r.ty+14];}
   else{if(r.x0==null)r.x0=(BLD[r.b].x0||0)+12+r.i*ROOM_W;r.x1=r.x0+ROOM_W;r.cx=r.x0+ROOM_W/2;r.bx=r.x0+42;r.ty=ROW_TY[r.b][r.row];r.area=r.id;r.chip=[r.cx,r.ty-28];}
@@ -423,6 +431,20 @@ const UPG=[
  U('eoptical','Optical shop',3960000,'room','e','Frames, mirrors and an optician: patients pick their new glasses. Runs itself: steady side income.',[EX+1344,560]),
  U('eoculo','Orbit and lids OR',4040000,'room','e','Ptosis repairs and orbital fractures, with an AA.',doorPos('eocu')),
  U('efemto','Femtosecond laser',4120000,'equip','e','Laser-assisted cataract surgery: cataracts pay 30% more.'),
+ // Fetal and Neonatal Surgery Center (a wing below the children's hospital, over a short bridge)
+ U('fetal','Fetal & Neonatal Surgery Center',4250000,'gate','k','A wing below the children\'s hospital for surgery on babies before birth. The huge Fetal OR opens with a pediatric anesthesia fellow; you direct it for now.',[KX+340,3700]),
+ U('fepi','Maternal epidurals',4360000,'equip','f','Moms get an epidural in pre-op before fetal surgery: better pain control afterward, and the cases pay more.'),
+ U('fresus','Neonatal resuscitation room',4470000,'room','f','Next to the Fetal OR with a pass-through window and the NICU team. Fetal cases pay 20% more.',[KX+410,FY+250]),
+ U('fpreop','Fetal pre-op nurse',4580000,'staff','f','Clears fetal center patients in pre-op for you.'),
+ U('ffeto','Fetoscopy suite',4700000,'room','f','Laser for twin-to-twin transfusion and tracheal plugs, with a CRNA. Mom gets an epidural or sedation.',[KX+567,FY+250]),
+ U('fattend','Fetal anesthesia attending',4820000,'staff','f','Takes the baby\'s side and directs the fetal center rooms.'),
+ U('frecov','Maternal recovery nurses',4940000,'staff','f','Maternal recovery grows from 2 to 4 beds. Moms stay on medicine to keep the uterus quiet, with fetal monitoring.'),
+ U('fimaging','Fetal imaging suite',5060000,'room','f','Fetal MRI and ultrasound. No anesthesia needed: it runs itself and brings in steady income.',[KX+414,FY+585]),
+ U('fecmo','EXIT-to-ECMO',5190000,'equip','f','Babies with a blocked airway go on ECMO while still on the placenta. Big cases, big pay.'),
+ U('fordir','Fetal center coordinator',5320000,'staff','f','Runs the fetal center board for you.'),
+ U('ffamily','Family suite',5450000,'bldg','f','Counseling and a calm place to wait. Prepared families mean happier surgeons.',[KX+630,FY+230]),
+ U('fconf','Fetal care conference room',5590000,'room','f','MFM, peds surgery, neonatology and anesthesia plan every case together: fetal cases pay 15% more.',[KX+604,FY+585]),
+ U('fsim','EXIT simulation drills',5730000,'equip','f','The whole team drills EXIT and EXIT-to-ECMO: fetal cases run 10% faster.'),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
 const OPT=[
@@ -535,7 +557,7 @@ hwall(720,KX,Y_A+106);hwall(720,KX,Y_A+182);
 area('sky3',720,Y_A+118,KX-720,64,{floor:'sky',lock:'kids'});
 portal('a_lobby','sky3',680,Y_A+150,750,Y_A+150,'kids');portal('sky3','k_lobby',KX-30,Y_A+150,KX+40,Y_A+150,'kids');
 (function(){const X=KX,y0=Y_A,bot=y0+KH-12;
-  hwall(X,X+720,y0,[[X+305,X+375,'tower']]);vwall(X,y0+12,y0+KH,[[y0+120,y0+180,'kids']]);vwall(X+708,y0+12,y0+KH,[[y0+120,y0+180]]);hwall(X,X+720,bot);
+  hwall(X,X+720,y0,[[X+305,X+375,'tower']]);vwall(X,y0+12,y0+KH,[[y0+120,y0+180,'kids']]);vwall(X+708,y0+12,y0+KH,[[y0+120,y0+180]]);hwall(X,X+720,bot,[[X+305,X+375,'fetal']]);
   area('k_out',X+720,y0+12,70,266,{floor:'none'});area('k_lobby',X+12,y0+12,696,266,{floor:'lobby',b:'k'});
   portal('k_out','k_lobby',X+750,y0+150,X+680,y0+150);
   orRow(rowRooms('k',0),y0+290,'k_lobby','k_corr',X);
@@ -637,6 +659,26 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
   portal('e_lobby','e_pacu',X+930,500,X+990,500);portal('e_pacu','e_eout',X+1250,500,X+1310,500);portal('e_eout','e_optical',X+1344,570,X+1344,630,'eoptical');portal('e_eout','e_drivers',X+1344,450,X+1344,396,'edrivers');
   up.forEach(r=>portal('e_lobby',r.id,r.cx,322,r.cx,262));lo.forEach(r=>portal('e_lobby',r.id,r.cx,678,r.cx,742));
 })();
+// Fetal and Neonatal Surgery Center: a boxy, practical wing below the children's hospital.
+// Front desk on top; then the double-wide Fetal OR, the neonatal resuscitation room (pass-through window) and fetoscopy;
+// a corridor; then maternal recovery, fetal imaging and the conference room. A hall on the east side links the rows.
+(function(){const X=KX,Y=FY,kb=Y_A+KH-12;
+  area('sky6',X+307,kb,66,Y+12-kb,{floor:'sky',lock:'fetal'});vwall(X+295,kb+12,Y);vwall(X+373,kb+12,Y);
+  hwall(X,X+720,Y,[[X+305,X+375,'fetal']]);vwall(X,Y+12,Y+FH);vwall(X+708,Y+12,Y+FH);hwall(X,X+720,Y+FH-12);
+  hwall(X+12,X+640,Y+278,[[X+139,X+199,'fetal'],[X+380,X+440,'fresus'],[X+537,X+597,'ffeto']]);
+  vwall(X+326,Y+290,Y+520);vwall(X+483,Y+290,Y+520);vwall(X+640,Y+278,Y+532);hwall(X+12,X+640,Y+520);
+  hwall(X+12,X+708,Y+605,[[X+130,X+200],[X+384,X+444,'fimaging'],[X+574,X+634,'fconf']]);vwall(X+326,Y+617,Y+FH-12);vwall(X+489,Y+617,Y+FH-12);
+  area('f_lobby',X+12,Y+12,696,266,{floor:'lobby',b:'f'});
+  area('ffetal',X+12,Y+290,314,230,{room:ROOMDEFS.find(r=>r.id==='ffetal'),floor:'or'});
+  area('f_resus',X+338,Y+290,145,230,{floor:'nicu',lock:'fresus'});
+  area('ffeto',X+495,Y+290,145,230,{room:ROOMDEFS.find(r=>r.id==='ffeto'),floor:'or'});
+  area('f_hallE',X+652,Y+290,56,242,{floor:'hall'});area('f_corr',X+12,Y+532,696,73,{floor:'hall'});
+  area('f_pacu',X+12,Y+617,314,231,{floor:'ld'});area('f_imaging',X+338,Y+617,151,231,{floor:'office',lock:'fimaging'});area('f_conf',X+501,Y+617,207,231,{floor:'office',lock:'fconf'});
+  portal('k_hallS','sky6',X+340,kb-30,X+340,kb+20,'fetal');portal('sky6','f_lobby',X+340,kb+20,X+340,Y+50,'fetal');
+  portal('f_lobby','ffetal',X+169,Y+250,X+169,Y+312);portal('f_lobby','f_resus',X+410,Y+250,X+410,Y+312,'fresus');portal('f_lobby','ffeto',X+567,Y+250,X+567,Y+312);
+  portal('f_lobby','f_hallE',X+680,Y+250,X+680,Y+312);portal('f_hallE','f_corr',X+680,Y+510,X+680,Y+560);
+  portal('f_corr','f_pacu',X+165,Y+580,X+165,Y+640);portal('f_corr','f_imaging',X+414,Y+580,X+414,Y+640,'fimaging');portal('f_corr','f_conf',X+604,Y+580,X+604,Y+640,'fconf');
+})();
 // Lumière welcome pavilion: grand lobby on top, café, two consult suites and two VIP suites along the back
 (function(){const X=PX,Y=PY,R=X+PW,B=Y+PH,iy=Y+300;
   hwall(X,R,Y,[[X+320,X+380,'lpavilion']]);vwall(X,Y+12,B,[[Y+130,Y+190,'lpavilion']]);vwall(R-12,Y+12,B);hwall(X,R,B-12);
@@ -678,7 +720,7 @@ const BEDS={
 hwall(CSX,CSX+720,CSY);hwall(CSX,CSX+720,CSY+548);vwall(CSX,CSY+12,CSY+548);vwall(CSX+708,CSY+12,CSY+548);
 area('cs_floor',CSX+12,CSY+12,696,536,{floor:'marble',lock:'csuite'});
 const EL_A=[40,Y_A+84],EL_S=[CSX+96,CSY+118];
-BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.t=BEDS.a.map(p=>[p[0]+KX,p[1]-Y_A+Y_H]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);BEDS.l=BEDS.a.map(p=>[p[0]+LX,p[1]-Y_A]);BEDS.lsuite=[[LX+372,700],[LX+446,700],[LX+520,700],[LX+594,700]];BEDS.lvip=[[PX+534,PY+420],[PX+641,PY+420]];BEDS.e=[0,1,2,3,4,5,6,7].map(k=>{const t=(110+k*20)*Math.PI/180;return [EX+1262+Math.cos(t)*150,500+Math.sin(t)*150];}).concat([[EX+1002,372],[EX+1002,502],[EX+1002,632]]); // 8–10: Phase 1 stretchers
+BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.t=BEDS.a.map(p=>[p[0]+KX,p[1]-Y_A+Y_H]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);BEDS.l=BEDS.a.map(p=>[p[0]+LX,p[1]-Y_A]);BEDS.lsuite=[[LX+372,700],[LX+446,700],[LX+520,700],[LX+594,700]];BEDS.lvip=[[PX+534,PY+420],[PX+641,PY+420]];BEDS.f=[[KX+70,FY+682],[KX+225,FY+682],[KX+70,FY+800],[KX+225,FY+800]];BEDS.e=[0,1,2,3,4,5,6,7].map(k=>{const t=(110+k*20)*Math.PI/180;return [EX+1262+Math.cos(t)*150,500+Math.sin(t)*150];}).concat([[EX+1002,372],[EX+1002,502],[EX+1002,632]]); // 8–10: Phase 1 stretchers
 const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1275],[630,Y_A+1275]]};
 SPOT_POS.block=[[470,930],[620,930]];
 SPOT_POS.nicu=[[KX+495,Y_A+1062],[KX+670,Y_A+1062]];
@@ -705,7 +747,7 @@ function calcMods(){
   m.emerge=1.8*(has('sugammadex')?0.55:1)*(has('bis')?0.8:1)*(has('vocera')?0.85:1);
   m.turnover=5*(has('tech')?0.6:1)*(has('evs')?0.7:1);
   m.pacu=10*(has('ponv')?0.65:1)*(has('tiva')?0.8:1)*(has('warm')?0.85:1);
-  m.beds={c:has('pacu6')?6:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8,k:has('kpacu8')?8:4,picu:8,t:has('tpacu8')?8:4,l:has('lpacu8')?8:4,lsuite:4,lvip:2,e:has('epacu8')?8:4};
+  m.beds={c:has('pacu6')?6:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8,k:has('kpacu8')?8:4,picu:8,t:has('tpacu8')?8:4,l:has('lpacu8')?8:4,lsuite:4,lvip:2,e:has('epacu8')?8:4,f:has('frecov')?4:2};
   m.prep=has('preop')?0.15:0.8;m.patSpeed=has('preop')?165:115;
   m.moodDrain=has('preanes')?0.55:1;
   m.unit=22*Math.pow(1.02,nOwned())*(has('payer')?1.25:1)*(has('billteam')?1.05:1)*(has('mips')?1.05:1);
@@ -718,8 +760,8 @@ calcMods();
 const unitNow=()=>MOD.unit*(gameT<boost.priceUntil?1.25:1);
 const teaching=()=>gameT<boost.teachUntil;
 
-let rooms=[],actors=[],queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[]},cashFx=[],floats=[],parts=[],rescues=0,spots=[],heli={st:'away',t:0},amb={st:'away',t:0,x:820},groundQ=[];
-let preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[]},clearProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0},jobs={meeting:null,teach:null},jobT={meeting:90,teach:60},incomeHist=[];
+let rooms=[],actors=[],queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[],f:[]},cashFx=[],floats=[],parts=[],rescues=0,spots=[],heli={st:'away',t:0},amb={st:'away',t:0,x:820},groundQ=[];
+let preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[],f:[]},clearProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0,f:0},jobs={meeting:null,teach:null},jobT={meeting:90,teach:60},incomeHist=[];
 const P={x:265,y:120,vx:0,vy:0,ph:0,dir:1,mov:false};
 let timeScale=1,gameT=0;
 const roomOpen=r=>!r.d.unlock||has(r.d.unlock);
@@ -730,7 +772,7 @@ function applyDefs(){const d=ROOMDEFS.find(r=>r.id==='kspine');d.staff=has('kfel
 function makeRooms(){rooms=ROOMDEFS.map(d=>({d,st:'open',surg:null,pat:null,staffA:null,t:0,dur:1,prog:0,cash:0,cashN:0,cs:null,list:[],idle:0,busy:0,wait:0,mdOn:null}));}
 const SKINS=['#f6d2b8','#e9b48f','#c98e66','#a26a45','#7a4b2e','#f1c9a5'];
 const rskin=()=>SKINS[Math.floor(Math.random()*SKINS.length)];
-function playerBld(){if(inEye(P.x,P.y))return 'e';if(inLum(P.x,P.y))return 'l';if(inSuite(P.x,P.y))return 'a';if(P.x>KX-60&&P.y<Y_A-100)return 't';return P.x>KX-60&&P.y>Y_A-100?'k':P.y>Y_A-100?'a':P.y>Y_H-100?'h':'c';}
+function playerBld(){if(inEye(P.x,P.y))return 'e';if(P.x>KX-60&&P.x<KX+760&&P.y>FY-40&&has('fetal'))return 'f';if(inLum(P.x,P.y))return 'l';if(inSuite(P.x,P.y))return 'a';if(P.x>KX-60&&P.y<Y_A-100)return 't';return P.x>KX-60&&P.y>Y_A-100?'k':P.y>Y_A-100?'a':P.y>Y_H-100?'h':'c';}
 
 // ================= ACTORS =================
 let aid=0;
@@ -774,6 +816,7 @@ function spawnSurgeon(b){
   const list=[];for(let i=0;i<n;i++)list.push(pickCase(spec));
   let s;
   if(BLD[b].spawn==='street'){const side=Math.random()<0.5;s=actor('surgeon',side?-40:760,-95,{spec,list,b,speed:125,skin:rskin(),st:'arrive'});s.path=[[265,-70]];}
+  else if(BLD[b].spawn==='bridge'){const x=KX+340;s=actor('surgeon',x,FY-30,{spec,list,b,speed:125,skin:rskin(),st:'arrive'});s.path=[[x,FY+40]];}
   else if(BLD[b].spawn==='west'){const y=430;s=actor('surgeon',EX-250,y+(Math.random()*30-15),{spec,list,b,speed:125,skin:rskin(),st:'arrive'});s.path=[[EX-20,y]];}
   else if(BLD[b].spawn==='right'){const y=BLD[b].y0+150,x=BLD[b].x0+782;s=actor('surgeon',x,y+(Math.random()*30-15),{spec,list,b,speed:125,skin:rskin(),st:'arrive'});s.path=[[x-30,y]];}
   else{const y=BLD[b].y0+150;s=actor('surgeon',-62,y+(Math.random()*30-15),{spec,list,b,speed:125,skin:rskin(),st:'arrive'});s.path=[[-30,y]];}
@@ -808,8 +851,8 @@ function bringPatient(r){
 function bayFree(b){const used=new Set(actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b).map(a=>a.bay));for(let i=0;i<3;i++)if(!used.has(i))return i;return -1;}
 function waitingInBay(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bay'&&a.b===b&&!a.cleared).sort((x,y)=>(x.room?0:1)-(y.room?0:1)||x.t0-y.t0);}
 function rollToRoom(p,r){
-  const lb=r.d.b==='l'&&has('lblocks')&&(r.d.spec==='pbreast'||r.d.spec==='pbody'),eb=r.d.b==='e'&&has('eblocks')&&(r.d.spec==='eret'||(r.d.spec==='ecorn'&&r.cs&&!/Open globe/.test(r.cs.n)));
-  if(((r.d.spec==='breast'&&has('pec')&&r.cs&&/Mastectomy/.test(r.cs.n))||lb||eb)&&p.mode==='bay'&&!spots.some(q=>q.pat===p)){spots.push({k:'tblock',lab:eb?(r.d.spec==='eret'?'Retrobulbar block':'Peribulbar block'):lb?(r.d.spec==='pbody'?'TAP block':'PECS block'):'PEC block',pad:eb?(r.d.spec==='eret'?'Retro':'Peri'):null,team:r.d.team,b:r.d.b,x:p.x,y:p.y,st:'need',t:8,mdOn:null,prog:0,pat:p,room:r});return;}
+  const lb=r.d.b==='l'&&has('lblocks')&&(r.d.spec==='pbreast'||r.d.spec==='pbody'),fb=r.d.b==='f'&&r.d.spec==='fetal'&&has('fepi'),eb=r.d.b==='e'&&has('eblocks')&&(r.d.spec==='eret'||(r.d.spec==='ecorn'&&r.cs&&!/Open globe/.test(r.cs.n)));
+  if(((r.d.spec==='breast'&&has('pec')&&r.cs&&/Mastectomy/.test(r.cs.n))||lb||eb||fb)&&p.mode==='bay'&&!spots.some(q=>q.pat===p)){spots.push({k:'tblock',lab:fb?'Epidural':eb?(r.d.spec==='eret'?'Retrobulbar block':'Peribulbar block'):lb?(r.d.spec==='pbody'?'TAP block':'PECS block'):'PEC block',pad:fb?'Epidural':eb?(r.d.spec==='eret'?'Retro':'Peri'):null,team:r.d.team,b:r.d.b,x:p.x,y:p.y,st:'need',t:8,mdOn:null,prog:0,pat:p,room:r});return;}
   if(r.d.spec==='ortho'&&has('block')){const sp=spots.find(q=>q.k==='block'&&q.st==='empty');
     if(sp){sp.st='arriving';sp.pat=p;sp.room=r;sp.prog=0;p.mode='stretcher';p.bay=null;p.blk=true;
       later(()=>goTo(p,sp.x,sp.y+4,()=>{p.mode='blk';sp.st='need';sp.t=7;sp.prog=0;},40),MOD.prep);return;}}
@@ -817,7 +860,7 @@ function rollToRoom(p,r){
 function toRoom(p,r){p.mode='stretcher';p.bay=null;later(()=>goTo(p,r.d.cx,r.d.ty+110,()=>{p.mode='table';checkReady(r);},40),MOD.prep*(r.d.b==='l'&&has('lvalet')?0.5:1));}
 function teamOfPat(p){if(p.room)return p.room.d.team;if(p.surg){const r=ROOMDEFS.find(r=>r.spec===p.surg.spec&&r.b===p.b);return r?r.team:null;}return null;}
 function ownWaiting(b,team){return waitingInBay(b).filter(p=>teamOfPat(p)===team);}
-let preMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null};
+let preMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null,f:null};
 function idleSpot(a){const rs=teamRooms(a.team).filter(r=>bOpen(r.d.b));if(!rs.length)return a.home;const i=actors.filter(x=>x.type==='md'&&x.team===a.team).indexOf(a);const r=rs[Math.max(0,i)%rs.length];return [r.d.cx+46,r.d.ty+30];}
 const jamT={};
 function preopTick(dt){
@@ -855,7 +898,7 @@ function ensureStaff(instant){
     r.staffA=a;if(!instant)goTo(a,sp[0],sp[1],null,40);
   }
 }
-const PRE_AUTO={c:'preopnp',h:'preanes',a:'preopteam',k:'kpreop',t:'tpreop',l:'lpreop',e:'epreop'},PRE_LAB={c:'Pre-op NP',h:'Clinic NP',a:'Pre-op resident',k:'Peds pre-op nurse',t:'Pre-op NP',l:'Pre-op nurse',e:'Pre-op nurse'};
+const PRE_AUTO={c:'preopnp',h:'preanes',a:'preopteam',k:'kpreop',t:'tpreop',l:'lpreop',e:'epreop',f:'fpreop'},PRE_LAB={c:'Pre-op NP',h:'Clinic NP',a:'Pre-op resident',k:'Peds pre-op nurse',t:'Pre-op NP',l:'Pre-op nurse',e:'Pre-op nurse',f:'Pre-op nurse'};
 const WEIGHT={crna:0.25,aa:0.25,res:0.5,fel:0.5};
 function teamRooms(t){return rooms.filter(r=>r.d.team===t&&roomOpen(r));}
 function teamNeed(t){
@@ -883,8 +926,9 @@ function ensureTeams(instant){
   for(const [u,b] of [['kwork','k'],['twork','t'],['awork','a']])if(has(u)&&!actors.some(a=>a.type==='tech'&&a.b===b)){const h=TECH_HOME[b];actor('tech',h[0]+30,h[1]-20,{speed:140,skin:rskin(),busy:false,b});}
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
+function awPad(r){return [r.d.cx+108,r.d.ty+170];} // by the baby warmer in the Fetal OR
 function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx,r.d.ty+186];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
-function spotPad(s){return s.k==='tblock'?(s.b==='e'?[s.x,s.y-58]:[s.x,s.y+52]):s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
+function spotPad(s){return s.k==='tblock'?(s.b==='e'||s.b==='f'?[s.x,s.y-56]:[s.x,s.y+52]):s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
 function updateDirectors(){
   for(const a of actors){
     if(a.type!=='md')continue;
@@ -917,7 +961,7 @@ function mdPresent(r){return mdAt(r.mdOn,mdPad(r));}
 
 // ================= ROOM LOGIC =================
 function unitsOf(c){return {b:c.b,t:Math.max(1,Math.round(c.m/15))};}
-function caseSecs(r,c){let m=c.m;if(r.d.b==='k'&&has('kfellow'))m*=0.9;if(has('tee')&&(r.d.spec==='cardiac'||r.d.spec==='hearttx'||r.d.spec==='tavr'))m*=0.85;let s=3+m*0.12;if(teaching()&&(r.d.staff==='res'||r.d.staff==='fel'))s*=0.8;return s;}
+function caseSecs(r,c){let m=c.m;if(r.d.b==='f'&&has('fsim'))m*=0.9;if(r.d.b==='k'&&has('kfellow'))m*=0.9;if(has('tee')&&(r.d.spec==='cardiac'||r.d.spec==='hearttx'||r.d.spec==='tavr'))m*=0.85;let s=3+m*0.12;if(teaching()&&(r.d.staff==='res'||r.d.staff==='fel'))s*=0.8;return s;}
 function payFor(r,c,happy){
   const u=unitsOf(c);let mult=1;const s=r.d.spec;
   if(r.blocked||(s==='joints'&&has('block')))mult*=1.3;
@@ -928,6 +972,8 @@ function payFor(r,c,happy){
   if(r.d.b==='l'&&has('lconcierge'))mult*=1.15;
   if(r.d.b==='l'&&has('lpavilion'))mult*=1.1;
   if(r.d.spec==='ecat'&&has('efemto'))mult*=1.3;
+  if(r.d.b==='f'&&has('fresus'))mult*=1.2;
+  if(r.d.b==='f'&&has('fconf'))mult*=1.15;
   if(r.d.spec==='pface'&&has('lvip'))mult*=1.4;
   return {amt:Math.round((u.b+u.t)*unitNow()*mult*(happy?1.25:1)),u,happy,flight:r.flight,blocked:r.blocked};
 }
@@ -939,7 +985,7 @@ function roomTick(r,dt){
   if(!roomOpen(r))return;
   const busy=r.st!=='open';r.idle+=busy?0:dt;r.busy+=busy?dt:0;
   const s=r.surg;
-  if(s&&(r.st==='ready'||r.st==='closing'||r.st==='hold'))s.mood=Math.max(0,s.mood-dt*0.035*MOD.moodDrain*(r.d.b==='k'&&has('childlife')?0.5:1)*(r.d.b==='l'&&has('lcafe')?0.4:1));
+  if(s&&(r.st==='ready'||r.st==='closing'||r.st==='hold'))s.mood=Math.max(0,s.mood-dt*0.035*MOD.moodDrain*(r.d.b==='k'&&has('childlife')?0.5:1)*(r.d.b==='l'&&has('lcafe')?0.4:1)*(r.d.b==='f'&&has('ffamily')?0.5:1));
   if(s&&r.st==='case')s.mood=Math.min(1,s.mood+dt*0.02);
   const pad=mdPad(r);
   const here=()=>onPad(pad[0],pad[1])||mdPresent(r);
@@ -947,10 +993,17 @@ function roomTick(r,dt){
     case 'ready':{
       r.wait+=dt;if(r.wait>3.5&&s&&!s.say&&Math.random()<dt*0.5)say(s,LINES.ready);
       if(here()){r.prog+=dt/(MOD.induce*(r.d.b==='k'&&has('ppi')?0.75:1));if(onPad(pad[0],pad[1]))sfx('pad');}else r.prog=Math.max(0,r.prog-dt*0.5);
-      if(r.prog>=1){r.st='case';r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;r.urine=false;if(s&&r.cs&&/Open globe/.test(r.cs.n))say(s,'Open globe: no sux, please!',3);else if(s&&Math.random()<0.5)say(s,r.d.kind==='radonc'?['Mask on, all clear.','Beam on in 3…','Everyone out of the vault!']:LINES.start);sfx('induce');if(r.d.b==='k'&&has('caudal')&&/hernia|Circumcision|Orchiopexy/i.test(r.cs.n)){r.blocked=true;floats.push({x:r.d.cx,y:r.d.ty+40,t:0,txt:'Caudal block',sub:'',col:'#2fbf71'});}if(s&&(r.d.id==='uro'&&has('robot')||r.d.robotic)&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
+      if(r.prog>=1){r.st='case';r.awDone=false;r.aw=null;r.ecmoSaid=false;r.t=0;r.dur=caseSecs(r,r.cs);r.pat.asleep=true;r.prog=0;r.said=false;r.urine=false;if(s&&r.cs&&/Open globe/.test(r.cs.n))say(s,'Open globe: no sux, please!',3);else if(s&&Math.random()<0.5)say(s,r.d.kind==='radonc'?['Mask on, all clear.','Beam on in 3…','Everyone out of the vault!']:LINES.start);sfx('induce');if(r.d.b==='k'&&has('caudal')&&/hernia|Circumcision|Orchiopexy/i.test(r.cs.n)){r.blocked=true;floats.push({x:r.d.cx,y:r.d.ty+40,t:0,txt:'Caudal block',sub:'',col:'#2fbf71'});}if(s&&(r.d.id==='uro'&&has('robot')||r.d.robotic)&&/Robotic/.test(r.cs.n)){s.console=true;goTo(s,r.d.cx-28,r.d.ty+176,null,20);}}
       break;}
     case 'case':{
       r.t+=dt;if(!r.said&&r.t>r.dur*0.55&&s&&Math.random()<0.6){say(s,LINES.closing);r.said=true;}
+      if(r.d.spec==='fetal'&&r.cs&&/EXIT/.test(r.cs.n)){
+        if(!r.awDone&&r.t>r.dur*0.4){r.awDone=true;r.aw={t:11,prog:0};if(s)say(s,/ECMO/.test(r.cs.n)?'Going on ECMO before we clamp.':'Baby is out to the shoulders. Airway, please.',3.5);}
+        if(r.aw){r.aw.t-=dt;const ap=awPad(r);if(onPad(ap[0],ap[1])){r.aw.prog+=dt/1.4;sfx('pad');}
+          if(r.aw.prog>=1){giveCash(ap[0],ap[1]-40,null,{amt:Math.round(6*unitNow()),u:{b:6,t:0},flat:'Baby airway secured',happy:false});r.aw=null;}
+          else if(r.aw.t<=0){floats.push({x:ap[0],y:ap[1]-40,t:0,txt:'Fetal team secured the airway',sub:'',col:'#64748b'});r.aw=null;}}
+        if(/ECMO/.test(r.cs.n)&&!r.ecmoSaid&&r.t>r.dur*0.7){r.ecmoSaid=true;floats.push({x:r.d.cx+150,y:r.d.ty+60,t:0,txt:'Baby to the NICU on ECMO',sub:'',col:'#db2777'});}
+      }
       if(r.d.id==='kidney'&&!r.urine&&r.t>r.dur*0.45){r.urine=true;if(s)say(s,"It's making urine!",3);}
       if(r.t>=r.dur){r.st='closing';r.prog=0;r.wait=0;if(s&&s.console){s.console=false;goTo(s,r.d.cx+34,r.d.ty+125,null,20);}}
       break;}
@@ -1111,7 +1164,7 @@ function ambTick(dt){
   else if(amb.st==='leaving'){amb.x+=dt*190;if(amb.x>840){amb.st='away';amb.t=0;}}
   for(const a of actors)if(a.follow){if(!actors.includes(a.follow)){a.follow=null;continue;}const f=a.follow;a.mov=f.path.length>0;if(a.mov)a.ph+=dt*10;a.dir=f.path.length&&f.path[0][0]<f.x?-1:1;a.x=f.x+a.fo[0];a.y=f.y+a.fo[1];}
 }
-let elevT=0,elevFlash=0,spaT=6,optT=7,vanT=0,vanArmed=true,painT=5,pianoT=0,pianoI=0;
+let elevT=0,elevFlash=0,spaT=6,optT=7,fimT=6,vanT=0,vanArmed=true,painT=5,pianoT=0,pianoI=0;
 const PIANO=[523,659,784,988,880,784,659,587,523,659,784,1047,988,784,698,659];
 const HARP=[392,494,587,784,659,587,494,440,392,523,659,784,880,784,659,523];let harpT=0,harpI=0;
 function harpTick(dt){if(!has('lpavilion')||!AC||!S.sound||timeScale>1)return;const a=AREA.p_lobby;if(!inR(a,P.x,P.y))return;harpT-=dt;if(harpT>0)return;harpT=0.32;const f=HARP[harpI++%HARP.length];tone(f,0.9,'triangle',0.014);if(harpI%8===1)tone(f/2,1.6,'sine',0.01);}
@@ -1146,7 +1199,7 @@ function jobsTick(dt){
 function pacuCovered(b){return actors.some(a=>a.type==='md'&&TEAMS[a.team].b===b&&(!TEAMS[a.team].req||has(TEAMS[a.team].req)));}
 function discharge(a){a.mode='walk';a.ready=false;a.walkT=gameT;a.fromIcu=a.pool==='icu'||a.pool==='picu';const pool=a.pool;a.bed=null;a.speed=105;const e=BLD[pool==='icu'?'a':pool==='picu'?'k':pool==='lsuite'||pool==='lvip'?'l':pool].exit.slice();if(pool==='lvip'){e[0]=PX+350;e[1]=PY-60;}if((pool==='lsuite'||pool==='lvip')&&has('lgarden'))giveCash(a.x,a.y-30,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'5-star review',happy:false});goTo(a,e[0],e[1],x=>kill(x),60);}
 function readyIn(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bed'&&a.ready&&a.pool===b).sort((x,y)=>x.readyT-y.readyT);}
-let pacuProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0},pacuMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null};
+let pacuProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0,f:0},pacuMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null,f:null};
 function pacuTick(dt){
   for(const b in BLD){const w=readyIn(b),p=BLD[b].pacuPad;const me=onPad(p[0],p[1]),md=mdAt(pacuMd[b],p);
     if(w.length&&(me||md)){pacuProg[b]+=dt/(me?1.0:1.2);if(me)sfx('pad');
@@ -1202,7 +1255,7 @@ function collide(x,y,r){
 }
 const doorOpen=g=>!g.lock||has(g.lock);
 function maxX(){return has('kids')||has('tower')?KX+800:780;}
-function maxY(){return has('merger')?Y_A+AH+170:has('affil')?Y_H+1020:1020;}
+function maxY(){return has('fetal')?FY+FH+60:has('merger')?Y_A+AH+170:has('affil')?Y_H+1020:1020;}
 function movePlayer(dt){
   const [ix,iy]=inputVec(dt);const sp=MOD.speed;
   const k=1-Math.exp(-dt*(ix||iy?16:20));
@@ -1270,6 +1323,7 @@ function coverageHTML(){
     if(T.req&&!has(T.req)){rows.push([T.lab+' (not hired yet)','Until then you cover: '+rs.map(roomLine).join(', ')]);continue;}
     const tr0=rs.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=rs.length-tr0+(T.nicu&&has('nicu')?1:0),tr=tr0+(T.labor==='a'&&has('aepi')?1:0)+(T.resus&&has('resus')?1:0);
     rows.push([T.lab+(n>1?'s ×'+n:''),rs.map(roomLine).concat(extra).join(', ')+'. '+(tr?tr+' trainee'+(tr>1?'s':''):'')+(tr&&cr?' + ':'')+(cr?cr+' CRNA/AA':'')+' → '+n+' attending'+(n>1?'s':'')+'.']);}
+  if(has('fimaging'))rows.push(['Fetal imaging','MRI and ultrasound techs. No anesthesia needed.']);
   if(has('eoptical'))rows.push(['Optical shop','An optician fits new glasses. No anesthesia needed.']);
   if(has('lspa'))rows.push(['Med spa','Nurse injectors and an aesthetician. No anesthesia needed.']);
   if(has('pain'))rows.push(['Pain clinic','Pain physician supervising a pain fellow and a resident (1:2).']);
@@ -1825,7 +1879,7 @@ function decorBuilding(b){
   if((b.id==='c'||b.id==='h'||b.id==='a')&&!officeBusy(b.id)&&visible(X+560,y0,160,330))lobbyExtras(X,y0,b.id);
   const pa=AREA[b.id+'_pacu'];
   if(visible(pa.x,pa.y,pa.w,pa.h)){
-    txt('PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
+    txt(b.id==='f'?'Maternal recovery':'PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
     drawBeds(b.id,MOD.beds[b.id]);
     const wd=b.id==='a'||b.id==='k'||b.id==='t'||b.id==='l'||b.id==='e',bd0=BEDS[b.id];
     if(b.id==='c'){add(1014,()=>nurseDesk(148,1004));add(1012,()=>crashCart(272,1002));}
@@ -2291,6 +2345,48 @@ function decorEye(){
     else txt('Optical shop · coming',L+op.w/2,T+100,12,'rgba(90,90,100,.5)',800);
   }
 }
+function decorFetal(){
+  if(!has('fetal')||!visible(KX,FY-60,720,FH+60))return;
+  const X=KX,Y=FY;
+  // fetal OR extras: a second anesthesia station for the baby, ultrasound with the fetal heart rate, a baby warmer, ECMO when owned
+  const fr=rooms.find(r=>r.d.id==='ffetal'),d=fr.d,ty=d.ty,on=fr.st==='case'||fr.st==='closing';
+  txt('Mom',d.cx-60,ty+62,7,'rgba(219,39,119,.7)',800);
+  add(ty+88,()=>{shadow(d.cx+108,ty+86,16,4);fillRR(d.cx+92,ty+54,32,32,5,'#e2e8f0');fillRR(d.cx+95,ty+40,26,16,2,'#1b2230');if(on){ctx.strokeStyle='#f472b6';ctx.lineWidth=0.9;ctx.beginPath();for(let k=0;k<12;k++)ctx.lineTo(d.cx+97+k*2,ty+50-(((gameT*2.2+k/12)%1)<0.3?3:0));ctx.stroke();}txt('BABY',d.cx+108,ty+70,5,'#be185d',800);});
+  add(ty+132,()=>{shadow(d.cx+108,ty+132,20,4);fillRR(d.cx+88,ty+112,40,20,5,'#f1f5f9');fillRR(d.cx+91,ty+114,34,14,4,'#fce7f3');ctx.fillStyle='rgba(255,180,90,.35)';ctx.fillRect(d.cx+90,ty+100,36,6);fillRR(d.cx+104,ty+92,8,8,2,'#fca5a5');txt('WARMER',d.cx+108,ty+138,4,'#64748b',800);});
+  add(ty+150,()=>{shadow(d.cx-110,ty+150,14,4);fillRR(d.cx-124,ty+112,28,36,4,'#e2e8f0');fillRR(d.cx-126,ty+100,32,18,2,'#1b2230');ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.arc(d.cx-110,ty+116,6,Math.PI,0);ctx.fill();txt(on?'FHR 142':'FHR',d.cx-110,ty+106,4.5,'#22d3ee',800);txt('U/S',d.cx-110,ty+156,4.5,'#64748b',800);});
+  if(has('fecmo'))add(ty+206,()=>{pump(d.cx-112,ty+190,on&&fr.cs&&/ECMO/.test(fr.cs.n));txt('ECMO',d.cx-112,ty+218,5,'#be185d',800);});
+  if(fr.aw){const ap=awPad(fr);padDraw(ap[0],ap[1],'#f472b6',fr.aw.prog,'pulse');txt('Baby',ap[0],ap[1]-4,9,'#fff',800);txt('airway',ap[0],ap[1]+7,8,'#fff',800);}
+  // pass-through window into the resuscitation room
+  add(Y+300,()=>{fillRR(X+322,Y+370,12,64,2,'rgba(170,215,245,.95)');});
+  // neonatal resuscitation room
+  const rs=AREA.f_resus;
+  if(has('fresus')){txt('Neonatal resus',rs.x+rs.w/2,rs.y+14,9,'rgba(219,39,119,.7)',800);
+    add(rs.y+110,()=>{shadow(rs.x+50,rs.y+110,20,5);fillRR(rs.x+30,rs.y+86,40,24,5,'#f1f5f9');ctx.fillStyle='rgba(255,180,90,.35)';ctx.fillRect(rs.x+30,rs.y+70,40,8);fillRR(rs.x+46,rs.y+90,10,12,3,'#fca5a5');});
+    add(rs.y+190,()=>incubator(rs.x+100,rs.y+172,true,true));
+    [[rs.x+40,rs.y+150,'#f472b6','Neonatologist'],[rs.x+100,rs.y+110,'#7dd3fc','NICU nurse']].forEach((q,i)=>add(q[1]+4,()=>{person(q[0],q[1],{body:q[2],cap:'#ffffff',skin:SKINS[(i*3+1)%6],seed:600+i,mask:true});ctx.font='800 7px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(q[3],q[0],q[1]+10);ctx.fillStyle='#1e3a5f';ctx.fillText(q[3],q[0],q[1]+10);}));
+    if(has('fecmo'))add(rs.y+220,()=>{pump(rs.x+40,rs.y+200,false);});}
+  else if(visible(rs.x,rs.y,rs.w,rs.h))txt('Resus room · coming',rs.x+rs.w/2,rs.y+120,9,'rgba(90,90,100,.5)',800);
+  // fetal imaging: MRI and ultrasound
+  const im=AREA.f_imaging;
+  if(has('fimaging')){txt('Fetal imaging',im.x+im.w/2,im.y+14,9,'rgba(50,80,130,.6)',800);add(im.y+120,()=>mriBore(im.x+75,im.y+100,true));
+    add(im.y+210,()=>{shadow(im.x+75,im.y+210,20,4);fillRR(im.x+52,im.y+170,46,36,4,'#e2e8f0');fillRR(im.x+54,im.y+160,42,22,2,'#1b2230');ctx.fillStyle='rgba(203,213,225,.8)';ctx.beginPath();ctx.moveTo(im.x+75,im.y+163);ctx.arc(im.x+75,im.y+163,17,0.5,2.6);ctx.fill();circ(im.x+73,im.y+172,3.5,'#f1f5f9');});}
+  else if(visible(im.x,im.y,im.w,im.h))txt('Imaging · coming',im.x+im.w/2,im.y+120,9,'rgba(90,90,100,.5)',800);
+  // fetal care conference room
+  const cf=AREA.f_conf;
+  if(has('fconf')){txt('Fetal care conference',cf.x+cf.w/2,cf.y+14,9,'rgba(50,80,130,.6)',800);
+    add(cf.y+40,()=>{fillRR(cf.x+40,cf.y+24,128,30,3,'#1b2230');fillRR(cf.x+42,cf.y+26,124,26,2,'#334155');ctx.fillStyle='rgba(203,213,225,.75)';ctx.beginPath();ctx.moveTo(cf.x+104,cf.y+28);ctx.arc(cf.x+104,cf.y+28,22,0.6,2.5);ctx.fill();circ(cf.x+100,cf.y+38,4,'#e2e8f0');});
+    add(cf.y+150,()=>{shadow(cf.x+104,cf.y+150,56,8);fillRR(cf.x+52,cf.y+110,104,40,16,'#a1887f');fillRR(cf.x+52,cf.y+106,104,34,16,'#d7ccc8');});
+    [[cf.x+70,cf.y+100,'#fbcfe8'],[cf.x+138,cf.y+100,'#bfdbfe'],[cf.x+70,cf.y+170,'#bbf7d0'],[cf.x+138,cf.y+170,'#24396b']].forEach((q,i)=>add(q[1]+4,()=>person(q[0],q[1],{body:q[2],cap:SKINS[(i+2)%6],pat:null,skin:SKINS[(i+2)%6],seed:610+i,s:0.88,coat:i<3})));}
+  else if(visible(cf.x,cf.y,cf.w,cf.h))txt('Conference · coming',cf.x+cf.w/2,cf.y+120,9,'rgba(90,90,100,.5)',800);
+  // maternal recovery: fetal heart monitoring at each bed
+  BEDS.f.forEach((p,i)=>{if(i<MOD.beds.f&&visible(p[0]-40,p[1]-40,80,80))add(p[1]-30,()=>{fillRR(p[0]-38,p[1]-24,14,20,2,'#e2e8f0');fillRR(p[0]-37,p[1]-22,12,8,1,'#fff7ed');ctx.strokeStyle='#f472b6';ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<6;k++)ctx.lineTo(p[0]-36+k*2,p[1]-18+Math.sin(gameT*3+k)*1.5);ctx.stroke();});});
+  // family suite in the lobby
+  if(has('ffamily')&&visible(X+560,Y+150,150,130)){txt('Family suite',X+640,Y+160,8,'rgba(219,39,119,.65)',800);
+    add(Y+222,()=>{shadow(X+640,Y+222,36,6);fillRR(X+604,Y+204,72,12,5,'#f9a8d4');fillRR(X+604,Y+210,72,14,6,'#fbcfe8');});
+    add(Y+216,()=>{person(X+622,Y+208,{body:'#f6b93b',cap:SKINS[1],pat:null,skin:SKINS[1],seed:620,s:0.85});person(X+658,Y+208,{body:'#74b9ff',cap:SKINS[4],pat:null,skin:SKINS[4],seed:621,s:0.85});});
+    add(Y+250,()=>{fillRR(X+630,Y+236,20,12,3,'#c8a27a');fillRR(X+634,Y+232,8,5,1,'#ffffff');});
+    add(Y+196,()=>{person(X+590,Y+188,{body:'#a78bfa',cap:'#ede9fe',skin:SKINS[2],seed:622,s:0.88});});}
+}
 function decorLumiere(){
   if(!has('lumiere')||!visible(LX,0,720,LH))return;
   const X=LX;
@@ -2470,7 +2566,7 @@ function draw(){
   for(const k in BLD){const b=BLD[k];const bd=b.board;
     if(visible(bd.px-30,bd.py-30,60,60)&&bOpen(k)){const cs=canSend(k);padDraw(bd.px,bd.py,cs?'#f08a4b':'#b9c4d2',cs?(boardProg[k]||0):0,'idle');txt('Send',bd.px,bd.py,11,'#fff',800);}
     add(bd.y+bd.h,()=>drawBoard(b));}
-  decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorLumiere();pavilion();decorEye();decorShuttle();
+  decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorLumiere();pavilion();decorEye();decorFetal();decorShuttle();
   rooms.forEach(r=>{if(roomOpen(r)&&visible(r.d.x0,r.d.ty-20,r.d.x1-r.d.x0,250))roomFurniture(r);});
   for(const a of actors){if(!visible(a.x-24,a.y-56,48,66))continue;add(a.y,()=>drawActor(a));}
   add(P.y,()=>person(P.x,P.y,{body:'#24396b',cap:'#ff7f50',pat:'stars',skin:SKINS[0],mov:P.mov,ph:P.ph,dir:P.dir,seed:1,badge:'#ffd54a'}));
@@ -2574,7 +2670,7 @@ function unlock(u){
   S.owned[u.id]=true;delete S.paid[u.id];calcMods();applyDefs();if(u.id==='kfellow'){const r=rooms.find(r=>r.d.id==='kspine');if(r&&r.staffA)r.staffA.kind='fel';}unlockLog.push([u.id,Math.round(gameT)]);
   ensureStaff(false);ensureTeams(false);ensureSpots();
   toast(u.name,u.d);sfx('unlock');confetti();save();
-  if(nOwned()>=TOTAL_UPG)later(()=>{confetti();toast('Clearview complete!','The fetal surgery center comes in a later update.');},3.3);
+  if(nOwned()>=TOTAL_UPG)later(()=>{confetti();toast('Fetal center complete!','More is coming in the next update.');},3.3);
   PADS=padSpots();updateHud();
 }
 
@@ -2585,6 +2681,7 @@ function pickTarget(){
   let best=null,bd=1e9;const pz0=zoneOf(P.x,P.y);const cand=(x,y,score,t)=>{if(zoneOf(x,y)!==pz0&&!/^Unlock/.test(t))score+=1500;if(score<bd){bd=score;best={x,y,txt:t};}};const D=(x,y)=>Math.hypot(P.x-x,P.y-y);
   for(const r of rooms){if(!roomOpen(r)||covered(r)||!bOpen(r.d.b))continue;
     if(r.st==='closing'||r.st==='ready'){const p=mdPad(r);cand(p[0],p[1],D(p[0],p[1])-(r.st==='closing'?60:0),(r.st==='closing'?(personal(r)?'Wake up your patient in ':'Be there for emergence in '):(personal(r)?'Put your patient to sleep in ':'Be there for induction in '))+r.d.name);}}
+  for(const r of rooms){if(!r.aw)continue;const ap=awPad(r);cand(ap[0],ap[1],D(ap[0],ap[1])-150,'Secure the baby\'s airway in the Fetal OR');}
   for(const k in BLD){if(!bOpen(k)||pacuCovered(k))continue;const n=readyIn(k).length;if(n){const p=BLD[k].pacuPad;cand(p[0],p[1],Math.hypot(P.x-p[0],P.y-p[1])-20,'Post-op check: discharge PACU patient'+(n>1?'s':'')+' ('+n+' ready)');}}
   for(const k in BLD){if(!bOpen(k)||has(PRE_AUTO[k]))continue;const n=waitingInBay(k).length;if(n){const p=BLD[k].clearPad;cand(p[0],p[1],Math.hypot(P.x-p[0],P.y-p[1])-30,'Clear the patient'+(n>1?'s':'')+' waiting in pre-op ('+n+')');}}
   for(const sp of spots){if((sp.k!=='tblock'&&sp.k!=='block')||sp.st!=='need'||sp.mdOn)continue;const T=TEAMS[sp.team];if(zoneOf(sp.x,sp.y)!==pz0&&T&&(!T.req||has(T.req)))continue;const p=spotPad(sp);cand(p[0],p[1],D(p[0],p[1])-40,sp.k==='tblock'?'Do the '+(sp.lab||'PEC block')+' in pre-op (green pad)':'Do the nerve block (green pad)');}
@@ -2600,11 +2697,11 @@ function pickTarget(){
   const k=playerBld();
   const u=nextUpgrades()[0];
   if(u){const left=u.cost-(S.paid[u.id]||0);return {x:null,txt:'Cases running… next: '+u.name+' at '+fmt(left)};}
-  return {x:null,txt:'All caught up! The fetal surgery center comes in a later update.'};
+  return {x:null,txt:'All caught up! More is coming in the next update.'};
 }
 
 // ================= MAIN LOOP =================
-let boardProg={},spawnT={c:1,h:1,a:1,k:1,t:1,l:1,e:1},saveT=0,beepT=0,qEmpty=0,unlockLog=[],boardT={c:0,h:0,a:0,k:0,t:0,l:0,e:0},histT=0;
+let boardProg={},spawnT={c:1,h:1,a:1,k:1,t:1,l:1,e:1,f:1},saveT=0,beepT=0,qEmpty=0,unlockLog=[],boardT={c:0,h:0,a:0,k:0,t:0,l:0,e:0,f:0},histT=0;
 function update(dt){
   gameT+=dt;S.time+=dt;
   for(let i=timers.length-1;i>=0;i--)if(timers[i].t<=gameT){const f=timers[i].f;timers.splice(i,1);f();}
@@ -2616,7 +2713,7 @@ function update(dt){
     const desired=Math.min(5,1+Math.ceil(open*0.5)+MOD.qBonus);
     spawnT[k]-=dt;if(spawnT[k]<=0&&q.length<desired){spawnSurgeon(k);spawnT[k]=[2.4,1.6,1.3,1.0][MOD.qBonus];}
     q.forEach((s,i)=>{const p=queuePos(k,i);if(s.st==='queue'){if(Math.hypot(s.x-p[0],s.y-p[1])>2&&!s.path.length){s.path=route(s.x,s.y,p[0],p[1]);s.deadline=gameT+15;}
-        if(rooms.some(r=>fits(r,s)))s.mood=Math.max(0,s.mood-dt*0.03*MOD.moodDrain*(k==='l'&&has('lcafe')?0.4:1));
+        if(rooms.some(r=>fits(r,s)))s.mood=Math.max(0,s.mood-dt*0.03*MOD.moodDrain*(k==='l'&&has('lcafe')?0.4:1)*(k==='f'&&has('ffamily')?0.5:1));
         if(i===0&&s.mood<0.6&&!s.say&&Math.random()<dt*0.08)say(s,LINES.queue);}
       else if(s.st==='arrive'&&!s.path.length&&!s.onArrive)s.st='queue';});
     const bd=BLD[k].board;
@@ -2636,6 +2733,7 @@ function update(dt){
   pianoTick(dt);harpTick(dt);
   if(has('lspa')){spaT-=dt;if(spaT<=0){spaT=4+Math.random()*2.5;const iv=has('lhydra')&&Math.random()<0.4,k=Math.floor(Math.random()*3);const n=iv?'IV hydration drip':['Botox','Filler','Laser facial'][k];giveCash(LX+560,990,null,{amt:Math.round((iv?5:[3,4,3][k])*unitNow()),u:{b:iv?4:3,t:1},flat:n,happy:false});}}
   if(has('eoptical')){optT-=dt;if(optT<=0){optT=5+Math.random()*2.5;const k=Math.floor(Math.random()*3);giveCash(EX+1344,660,null,{amt:Math.round([3,4,2][k]*unitNow()),u:{b:[3,3,2][k],t:[0,1,0][k]},flat:['New glasses','Progressive lenses','Sunglasses'][k],happy:false});}}
+  if(has('fimaging')){fimT-=dt;if(fimT<=0){fimT=5+Math.random()*2.5;const m=Math.random()<0.5;giveCash(KX+414,FY+700,null,{amt:Math.round((m?5:3)*unitNow()),u:{b:m?4:3,t:1},flat:m?'Fetal MRI':'Fetal echo',happy:false});}}
   vanTick(dt);
   if(has('stipend')){const v=recentIncome()/60*0.08*dt;S.money+=v;S.earned+=v;}
   updateUnlocks(dt);
@@ -2667,7 +2765,7 @@ function loop(now){const d=(now-last)/1000;last=now;try{frame(d);}catch(e){conso
 
 // ================= START / MENU =================
 function startGame(){
-  makeRooms();actors=[];queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[]};spots=[];preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[]};applyDefs();jobs={meeting:null,teach:null};
+  makeRooms();actors=[];queues={c:[],h:[],a:[],k:[],t:[],l:[],e:[],f:[]};spots=[];preQ={c:[],h:[],a:[],k:[],t:[],l:[],e:[],f:[]};applyDefs();jobs={meeting:null,teach:null};
   {const nb=['t','k','a','h','c'].find(bOpen);if(nb==='c'){P.x=265;P.y=120;}else{P.x=BLD[nb].x0+436;P.y=BLD[nb].y0+146;}}
   // reopening the game: pick up where you were standing (Lumière, the C-suite or the main campus)
   vanArmed=false; // reopening on a shuttle pad shouldn't open the map: step off first
