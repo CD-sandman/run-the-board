@@ -187,7 +187,7 @@ const BLD={
   k:{id:'k',x0:KX,y0:Y_A,name:"Children's hospital",exit:[KX+775,Y_A+150],spawn:'right',home:[KX+340,Y_A+1110],boardBy:'kordir',boardLab:'Peds OR director',gate:'kids'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0,x=b.x0=b.x0||0;b.board={x:x+382,y:y+14,w:176,h:62,px:x+470,py:y+118};b.q0=[x+370,y+188];b.preop=[[x+48,y+198],[x+108,y+198],[x+168,y+198]];b.clearPad=[x+218,y+128];});
-BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1010,500];Object.assign(BLD.e,{board:{x:EX+562,y:310,w:176,h:62,px:EX+650,py:414},q0:[EX+610,470],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+170,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1010,500];Object.assign(BLD.e,{board:{x:EX+362,y:424,w:176,h:62,px:EX+450,py:530},q0:[EX+790,560],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+170,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',req2:'partner1b',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -2227,11 +2227,10 @@ function decorEyeBuilding(b){
   const X=EX,open=bOpen('e');if(!visible(X-60,0,1400,1000))return;
   // the iris: a round glass-domed atrium with a dark pupil medallion
   const cx=X+650,cy=500;
-  if(visible(cx-200,cy-200,400,400))add(-1e6,()=>{const g=ctx.createRadialGradient(cx,cy,30,cx,cy,196);g.addColorStop(0,'#0c2d40');g.addColorStop(0.2,'#0e7490');g.addColorStop(0.55,'#5fb8cf');g.addColorStop(1,'#d8eef4');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,196,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1.2;for(let k=0;k<36;k++){const a=k/36*Math.PI*2;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*48,cy+Math.sin(a)*48);ctx.lineTo(cx+Math.cos(a)*190,cy+Math.sin(a)*190);ctx.stroke();}
-    ctx.fillStyle='#0b1b26';ctx.beginPath();ctx.arc(cx,cy,42,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(cx-14,cy-15,10,7,-0.5,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#0e7490';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,196,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.ellipse(cx-60,cy-80,90,40,-0.6,0,Math.PI*2);ctx.fill();});
+  if(visible(cx-170,cy-170,340,340)){const R=158,g=ctx.createRadialGradient(cx,cy,20,cx,cy,R);g.addColorStop(0,'rgba(12,45,64,.55)');g.addColorStop(0.2,'rgba(14,116,144,.38)');g.addColorStop(0.6,'rgba(95,184,207,.24)');g.addColorStop(1,'rgba(216,238,244,.15)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;for(let k=0;k<32;k++){const a=k/32*Math.PI*2;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*34,cy+Math.sin(a)*34);ctx.lineTo(cx+Math.cos(a)*(R-6),cy+Math.sin(a)*(R-6));ctx.stroke();}
+    ctx.fillStyle='rgba(11,27,38,.6)';ctx.beginPath();ctx.arc(cx,cy,28,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(cx-9,cy-10,7,5,-0.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(14,116,144,.55)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();}
   txt('Cataract flow suite',X+570,330,8,'rgba(12,74,110,.6)',800);txt('Retina wing',X+888,330,8,'rgba(12,74,110,.6)',800);
   if(open&&officeBusy('e'))fillRR(X+470,604,360,72,12,'rgba(253,203,110,.25)');
   // welcome lobby at the west entrance
