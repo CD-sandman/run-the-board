@@ -1156,15 +1156,16 @@ function flightArrive(s,p){
   crew.forEach((a,i)=>goTo(a,HELI[0]+30,HELI[1]-8+i*20,()=>{if(++n>=2)later(start,0.6);},20));
   later(start,14);
 }
-function ambArrive(){if(amb.st==='away'||amb.st==='leaving'){amb.st='arriving';amb.t=0;if(amb.x<AMB_PARK[0])amb.x=AMB_PARK[0];}}
+const AMB_TURN=794; // the arrivals road turns south here, before the fetal wing
+function ambArrive(){if(amb.st==='away'){amb.x=AMB_TURN;amb.v=520;}if(amb.st==='away'||amb.st==='leaving'){amb.st='arriving';amb.t=0;if(amb.x<AMB_PARK[0])amb.x=AMB_PARK[0];}}
 function ambTick(dt){
   amb.t+=dt;
-  if(amb.st==='arriving'){amb.x=Math.max(AMB_PARK[0],amb.x-dt*150);if(amb.x<=AMB_PARK[0]){amb.st='parked';amb.t=0;}}
+  if(amb.st==='arriving'){if((amb.v||0)>0){amb.v=Math.max(0,amb.v-dt*170);amb.x=AMB_TURN;}else{amb.x=Math.max(AMB_PARK[0],amb.x-dt*150);if(amb.x<=AMB_PARK[0]){amb.st='parked';amb.t=0;}}}
   else if(amb.st==='parked'){
     while(groundQ.length){const g=groundQ.shift();if(!actors.includes(g.p))continue;
       const crew=[0,1].map(i=>actor('ems',AMBO[0]-6,AMBO[1]+(i?14:-8),{speed:150,skin:rskin(),lab:'EMS'}));escortTo(g.s,g.p,crew,true);}
     if(amb.t>2&&!actors.some(a=>a.type==='ems'))amb.st='leaving',amb.t=0;}
-  else if(amb.st==='leaving'){amb.x+=dt*190;if(amb.x>840){amb.st='away';amb.t=0;}}
+  else if(amb.st==='leaving'){if(amb.x<AMB_TURN)amb.x=Math.min(AMB_TURN,amb.x+dt*190);else{amb.v=(amb.v||0)+dt*190;if(amb.v>520){amb.st='away';amb.t=0;}}}
   for(const a of actors)if(a.follow){if(!actors.includes(a.follow)){a.follow=null;continue;}const f=a.follow;a.mov=f.path.length>0;if(a.mov)a.ph+=dt*10;a.dir=f.path.length&&f.path[0][0]<f.x?-1:1;a.x=f.x+a.fo[0];a.y=f.y+a.fo[1];}
 }
 let elevT=0,elevFlash=0,spaT=6,optT=7,fimT=6,vanT=0,vanArmed=true,painT=5,pianoT=0,pianoI=0;
@@ -1463,7 +1464,7 @@ function drawOutside(){
   // academic arrivals: helipad (left), ambulance bay (right), walkways meeting at the hallway door
   if(visible(0,Y_A+AH-20,780,240)){
     const Y0=Y_A+AH,D=[340,Y0+40];
-    ctx.fillStyle='#8d96a3';ctx.fillRect(432,Y0+86,388,52);ctx.strokeStyle='#f5f6fa';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(572,Y0+112);ctx.lineTo(820,Y0+112);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='#8d96a3';ctx.fillRect(432,Y0+86,362,52);ctx.strokeStyle='#f5f6fa';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(572,Y0+112);ctx.lineTo(794,Y0+112);ctx.stroke();ctx.setLineDash([]);
     ctx.fillStyle='#b3bac4';ctx.fillRect(432,Y0+86,124,52);txt('AMBULANCE',494,Y0+130,8,'rgba(255,255,255,.75)',800);
     const walk=(pts)=>{ctx.lineCap='round';ctx.lineJoin='round';[[22,'#b9b2a3'],[17,'#e7e2d6']].forEach(([w,c])=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke();});ctx.lineCap='butt';ctx.lineJoin='miter';};
     walk([[340,Y0-6],D,[HELI[0]+52,HELI[1]-16]]);walk([D,[AMBO[0]-8,AMBO[1]]]);
@@ -1473,8 +1474,11 @@ function drawOutside(){
     if(own){const wx=hx-72,wy=hy-46;ctx.strokeStyle='#7f8c9d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(wx,wy+30);ctx.lineTo(wx,wy);ctx.stroke();const fl=Math.sin(gameT*5)*2;ctx.fillStyle='#ff9f43';ctx.beginPath();ctx.moveTo(wx,wy-1);ctx.lineTo(wx+18,wy+2+fl);ctx.lineTo(wx+18,wy+6+fl);ctx.lineTo(wx,wy+8);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(wx+6,wy+1,3,6);}
     else txt('Helipad coming soon',hx,hy+76,11,'rgba(40,60,80,.6)',800);
     add(Y0+92,()=>{ctx.fillStyle='#5b6b88';ctx.fillRect(444,Y0+66,4,26);ctx.fillRect(592,Y0+66,4,26);fillRR(438,Y0+60,164,12,3,'rgba(91,107,136,.92)');txt('EMERGENCY',520,Y0+66.5,7,'#ffd54a',800);});
-    if(amb.st!=='away')add(Y0+126,()=>ambulance(amb.x,Y0+112,amb.st!=='away'));
+    if(amb.st!=='away'&&!(amb.v>0))add(Y0+126,()=>ambulance(amb.x,Y0+112,amb.st!=='away'));
   }
+  // the road turns south before the fetal wing, so the ambulance never drives into a building
+  {const Y0=Y_A+AH;if(visible(740,Y0+80,120,760)){ctx.fillStyle='#8d96a3';ctx.fillRect(AMB_TURN-26,Y0+86,52,760);ctx.strokeStyle='#f5f6fa';ctx.lineWidth=2;ctx.setLineDash([12,10]);ctx.beginPath();ctx.moveTo(AMB_TURN,Y0+140);ctx.lineTo(AMB_TURN,Y0+846);ctx.stroke();ctx.setLineDash([]);}
+    if(amb.st!=='away'&&amb.v>0)add(Y0+112+amb.v+14,()=>{ctx.save();ctx.translate(AMB_TURN,Y0+112+amb.v);ctx.rotate(amb.st==='leaving'?Math.PI/2:-Math.PI/2);ambulance(0,0,true);ctx.restore();});}
 }
 function ambulance(x,y,on){shadow(x,y+14,34,6);fillRR(x-32,y-14,64,28,5,'#ffffff');fillRR(x-32,y-2,64,5,0,'#e53935');fillRR(x+20,y-14,14,28,5,'#f1f2f6');fillRR(x+24,y-10,8,20,3,'#9fd3ff');
   ctx.fillStyle='#e53935';ctx.fillRect(x-14,y-10,4,12);ctx.fillRect(x-18,y-6,12,4);const b=Math.sin(gameT*14)>0;fillRR(x+14,y-16,8,4,1,b?'#ff3b3b':'#3b82f6');fillRR(x+14,y+12,8,4,1,b?'#3b82f6':'#ff3b3b');circ(x-20,y+15,3.5,'#333');circ(x+18,y+15,3.5,'#333');}
