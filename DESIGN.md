@@ -348,3 +348,26 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
   - The OR row is Egg retrieval, Gyn 1, Gyn 2, C-section, Accreta (the last four didn't move).
   - The lobby's OR board is narrower (160) and set left, leaving a clear walkway into the east hallway, blood bank and skybridge. When it touched the wall, the bot could not reach the blood bank button.
 - Main entrance (owner asked): a front door at the lobby's top-left (x X+100..170) opens onto a plaza (`w_front`) with a canopy, a sign, planters and a drop-off lane. Discharged women's center patients leave this way ([WX+135, WY-100]). Surgeons still arrive down the staff walkway from the academic center.
+
+## Women's Hospital, rebuilt (Dec 14, 2026; replaces the cloister layout above)
+- Owner's reasoning: width is scarce, north-south length is cheap. Trauma belongs below the academic center, by the helipad, ambulance bay, resus bays and Trauma OR. The women's hospital belongs in a "Women & Infants" column: Children's (NICU) → Fetal & Neonatal → Women's.
+- Placement: WX=KX (860), WY=FY+FH (4660), 720 wide, 2624 tall, flush under the fetal center. Joined directly, hallway to hallway: a short connector (`f_link`) runs down the fetal center's east edge from its main corridor (the fetal conference room shrank to 139 wide) into the women's staff street.
+- Layout, top to bottom:
+  - Staff street.
+  - Full-width lobby. `BLD.w.y0` = WY+85, so the standard board, pre-op, desk and queue positions land in the lobby. The pharmacy and family room are walled rooms in the lobby's bottom right.
+  - West clinical stack, on 56-wide halls that all branch off a north-south main corridor (`w_spine`):
+    - Egg retrieval, Gyn 1, Gyn 2
+    - an 8-bay recovery
+    - C-sections 1–3
+    - Accreta OR (double) and the OB anesthesia workroom
+    - Labor rooms 1–5 and 6–10 around an L&D hall with a nurses' station
+    - Birthing suites (tubs, N₂O) and the OB procedure room
+    - Lactation & postpartum and OB triage
+    - L&D arrivals
+  - East column: the fertility clinic (embryology lab, transfer rooms, fertility waiting) and a long open-air green atrium. It sits behind the corridor's glass wall, with doors only at waiting areas.
+- Entrances: main (west, off the road, with a car at the curb), L&D 24/7 (west, south end, into arrivals then triage), fertility (east, with parking), the fetal connector, and surgeons arriving at the main entrance (spawn `wfront`).
+- Central blood bank (`bb_bank`): a small building below the academic center, by the helipad, entered from the heli area. Tubes run up to the academic center and down the road side into the women's hospital by the accreta OR. It is the campus's only blood bank, and the future trauma center will sit around it.
+- New upgrades: C-section room 2, Labor rooms 6–10, C-section room 3 (204 total). "Skybridge to the fetal center" became the "Maternal-fetal medicine team", with the same effect. Labor spots are `labor_w` (5, with Labor & delivery) and `labor_w2` (5). Their epidural pads sit just inside each room's door (`spotPad`). The labor resident moves into the women's L&D (`epiHome()`) once it opens.
+- Accreta moms now recover in the women's recovery, not the Surgical ICU, which is across campus.
+- Engine fix: `goTo` deadlines now scale with route length (1.5× walk time + 4 s, at least the given timeout). Long walks in tall buildings no longer trigger rescue teleports. All suites show 0 rescues.
+- Tests: tools/fullw.js (181→204, about 138 game-seconds per upgrade, 0 rescues).
