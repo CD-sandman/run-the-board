@@ -328,7 +328,7 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
   - Embryology lab: egg retrievals pay 30% more.
   - Cell saver & IR balloons: accreta pays 25% more and runs 10% faster.
   - Skybridge: fetal and accreta cases pay 10% more. It runs hallway to hallway: from the fetal center's main corridor (between the Fetal OR and maternal recovery) to a short east hallway in the women's lobby (`w_east`). The blood bank sits below that hallway. It first came out of maternal recovery, and the owner pointed out that bridges must connect hallways.
-  - Lactation suite: women's recovery is 30% shorter.
+  - Lactation room: women's recovery is 30% shorter. It's a private walled room (`w_lact`) at the lobby's south-east corner with a PRIVATE sign. The pharmacy is a walled shop (`w_pharm`) off the lobby with a storefront sign. The owner pointed out that neither belongs in the open lobby. The blood bank's door now opens from the east hallway.
   - Family seating in the garden: women's center surgeons get grumpy half as fast.
   - Steady income: transfer rooms and the pharmacy.
   - Call rooms speed up C-sections here as well as trauma.
