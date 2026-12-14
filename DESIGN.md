@@ -295,9 +295,24 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - The roof has a parapet, a wooden deck around a glass deal pavilion (solid glass walls with doors facing the stairs and the helipad), a helipad with blinking lights, a windsock, a terrace corner with loungers and an umbrella, two air-conditioning units and planters. Price buttons sit in a row left of the stairs.
 - Contracts (each needs signing in person): when you buy one, a corporate helicopter lands and the other side walks in and sits at the far end of the table. You stand on the gold Sign pad at the head of the table for about a second. You get a signing bonus of 10% of the price, the effect starts, a framed copy hangs on the pavilion wall, and the visitor flies off. A contract you bought but haven't signed survives a reload, with the visitor already seated. The hint system points at the Sign pad.
   - Payer renegotiation (Payer VP): every case pays 8% more.
-  - Exclusive anesthesia contract (Hospital CEO): one more surgeon waits in every building.
+  - Exclusive anesthesia contract (Hospital CEO): surgeons line up 40% faster in every building. (It first added one more surgeon to every queue. That pushed an internal count past a 4-step table and stopped all arrivals. Raising the queue cap would put a 6th surgeon on the pre-op bays.)
   - Malpractice discount (Insurer): a steady payment of about 6% of recent income.
   - Quality dashboard (Quality chief): surgeons get grumpy 25% slower. The live screen in the pavilion turns on.
 - Effects use `signed(id)`, not `has(id)`. Test: tools/fullr.js (157→162, the bot signs all four).
 - Still to come (as of 2026-12-14): academic extras, then the finale.
 - On the roof you wear a charcoal suit, white shirt, red tie and your own hair, with a little sparkle as you change. You change at the top of the stairs and back into scrubs on the way down. The C-suite stays in scrubs: that's everyday department business.
+
+## Critical Care Tower (upgrades 163–178)
+- Left of the academic center (x about -1025 to 0). A skybridge runs from the west end of the academic middle hallway (the one between the OR rows) into a round hub. The hub holds the elevators, a family lounge, the airway pager desk and the tele-ICU screens.
+- Five round pods, each a ring of 8 glass rooms around a nurses' station:
+  - Cardiac ICU at the top.
+  - Surgical ICU at the bottom.
+  - Burn ICU to the west, behind an airlock.
+  - Neuro ICU and Trauma ICU off the bridge corridor.
+- Ring walls are chains of small solid blocks (`CIRCW`). Locked doors are blocks that carry a lock ID. Areas and portals let patients and the test bot find their way.
+- Big cases recover in the matching pod once the tower opens (`icuPool(spec)`): heart to Cardiac, neuro and spine to Neuro, trauma to Trauma, the rest to Surgical. If the preferred pod is full, the patient goes to any open pod. Patients stay 24 s, then leave by the hub elevators. The old academic ICU closes, and its patients are discharged when the tower opens.
+- Every occupied pod bed pays 0.4% of recent income per second; Tele-ICU nights raise that by 25%. A total floats over the hub every 12 s. Direct admissions arrive by the hub elevators every 20–30 s per pod (twice as often with the Critical care director).
+- Bedside procedures pop up as colored pads just inside the room fronts, at most 2 per pod. They wait and vanish quietly if the patient leaves. Each pod has its own procedures, for example ECMO cannulation in the Cardiac ICU or a tub-room dressing change in the Burn ICU. Fellows do them after 6 s (Cardiac ICU fellows, then ICU fellows for every pod). The Family lounge makes them pay 20% more.
+- Airway pager: every 45–90 s a red pad appears in a campus PACU or an ICU pod. It waits for you; stand on it for a bonus. The Airway team answers it for you after 9 s.
+- Call rooms replace the old ICU: four sleep pods (one paged now and then), lockers, a coffee corner and a couch with a TV. Trauma and C-section inductions in the academic center go 40% faster.
+- Test: tools/fulli.js (162→178, about 170 game-seconds per upgrade, 0 rescues).
