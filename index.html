@@ -1308,7 +1308,7 @@ function updateHud(){
   let t;
   if(personal(rooms[0]))t='Your own case';
   else{const mine=myRooms();let d=0,s=0;mine.forEach(r=>{if(r.d.staff==='res'||r.d.staff==='fel')s++;else d++;});
-    t=s?'Supervising '+s+'/2':d?'Directing '+d+'/4':'Free to roam';}
+    t=s&&d?'Covering '+(s+d)+' · '+(s*2+d)+'/4':s?'Supervising '+s+'/2':d?'Directing '+d+'/4':'Free to roam';}
   t+=' ▾';if($('dir').textContent!==t){$('dir').textContent=t;$('dir').hidden=false;}
 }
 function roomLine(r){return r.d.name+' ('+STAFF_LABEL[r.d.staff]+')';}
@@ -1316,7 +1316,7 @@ function coverageHTML(){
   const rows=[];
   const mine=myRooms();
   if(personal(rooms[0]))rows.push(['You','Doing your own case in Endo 1.']);
-  else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. Ratio '+(mine.some(r=>r.d.staff==='res'||r.d.staff==='fel')?mine.length+':2 max':mine.length+' of 4')+'.':'Not covering any room. Step in anywhere to help!']);
+  else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. '+(()=>{const tr=mine.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=mine.length-tr;return tr&&cr?'Using '+(tr*2+cr)+' of 4 slots: each resident or fellow counts as 2, each CRNA or AA as 1':tr?'Ratio '+tr+':2 max (residents and fellows)':'Ratio '+cr+' of 4';})()+'.':'Not covering any room. Step in anywhere to help!']);
   for(const t in TEAMS){const T=TEAMS[t];if(T.helper){if(has(T.req))rows.push([T.lab,'Helps with academic PACU post-op checks.']);continue;}const rs=teamRooms(t).filter(r=>bOpen(r.d.b));if(!rs.length&&!(T.resus&&has('resus')))continue;
     const n=actors.filter(a=>a.type==='md'&&a.team===t).length;
     const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay (resident)');if(T.nicu&&has('nicu'))extra.push('NICU bedside cases (float CRNA)');
