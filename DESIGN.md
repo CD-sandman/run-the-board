@@ -371,3 +371,4 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Accreta moms now recover in the women's recovery, not the Surgical ICU, which is across campus.
 - Engine fix: `goTo` deadlines now scale with route length (1.5× walk time + 4 s, at least the given timeout). Long walks in tall buildings no longer trigger rescue teleports. All suites show 0 rescues.
 - Tests: tools/fullw.js (181→204, about 138 game-seconds per upgrade, 0 rescues).
+- Clean pass (owner approved from screenshots): the lobby is a plain rectangle that opens fully onto the OR hallway and main corridor. The pharmacy and family lounge moved from the lobby into the east column, which is now a tidy stack of same-width rooms with doors on the corridor: embryology, transfer, fertility waiting, pharmacy, family lounge (it opens onto the atrium). The atrium starts below them. No wall stubs.
