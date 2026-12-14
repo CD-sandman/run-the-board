@@ -881,7 +881,7 @@ function ensureTeams(instant){
   for(const [u,b] of [['kwork','k'],['twork','t'],['awork','a']])if(has(u)&&!actors.some(a=>a.type==='tech'&&a.b===b)){const h=TECH_HOME[b];actor('tech',h[0]+30,h[1]-20,{speed:140,skin:rskin(),busy:false,b});}
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
-function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx,r.d.ty+212];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
+function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx,r.d.ty+186];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
 function spotPad(s){return s.k==='tblock'?[s.x,s.y+52]:s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
 function updateDirectors(){
   for(const a of actors){
