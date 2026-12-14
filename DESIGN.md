@@ -300,3 +300,4 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
   - Quality dashboard (Quality chief): surgeons get grumpy 25% slower. The live screen in the pavilion turns on.
 - Effects use `signed(id)`, not `has(id)`. Test: tools/fullr.js (157→162, the bot signs all four).
 - Still to come (as of 2026-12-14): academic extras, then the finale.
+- On the roof you wear a charcoal suit, white shirt, red tie and your own hair, with a little sparkle as you change. You change at the top of the stairs and back into scrubs on the way down. The C-suite stays in scrubs: that's everyday department business.

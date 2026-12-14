@@ -1408,7 +1408,8 @@ function person(x,y,o){
   ctx.fillStyle=vgrad(-24-bob,-5-bob,shade(body,0.18),body);rr(-10,-24-bob,20,19,8);ctx.fill();
   if(o.coat){ctx.fillStyle='rgba(255,255,255,.92)';rr(-10,-24-bob,6,19,4);ctx.fill();rr(4,-24-bob,6,19,4);ctx.fill();}
   ctx.strokeStyle=shade(body,-0.25);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-4,-23-bob);ctx.lineTo(0,-18-bob);ctx.lineTo(4,-23-bob);ctx.stroke();
-  if(o.badge)circ(5,-15-bob,2,o.badge);
+  if(o.suit){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-4.5,-24-bob);ctx.lineTo(4.5,-24-bob);ctx.lineTo(0,-14-bob);ctx.closePath();ctx.fill();fillRR(-1.3,-22-bob,2.6,8,1,'#b91c1c');ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-5,-24-bob);ctx.lineTo(0,-13-bob);ctx.lineTo(5,-24-bob);ctx.stroke();fillRR(5,-20-bob,3,1.5,0.5,'#f8fafc');}
+  if(o.badge&&!o.suit)circ(5,-15-bob,2,o.badge);
   const aw=o.mov?Math.sin(o.ph)*2.5:0;
   circ(-11,-14-bob+aw,4,shade(body,0.05));circ(11,-14-bob-aw,4,shade(body,0.05));
   circ(-11.5,-11-bob+aw,2.6,o.glove||o.skin);circ(11.5,-11-bob-aw,2.6,o.glove||o.skin);
@@ -2692,7 +2693,9 @@ function draw(){
   decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorRoof();decorLumiere();pavilion();decorEye();decorFetal();decorShuttle();
   rooms.forEach(r=>{if(roomOpen(r)&&visible(r.d.x0,r.d.ty-20,r.d.x1-r.d.x0,250))roomFurniture(r);});
   for(const a of actors){if(!visible(a.x-24,a.y-56,48,66))continue;add(a.y,()=>drawActor(a));}
-  add(P.y,()=>person(P.x,P.y,{body:'#24396b',cap:'#ff7f50',pat:'stars',skin:SKINS[0],mov:P.mov,ph:P.ph,dir:P.dir,seed:1,badge:'#ffd54a'}));
+  {const suit=has('roof')&&inSuite(P.x,P.y)&&P.y<RFY+556;if(suit!==P.suit){if(P.suit!==undefined)P.suitFx=gameT;P.suit=suit;}
+   add(P.y,()=>{person(P.x,P.y,suit?{body:'#3a3f4b',cap:'#5b3a29',pat:null,skin:SKINS[0],mov:P.mov,ph:P.ph,dir:P.dir,seed:1,suit:true}:{body:'#24396b',cap:'#ff7f50',pat:'stars',skin:SKINS[0],mov:P.mov,ph:P.ph,dir:P.dir,seed:1,badge:'#ffd54a'});
+     const k=(gameT-(P.suitFx||-9))/0.5;if(k>=0&&k<1){ctx.strokeStyle='rgba(255,215,90,'+(1-k)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(P.x,P.y-18,10+k*22,0,6.2832);ctx.stroke();ctx.fillStyle='rgba(255,236,150,'+(1-k)+')';for(let i=0;i<6;i++){const a=i*1.047+k*2;star(P.x+Math.cos(a)*(12+k*20),P.y-18+Math.sin(a)*(12+k*20),2.2);}}});}
   DL.sort((a,b)=>a.y-b.y);for(const d of DL)d.f();DL=[];
   rooms.forEach(r=>{if(roomOpen(r)&&r.d.kind!=='endo'&&r.d.kind!=='cathlab'&&r.d.kind!=='radonc'&&r.d.kind!=='mri'&&visible(r.d.x0,r.d.ty,150,240))lights(r);});
   helicopter();
