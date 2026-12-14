@@ -187,7 +187,7 @@ const BLD={
   k:{id:'k',x0:KX,y0:Y_A,name:"Children's hospital",exit:[KX+775,Y_A+150],spawn:'right',home:[KX+340,Y_A+1110],boardBy:'kordir',boardLab:'Peds OR director',gate:'kids'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0,x=b.x0=b.x0||0;b.board={x:x+382,y:y+14,w:176,h:62,px:x+470,py:y+118};b.q0=[x+370,y+188];b.preop=[[x+48,y+198],[x+108,y+198],[x+168,y+198]];b.clearPad=[x+218,y+128];});
-BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1010,500];Object.assign(BLD.e,{board:{x:EX+140,y:304,w:176,h:56,px:EX+228,py:410},q0:[EX+300,462],meet:[EX+650,600],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+170,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1010,500];Object.assign(BLD.e,{board:{x:EX+140,y:304,w:176,h:56,px:EX+228,py:410},q0:[EX+300,462],meet:[EX+86,462],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+170,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',req2:'partner1b',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -622,16 +622,16 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
   up.forEach(r=>{area(r.id,r.x0+6,60,145,230,{room:r,floor:r.spec==='eret'?'retina':'or'});});
   lo.forEach(r=>{area(r.id,r.x0+6,722,145,230,{room:r,floor:r.spec==='eret'?'retina':'or'});});
   // west wing: welcome lobby (entrance) over the drops lounge
-  hwall(X+20,X+336,290);hwall(X+20,X+336,710);vwall(X+20,302,710,[[400,460]]);hwall(X+32,X+336,498,[[X+150,X+210]]);vwall(X+336,302,698,[[370,440],[580,640]]);
+  hwall(X+20,X+336,290);hwall(X+20,X+336,710);vwall(X+20,302,710,[[400,460]]);
   // east wing: recovery lounge over the optical shop
   hwall(X+964,X+1280,290);hwall(X+964,X+1280,710);vwall(X+1268,302,710,[[470,530]]);vwall(X+952,302,698,[[470,530]]);
   // optical shop: a small glass boutique by the curbside lane
   hwall(X+1300,X+1396,592,[[X+1318,X+1370,'eoptical']]);hwall(X+1300,X+1396,748);vwall(X+1300,604,748);vwall(X+1384,604,748);
   area('e_wout',X-280,380,300,240,{floor:'none'});area('e_eout',X+1280,420,200,170,{floor:'none'});
-  area('e_wlobby',X+32,302,304,196,{floor:'elobby'});area('e_drops',X+32,510,304,188,{floor:'drops'});
+  area('e_wlobby',X+32,302,316,396,{floor:'elobby'});
   area('e_lobby',X+348,302,604,396,{floor:'iris',b:'e'});
   area('e_pacu',X+964,302,304,396,{floor:'pacu'});area('e_optical',X+1312,604,72,144,{floor:'optical',lock:'eoptical'});
-  portal('e_wout','e_wlobby',X-10,430,X+60,430);portal('e_wlobby','e_lobby',X+310,405,X+372,405);portal('e_drops','e_lobby',X+310,610,X+372,610);portal('e_wlobby','e_drops',X+180,478,X+180,530);
+  portal('e_wout','e_wlobby',X-10,430,X+60,430);portal('e_wlobby','e_lobby',X+320,500,X+380,500);
   portal('e_lobby','e_pacu',X+930,500,X+990,500);portal('e_pacu','e_eout',X+1250,500,X+1310,500);portal('e_eout','e_optical',X+1344,570,X+1344,630,'eoptical');
   up.forEach(r=>portal('e_lobby',r.id,r.cx,322,r.cx,262));lo.forEach(r=>portal('e_lobby',r.id,r.cx,678,r.cx,742));
 })();
