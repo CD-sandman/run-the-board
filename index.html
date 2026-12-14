@@ -463,24 +463,24 @@ const UPG=[
  U('rdash','Quality dashboard',6500000,'bldg','a','Live on-time starts and turnover for every surgeon to see: surgeons get grumpy 25% slower. Sign it on the roof.',[CSX+320,CSY-242]),
  // Critical Care Tower (left of the academic center, over a skybridge from the middle hallway): a hub with five round ICU pods
  U('icutower','Critical Care Tower',6800000,'bldg','a','A skybridge from the academic hallway to a round hub and the Cardiac ICU. Big-case patients recover there now, and every occupied bed pays steadily.',[70,Y_A+895]),
- U('ipager','Airway pager',6950000,'equip','a','Airway calls pop up in PACUs around campus: run to the red pad and secure the airway for a bonus.',[-802,Y_A+884]),
+ U('ipager','Airway pager',6950000,'equip','a','Airway calls pop up in PACUs around campus: run to the red pad and secure the airway for a bonus.',[-802,Y_A+902]),
  U('callrm','Call rooms',7100000,'bldg','a','Renovate the old ICU into call rooms, steps from L&D, trauma and the ORs: trauma and C-section inductions start faster.',[150,Y_A+1262]),
  U('isicu','Surgical ICU',7250000,'room','a','Liver, kidney and big general cases recover here. Central lines at the bedside.',[-760,Y_A+1000]),
- U('tict','Cardiac ICU team',7400000,'staff','a','An intensivist, fellow, resident, nurse and pharmacist round on the Cardiac ICU and do its bedside procedures.',[-718,Y_A+884]),
+ U('tict','Cardiac ICU team',7400000,'staff','a','An intensivist, fellow, resident, nurse and pharmacist round on the Cardiac ICU and do its bedside procedures.',[-718,Y_A+902]),
  U('ineuro','Neuro ICU',7550000,'room','a','Neurosurgery and spine patients recover in a dim, quiet pod. Airway-protection intubations.',[-360,Y_A+895]),
- U('iecmo','ECMO cannulation',7700000,'equip','a','The big one: bedside ECMO cannulations in the Cardiac ICU pay a lot.',[-802,Y_A+884]),
- U('tisi','Surgical ICU team',7850000,'staff','a','A Surgical ICU team rounds for you and does its lines.',[-718,Y_A+884]),
+ U('iecmo','ECMO cannulation',7700000,'equip','a','The big one: bedside ECMO cannulations in the Cardiac ICU pay a lot.',[-802,Y_A+902]),
+ U('tisi','Surgical ICU team',7850000,'staff','a','A Surgical ICU team rounds for you and does its lines.',[-718,Y_A+902]),
  U('itrauma','Trauma ICU',8000000,'room','a','Trauma patients come up from the OR and the resus bay. Blood fridge and rapid infuser.',[-360,Y_A+895]),
- U('ibronch','Bronchoscopy cart',8150000,'equip','a','Bedside bronchoscopies in the Surgical ICU.',[-802,Y_A+884]),
- U('tine','Neuro ICU team',8300000,'staff','a','A Neuro ICU team rounds for you and protects the airways.',[-718,Y_A+884]),
+ U('ibronch','Bronchoscopy cart',8150000,'equip','a','Bedside bronchoscopies in the Surgical ICU.',[-802,Y_A+902]),
+ U('tine','Neuro ICU team',8300000,'staff','a','A Neuro ICU team rounds for you and protects the airways.',[-718,Y_A+902]),
  U('iburn','Burn ICU',8450000,'room','a','A warm pod behind an airlock. Dressing changes under ketamine.',[-852,Y_A+895]),
- U('itub','Hydrotherapy tub room',8600000,'equip','a','Burn dressing changes in the tub room pay more.',[-802,Y_A+884]),
- U('titr','Trauma ICU team',8750000,'staff','a','A Trauma ICU team rounds for you and runs the massive transfusions.',[-718,Y_A+884]),
- U('itele','Tele-ICU nights',8900000,'equip','a','An intensivist watches every pod on screens in the hub: ICU beds pay 25% more.',[-802,Y_A+884]),
- U('tibu','Burn ICU team',9050000,'staff','a','A burn surgeon and the Burn ICU team round for you and do the dressing changes.',[-718,Y_A+884]),
- U('iairway','Airway team',9200000,'staff','a','A dedicated airway team answers the pager for you.',[-802,Y_A+884]),
- U('idir','Critical care director',9350000,'staff','a','Admissions flow smoothly: ICU beds fill twice as often.',[-718,Y_A+884]),
- U('ifamily','Family lounge and chaplain',9500000,'bldg','a','Calm families and smoother consents: bedside procedures pay 20% more.',[-802,Y_A+884]),
+ U('itub','Hydrotherapy tub room',8600000,'equip','a','Burn dressing changes in the tub room pay more.',[-802,Y_A+902]),
+ U('titr','Trauma ICU team',8750000,'staff','a','A Trauma ICU team rounds for you and runs the massive transfusions.',[-718,Y_A+902]),
+ U('itele','Tele-ICU nights',8900000,'equip','a','An intensivist watches every pod on screens in the hub: ICU beds pay 25% more.',[-802,Y_A+902]),
+ U('tibu','Burn ICU team',9050000,'staff','a','A burn surgeon and the Burn ICU team round for you and do the dressing changes.',[-718,Y_A+902]),
+ U('iairway','Airway team',9200000,'staff','a','A dedicated airway team answers the pager for you.',[-802,Y_A+902]),
+ U('idir','Critical care director',9350000,'staff','a','Admissions flow smoothly: ICU beds fill twice as often.',[-718,Y_A+902]),
+ U('ifamily','Family lounge and chaplain',9500000,'bldg','a','Calm families and smoother consents: bedside procedures pay 20% more.',[-802,Y_A+902]),
  // Women's Health Center: below the academic center around a healing garden; L&D moves here, the old academic L&D becomes trauma resus bays
  U('women',"Women's Health Center",9700000,'bldg','w','A covered walkway from the academic center to a cloister around a healing garden. Gyn day surgery opens with the first OR.',[340,Y_A+AH+128]),
  U('wretr','Fertility & IVF',9860000,'room','w','Egg retrievals: quick propofol sedations, back to back.',[WX+87,WY+728]),
@@ -1343,6 +1343,11 @@ let iprocs=[],ipage=null,ipageT=30,iadmT={},ibedAcc=0,ibedT=0;
 const IPROCS={ict:()=>has('iecmo')&&Math.random()<0.2?['ECMO cannulation',16]:Math.random()<0.5?['TEE',5]:['Art line',3],isi:()=>has('ibronch')&&Math.random()<0.4?['Bronchoscopy',5]:['Central line',4],
   ine:()=>Math.random()<0.5?['Intubation',4]:['Art line',3],itr:()=>Math.random()<0.5?['Massive transfusion',5]:['Central line',4],ibu:()=>has('itub')?['Tub room dressing change',7]:['Dressing change · ketamine',5]};
 const ITEAM={ict:'tict',isi:'tisi',ine:'tine',itr:'titr',ibu:'tibu'};const procAuto=k=>has(ITEAM[k]);
+let alk=0,alkHold=0,alkPad=0,alkPuff=-9;const ALK_PAD=[-917,Y_A+895],ALK_DOOR={x:-946,y:Y_A+867,w:8,h:56};
+function airlockTick(dt){if(!has('iburn'))return;const on=Math.hypot(P.x-ALK_PAD[0],P.y-ALK_PAD[1])<26;alkPad=on?alkPad+dt:0;
+  const inside=P.x<-940&&Math.hypot(P.x+940,P.y-(Y_A+895))<80,act=actors.some(a=>a.x>-960&&a.x<-890&&Math.abs(a.y-(Y_A+895))<30);
+  if(alkPad>=0.5||inside||act){if(alk<0.05&&alkHold<=0){alkPuff=gameT;sfx('done');if(alkPad>=0.5)floats.push({x:ALK_PAD[0],y:ALK_PAD[1]-30,t:0,txt:'Gowned up',sub:'airlock open',col:'#ea580c'});}alkHold=2.5;}
+  alkHold-=dt;alk=Math.max(0,Math.min(1,alk+(alkHold>0?dt*1.6:-dt*1.6)));}
 let irounds={},iroundT={};
 const roundPad=k=>{const q=IPODS[k],a=DIRA[q.d];return [q.x+Math.cos(a)*52,q.y+Math.sin(a)*52];};
 function doRounds(k,team){const ps=actors.filter(a=>a.type==='patient'&&a.mode==='bed'&&a.pool===k);if(!ps.length)return;const rp=roundPad(k);
@@ -1358,7 +1363,7 @@ function icuTick(dt){
   if(ibedT>12){if(ibedAcc>0)floats.push({x:IH.x,y:IH.y-40,t:0,txt:'+'+fmt(ibedAcc),sub:'ICU beds ('+inBed.length+')',col:'#2563eb'});ibedAcc=0;ibedT=0;}
   // admissions from the ED and the floors arrive by the hub elevators
   for(const k in IPODS){if(!has(IPODS[k].lock))continue;iadmT[k]=(iadmT[k]==null?8+Math.random()*10:iadmT[k])-dt*(has('idir')?2:1);
-    if(iadmT[k]<=0){iadmT[k]=20+Math.random()*10;const b=freeBed(k);if(b>=0){const p=actor('patient',IH.x,IH.y-80,{speed:MOD.patSpeed,mode:'stretcher',skin:rskin(),asleep:true,bed:b,pool:k});const bp=BEDS[k][b];goTo(p,bp[0],bp[1]+6,()=>{p.mode='bed';p.pacuT=24;},50);}}}
+    if(iadmT[k]<=0){iadmT[k]=20+Math.random()*10;const b=freeBed(k);if(b>=0){const p=actor('patient',IH.x+62,IH.y-50,{speed:MOD.patSpeed,mode:'stretcher',skin:rskin(),asleep:true,bed:b,pool:k});const bp=BEDS[k][b];goTo(p,bp[0],bp[1]+6,()=>{p.mode='bed';p.pacuT=24;},50);}}}
   // bedside procedures: they wait for you and vanish quietly if the patient leaves
   iprocs=iprocs.filter(q=>inBed.some(a=>a.pool===q.k&&a.bed===q.bed));
   for(const a of inBed){if(iprocs.some(q=>q.k===a.pool&&q.bed===a.bed)||iprocs.filter(q=>q.k===a.pool).length>=(IPODS[a.pool].nb>8?3:2))continue;
@@ -1420,7 +1425,7 @@ function jobsTick(dt){
     else if(onPad(m.x,m.y)){m.prog+=dt/3;sfx('pad');if(m.prog>=1){jobs.teach=null;jobT.teach=170+Math.random()*60;boost.teachUntil=gameT+120;toast('Great lecture!','Residents and fellows work 20% faster for 2 minutes.');sfx('unlock');}}}
 }
 function pacuCovered(b){return actors.some(a=>a.type==='md'&&TEAMS[a.team].b===b&&(!TEAMS[a.team].req||has(TEAMS[a.team].req)));}
-function discharge(a){if(IPODS[a.pool]){a.mode='walk';a.ready=false;a.walkT=gameT;a.fromIcu=true;a.bed=null;a.speed=105;goTo(a,IH.x,IH.y-88,x=>kill(x),60);return;}a.mode='walk';a.ready=false;a.walkT=gameT;a.fromIcu=a.pool==='icu'||a.pool==='picu';const pool=a.pool;a.bed=null;a.speed=105;const e=BLD[pool==='icu'?'a':pool==='picu'?'k':pool==='lsuite'||pool==='lvip'?'l':pool].exit.slice();if(pool==='lvip'){e[0]=PX+350;e[1]=PY-60;}if((pool==='lsuite'||pool==='lvip')&&has('lgarden'))giveCash(a.x,a.y-30,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'5-star review',happy:false});goTo(a,e[0],e[1],x=>kill(x),60);}
+function discharge(a){if(IPODS[a.pool]){a.mode='walk';a.ready=false;a.walkT=gameT;a.fromIcu=true;a.bed=null;a.speed=105;goTo(a,IH.x+62,IH.y-56,x=>kill(x),60);return;}a.mode='walk';a.ready=false;a.walkT=gameT;a.fromIcu=a.pool==='icu'||a.pool==='picu';const pool=a.pool;a.bed=null;a.speed=105;const e=BLD[pool==='icu'?'a':pool==='picu'?'k':pool==='lsuite'||pool==='lvip'?'l':pool].exit.slice();if(pool==='lvip'){e[0]=PX+350;e[1]=PY-60;}if((pool==='lsuite'||pool==='lvip')&&has('lgarden'))giveCash(a.x,a.y-30,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'5-star review',happy:false});goTo(a,e[0],e[1],x=>kill(x),60);}
 function readyIn(b){return actors.filter(a=>a.type==='patient'&&a.mode==='bed'&&a.ready&&a.pool===b).sort((x,y)=>x.readyT-y.readyT);}
 let pacuProg={c:0,h:0,a:0,k:0,t:0,l:0,e:0,f:0,w:0},pacuMd={c:null,h:null,a:null,k:null,t:null,l:null,e:null,f:null,w:null};
 function pacuTick(dt){
@@ -1471,6 +1476,7 @@ function solids(){
   Object.values(BLD).forEach(b=>{const bd=b.board;out.push({x:bd.x,y:bd.y,w:bd.w,h:bd.h-6});});
   GLASSW.forEach(g=>out.push(g));
   CIRCW.forEach(c=>{if(!c.lock||!has(c.lock))out.push(c);});
+  if(has('iburn')&&alk<0.8)out.push(ALK_DOOR);
   return out;
 }
 function collide(x,y,r){
@@ -2663,15 +2669,15 @@ function decorICU(){
   // skybridge glass rails
   ctx.fillStyle='rgba(120,180,225,.55)';ctx.fillRect(-130,Y_A+862,130,4);ctx.fillRect(-130,Y_A+924,130,4);txt('SKYBRIDGE',-65,Y_A+895,7,'rgba(43,92,133,.6)',800);
   // hub
-  add(IH.y-86,()=>{elevatorDoors(IH.x-26,IH.y-100);elevatorDoors(IH.x+26,IH.y-100);});
-  txt('Critical Care Tower',IH.x,IH.y-62,10,'rgba(91,33,182,.75)',800);
+  add(IH.y-56,()=>{elevatorDoors(IH.x+48,IH.y-84);elevatorDoors(IH.x+96,IH.y-60);txt('ELEVATORS',IH.x+74,IH.y-40,6,'#64748b',800);});
+  txt('Critical Care Tower',IH.x,IH.y-116,10,'rgba(91,33,182,.75)',800);
   // family lounge (south-west) and the airway pager desk (south-east)
   add(IH.y+62,()=>{fillRR(IH.x-92,IH.y+38,46,16,6,'#a5b4fc');fillRR(IH.x-94,IH.y+46,50,14,6,'#c7d2fe');if(has('ifamily')){circ(IH.x-30,IH.y+48,8,'#fde68a');txt('✚',IH.x-30,IH.y+49,8,'#92400e',800);}});
   add(IH.y+48,()=>{person(IH.x-80,IH.y+46,{body:'#f6b93b',cap:'#5b3a29',pat:null,skin:SKINS[2],seed:880,s:0.8});if(has('ifamily'))person(IH.x-56,IH.y+46,{body:'#1f2937',cap:'#1f2937',pat:null,skin:SKINS[4],seed:881,s:0.8});});
   if(has('ipager'))add(IH.y+66,()=>{fillRR(IH.x+40,IH.y+40,58,22,4,'#991b1b');fillRR(IH.x+43,IH.y+36,52,10,3,'#1b2230');const on=ipage&&Math.sin(gameT*10)>0;circ(IH.x+90,IH.y+41,3,on?'#ef4444':'#4b5563');txt(ipage?'PAGE':'AIRWAY',IH.x+64,IH.y+41,5.5,ipage?'#fca5a5':'#94a3b8',800);
     if(has('iairway'))[[IH.x+52,IH.y+34],[IH.x+80,IH.y+34]].forEach((q,i)=>{if(!ipage)person(q[0],q[1]+28,{body:'#24396b',cap:'#ef4444',pat:'stars',skin:SKINS[(i*3+2)%6],seed:890+i,s:0.75});});});
-  if(has('itele'))add(IH.y-30,()=>{fillRR(IH.x+44,IH.y-56,52,26,3,'#1b2230');for(let i=0;i<4;i++){fillRR(IH.x+47+(i%2)*24,IH.y-53+Math.floor(i/2)*11,22,9,1,'#0f172a');ctx.strokeStyle=['#4ade80','#fbbf24','#38bdf8','#f472b6'][i];ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<10;k++)ctx.lineTo(IH.x+48+(i%2)*24+k*2,IH.y-48+Math.floor(i/2)*11-(((gameT*1.5+k/10+i*0.3)%1)<0.25?2.5:0));ctx.stroke();}
-    person(IH.x+70,IH.y-22,{body:'#ffffff',cap:'#3b2f2f',pat:null,skin:SKINS[1],seed:895,s:0.8,coat:true});});
+  if(has('itele'))add(IH.y-30,()=>{const tx=IH.x-140;fillRR(tx+44,IH.y-86,52,26,3,'#1b2230');for(let i=0;i<4;i++){fillRR(tx+47+(i%2)*24,IH.y-83+Math.floor(i/2)*11,22,9,1,'#0f172a');ctx.strokeStyle=['#4ade80','#fbbf24','#38bdf8','#f472b6'][i];ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<10;k++)ctx.lineTo(tx+48+(i%2)*24+k*2,IH.y-78+Math.floor(i/2)*11-(((gameT*1.5+k/10+i*0.3)%1)<0.25?2.5:0));ctx.stroke();}
+    person(tx+70,IH.y-52,{body:'#ffffff',cap:'#3b2f2f',pat:null,skin:SKINS[1],seed:895,s:0.8,coat:true});});
   ctx.lineWidth=5;ctx.strokeStyle='#a78bfa';ctx.beginPath();ctx.arc(IH.x,IH.y,IH.r,0,6.2832);ctx.stroke();
   // pods
   for(const k in IPODS){const q=IPODS[k],open=has(q.lock);if(!visible(q.x-IPR-20,q.y-IPR-30,IPR*2+40,IPR*2+50))continue;
@@ -2699,7 +2705,10 @@ function decorICU(){
     if(k==='itr')add(q.y+44,()=>{fillRR(q.x+30,q.y+20,22,30,3,'#e2e8f0');fillRR(q.x+33,q.y+24,16,10,2,'#991b1b');txt('BLOOD',q.x+41,q.y+44,4.5,'#991b1b',800);});
     if(k==='ibu'&&has('itub'))add(q.y+50,()=>{fillRR(q.x-50,q.y+26,40,22,10,'#bae6fd');fillRR(q.x-46,q.y+30,32,14,7,'#7dd3fc');txt('TUB',q.x-30,q.y+56,5,'#0369a1',800);});}
   // airlock in front of the Burn ICU
-  if(has('iburn'))add(Y_A+925,()=>{fillRR(-933,Y_A+867,26,56,2,'rgba(253,230,138,.7)');ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.strokeRect(-933,Y_A+867,26,56);txt('AIRLOCK',-920,Y_A+934,5,'#92400e',800);});
+  if(has('iburn')){ctx.fillStyle='rgba(253,230,138,.35)';ctx.fillRect(-940,Y_A+867,40,56);
+    padDraw(ALK_PAD[0],ALK_PAD[1],'#ea580c',Math.min(1,alkPad/0.5),alk>0.5?'idle':'pulse');txt('Gown',ALK_PAD[0],ALK_PAD[1]-4,7,'#fff',800);txt('up',ALK_PAD[0],ALK_PAD[1]+5,7,'#fff',800);
+    add(Y_A+926,()=>{const h=28*(1-alk),d=ALK_DOOR;fillRR(d.x,d.y,d.w,h,1,'#fed7aa');fillRR(d.x,d.y+d.h-h,d.w,h,1,'#fed7aa');ctx.fillStyle='#ea580c';if(h>3){ctx.fillRect(d.x,d.y+h-3,d.w,3);ctx.fillRect(d.x,d.y+d.h-h,d.w,3);}
+      txt('AIRLOCK',-920,Y_A+934,5,'#9a3412',800);const k=(gameT-alkPuff)/1.2;if(k>=0&&k<1)for(let i=0;i<7;i++){const a=i*0.9;ctx.fillStyle='rgba(255,255,255,'+(0.7*(1-k))+')';ctx.beginPath();ctx.arc(-942-k*30*Math.cos(a)*0.6,Y_A+895+Math.sin(a)*k*26,4+k*8,0,6.2832);ctx.fill();}});}
   // rounds pads, and the rounding teams walking each ring (stop at every room)
   for(const k in irounds){const rp=roundPad(k);padDraw(rp[0],rp[1],'#0ea5e9',irounds[k].prog,'pulse');txt('Rounds',rp[0],rp[1],8,'#fff',800);}
   for(const k in IPODS){if(!procAuto(k)||!has(IPODS[k].lock))continue;const q=IPODS[k];if(!visible(q.x-IPR,q.y-IPR,IPR*2,IPR*2))continue;
@@ -3175,7 +3184,7 @@ function update(dt){
     else boardProg[k]=Math.max(0,(boardProg[k]||0)-dt*2);
   }
   rooms.forEach(r=>roomTick(r,dt));
-  spotTick(dt);heliTick(dt);dealTick(dt);icuTick(dt);womenTick(dt);ambTick(dt);jobsTick(dt);preopTick(dt);
+  spotTick(dt);heliTick(dt);dealTick(dt);icuTick(dt);airlockTick(dt);womenTick(dt);ambTick(dt);jobsTick(dt);preopTick(dt);
   updateDirectors();
   for(const a of actors.slice())stepActor(a,dt);
   for(const a of actors.slice()){if(a.type==='patient'&&a.mode==='bed'&&!a.ready){a.pacuT-=dt;if(a.pacuT<=0){if(a.pool==='icu'||a.pool==='picu'||a.pool==='lsuite'||a.pool==='lvip'||IPODS[a.pool])discharge(a);else{a.ready=true;a.readyT=gameT;}}}}
