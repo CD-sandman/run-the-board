@@ -317,3 +317,20 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Airway pager: every 45–90 s a red pad appears in a campus PACU. It waits for you; stand on it for a bonus. The Airway team answers it for you after 9 s.
 - Call rooms replace the old ICU: four sleep pods (one paged now and then), lockers, a coffee corner and a couch with a TV. Trauma and C-section inductions in the academic center go 40% faster.
 - Test: tools/fulli.js (162→181, about 170 game-seconds per upgrade, 0 rescues).
+
+## Women's Health Center (upgrades 182–201)
+- Below the academic center (WX=-300, WY=4300, 1060×1010), south of the helipad and ambulance bay. A covered walkway runs from the academic back door (x 305–375) down to the lobby. The east wall has a skybridge over the ambulance road into the fetal center's maternal recovery.
+- Shape: a cloister around a healing garden (fountain, stone path ring, flower beds, benches, trees). Lobby and blood bank on top; fertility wing west (embryology lab, recliner recovery); high-risk OB wing east (birthing suites with tubs and nitrous, OB procedure room); a corridor; then the OR row with doors on top: Egg retrieval, Embryo transfer (no anesthesia), Gyn OR 1, Gyn OR 2, C-section, Accreta OR.
+- BLD key `w`, spawn `walkS` (surgeons walk down the walkway), team `wa` (Women's anesthesia attending), PACU beds `w` (4, then 8). New specialties: `wgyn`, `ivf` (15-minute egg retrievals: the rapid-fire room) and `accreta` (big case, recovers in the Surgical ICU).
+- L&D moves here: buying Birthing suites & L&D opens `wcsec` and the `labor_w` epidural beds. The academic C-section room (`closeBy:'wbirth'`) closes once it's idle, and the `labor_a` spots go away once they're empty. The old L&D shows "renovation coming" until Trauma resus expansion turns it into resus bays 3–4 (two more `resus` spots).
+- Blood bank & tube system: pneumatic tubes are drawn from the bank up the walkway toward the academic center and down to the accreta OR, with capsules moving. Trauma, liver and accreta cases run 15% faster.
+- Other effects:
+  - Embryology lab: egg retrievals pay 30% more.
+  - Cell saver & IR balloons: accreta pays 25% more and runs 10% faster.
+  - Skybridge: fetal and accreta cases pay 10% more.
+  - Lactation suite: women's recovery is 30% shorter.
+  - Family seating in the garden: women's center surgeons get grumpy half as fast.
+  - Steady income: transfer rooms and the pharmacy.
+  - Call rooms speed up C-sections here as well as trauma.
+- OB procedure room: cerclage and version pads that wait for you. Hemorrhage page: a pink PPH pad in birthing or recovery. The attending handles both automatically.
+- Test: tools/fullw.js (181→201, about 140 game-seconds per upgrade, 0 rescues).
