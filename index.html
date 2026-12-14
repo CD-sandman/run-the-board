@@ -445,13 +445,19 @@ const UPG=[
  U('ffamily','Family suite',5450000,'bldg','f','Counseling and a calm place to wait. Prepared families mean happier surgeons.',[KX+630,FY+70]),
  U('fconf','Fetal care conference room',5590000,'room','f','MFM, peds surgery, neonatology and anesthesia plan every case together: fetal cases pay 15% more.',[KX+604,FY+556]),
  U('fsim','EXIT simulation drills',5730000,'equip','f','The whole team drills EXIT and EXIT-to-ECMO: fetal cases run 10% faster.'),
+ // Rooftop deal pavilion above the C-suite: stairs up from the C-suite floor; each contract is signed in person at the head of the table
+ U('roof','Rooftop deal pavilion',5900000,'bldg','a','Stairs from the C-suite up to a glass pavilion on the roof, with a helipad. Big contracts get signed up here.',[CSX+430,CSY+74]),
+ U('rpayer','Payer renegotiation',6050000,'bldg','a','Better commercial rates: every case pays 8% more. Sign it on the roof.',[CSX+170,CSY-242]),
+ U('rexcl','Exclusive anesthesia contract',6200000,'bldg','a','You become the only anesthesia group: one more surgeon waits in every building. Sign it on the roof.',[CSX+320,CSY-242]),
+ U('rmalp','Malpractice discount',6350000,'bldg','a','Your safety record lowers premiums: the savings pay the department steadily. Sign it on the roof.',[CSX+170,CSY-242]),
+ U('rdash','Quality dashboard',6500000,'bldg','a','Live on-time starts and turnover for every surgeon to see: surgeons get grumpy 25% slower. Sign it on the roof.',[CSX+320,CSY-242]),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
 const OPT=[
  Object.assign(U('p2b','Second hospital partner',450000,'staff','h','A second partner shares the community hospital rooms and post-op checks.',[CSX+556,CSY+512]),{opt:true}),
  Object.assign(U('acadp','Academic partner',650000,'staff','a','A partner who helps with academic post-op checks.',[CSX+652,CSY+512]),{opt:true}),
 ];
-const CS_IDS=new Set(['billteam','recruit','mips','stipend','p2b','acadp']);
+const CS_IDS=new Set(['billteam','recruit','mips','stipend','p2b','acadp','roof','rpayer','rexcl','rmalp','rdash']);
 const inSuite=(x,y)=>x>CSX-150&&x<LX-200,inLum=(x,y)=>x>=LX-200&&x<EX-300,inEye=(x,y)=>x>=EX-300;
 const L_IDS=new Set(UPG.filter(u=>u.b==='l'||u.b==='e').map(u=>u.id));
 const zoneOf=(x,y)=>inEye(x,y)?'e':inLum(x,y)?'l':inSuite(x,y)?'s':'m';
@@ -717,8 +723,19 @@ const BEDS={
   icu:[[50,Y_A+1215],[118,Y_A+1215],[186,Y_A+1215],[254,Y_A+1215],[50,Y_A+1310],[118,Y_A+1310],[186,Y_A+1310],[254,Y_A+1310]],
 };
 // C-suite floor: one open-plan area with glass partitions, no doors to the campus
-hwall(CSX,CSX+720,CSY);hwall(CSX,CSX+720,CSY+548);vwall(CSX,CSY+12,CSY+548);vwall(CSX+708,CSY+12,CSY+548);
+hwall(CSX,CSX+720,CSY,[[CSX+404,CSX+456,'roof']]);hwall(CSX,CSX+720,CSY+548);vwall(CSX,CSY+12,CSY+548);vwall(CSX+708,CSY+12,CSY+548);
 area('cs_floor',CSX+12,CSY+12,696,536,{floor:'marble',lock:'csuite'});
+// Rooftop above the C-suite (drawn just north of it, in the same sky): parapet, a stairwell down to the C-suite door, a glass deal pavilion and a helipad
+const RFY=CSY-720;
+hwall(CSX,CSX+720,RFY);hwall(CSX,CSX+720,RFY+548,[[CSX+404,CSX+456]]);vwall(CSX,RFY+12,RFY+548);vwall(CSX+708,RFY+12,RFY+548);
+vwall(CSX+392,RFY+560,CSY);vwall(CSX+456,RFY+560,CSY);
+area('rf_pav',CSX+216,RFY+156,308,218,{floor:'none',lock:'roof'});area('rf_roof',CSX+12,RFY+12,696,536,{floor:'roof',lock:'roof'});area('rf_stairs',CSX+404,RFY+548,52,CSY-RFY-548,{floor:'none',lock:'roof'});
+const PAV={x0:CSX+210,x1:CSX+530,y0:RFY+150,y1:RFY+380};
+const GLASSW=[{x:PAV.x0,y:PAV.y0,w:PAV.x1-PAV.x0,h:6},{x:PAV.x0,y:PAV.y1-6,w:404+CSX-PAV.x0,h:6},{x:CSX+456,y:PAV.y1-6,w:PAV.x1-CSX-456,h:6},{x:PAV.x0,y:PAV.y0,w:6,h:PAV.y1-PAV.y0},{x:PAV.x1-6,y:PAV.y0,w:6,h:RFY+234-PAV.y0},{x:PAV.x1-6,y:RFY+296,w:6,h:PAV.y1-RFY-296}];
+const SIGN_PAD=[CSX+250,RFY+262],DEAL_SEAT=[CSX+482,RFY+262],RHELI=[CSX+610,RFY+128];
+const ROOFC=['rpayer','rexcl','rmalp','rdash'],ROOF_WHO={rpayer:['Payer VP','#1e3a8a'],rexcl:['Hospital CEO','#374151'],rmalp:['Insurer','#065f46'],rdash:['Quality chief','#6b21a8']};
+['cs_floor','rf_stairs','rf_pav','rf_roof'].forEach(id=>{AREA[id]=AREAS.find(a=>a.id===id);ADJ[id]=ADJ[id]||[];});
+[['cs_floor','rf_stairs',[CSX+430,CSY+34],[CSX+430,CSY-24],'roof'],['rf_stairs','rf_roof',[CSX+430,RFY+566],[CSX+430,RFY+526]],['rf_roof','rf_pav',[CSX+430,PAV.y1+22],[CSX+430,PAV.y1-22]],['rf_roof','rf_pav',[PAV.x1+24,RFY+266],[PAV.x1-24,RFY+266]]].forEach(([a,b,pa,pb,lock])=>{PORTALS.push({a,b,pa,pb,lock});ADJ[a].push({to:b,a:pa,b:pb,lock});ADJ[b].push({to:a,a:pb,b:pa,lock});});
 const EL_A=[40,Y_A+84],EL_S=[CSX+96,CSY+118];
 BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.t=BEDS.a.map(p=>[p[0]+KX,p[1]-Y_A+Y_H]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);BEDS.l=BEDS.a.map(p=>[p[0]+LX,p[1]-Y_A]);BEDS.lsuite=[[LX+372,700],[LX+446,700],[LX+520,700],[LX+594,700]];BEDS.lvip=[[PX+534,PY+420],[PX+641,PY+420]];BEDS.f=[[KX+70,FY+682],[KX+225,FY+682],[KX+70,FY+800],[KX+225,FY+800]];BEDS.e=[0,1,2,3,4,5,6,7].map(k=>{const t=(110+k*20)*Math.PI/180;return [EX+1262+Math.cos(t)*150,500+Math.sin(t)*150];}).concat([[EX+1002,372],[EX+1002,502],[EX+1002,632]]); // 8–10: Phase 1 stretchers
 const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],resus:[[500,Y_A+1275],[630,Y_A+1275]]};
@@ -737,6 +754,8 @@ let noSave=false;
 function save(){if(noSave)return;if(S.started){S.pos=[Math.round(P.x),Math.round(P.y)];S.posV=2;}try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 S=load();
 const has=id=>!!(S&&S.owned[id]);
+const signed=id=>has(id)&&!!(S.signed&&S.signed[id]);
+const pendingDeal=()=>ROOFC.find(id=>has(id)&&!signed(id));
 const UPG_IDS=new Set(UPG.map(u=>u.id));
 const nOwned=()=>Object.keys(S.owned).filter(k=>UPG_IDS.has(k)).length;
 let MOD={},boost={price:0,priceUntil:0,teachUntil:0};
@@ -749,9 +768,9 @@ function calcMods(){
   m.pacu=10*(has('ponv')?0.65:1)*(has('tiva')?0.8:1)*(has('warm')?0.85:1);
   m.beds={c:has('pacu6')?6:has('pacu4')?4:2,h:has('pacu8')?8:4,a:8,icu:8,k:has('kpacu8')?8:4,picu:8,t:has('tpacu8')?8:4,l:has('lpacu8')?8:4,lsuite:4,lvip:2,e:has('epacu8')?8:4,f:has('frecov')?4:2};
   m.prep=has('preop')?0.15:0.8;m.patSpeed=has('preop')?165:115;
-  m.moodDrain=has('preanes')?0.55:1;
-  m.unit=22*Math.pow(1.02,nOwned())*(has('payer')?1.25:1)*(has('billteam')?1.05:1)*(has('mips')?1.05:1);
-  m.qBonus=(has('desk')?1:0)+(has('parking')?1:0)+(has('grand')?1:0);
+  m.moodDrain=(has('preanes')?0.55:1)*(signed('rdash')?0.75:1);
+  m.unit=22*Math.pow(1.02,nOwned())*(has('payer')?1.25:1)*(has('billteam')?1.05:1)*(has('mips')?1.05:1)*(signed('rpayer')?1.08:1);
+  m.qBonus=(has('desk')?1:0)+(has('parking')?1:0)+(has('grand')?1:0)+(signed('rexcl')?1:0);
   m.helper=has('sim')?1.35:1;
   m.auto=has('billing');
   MOD=m;
@@ -1182,6 +1201,28 @@ function elevatorTick(dt){
   if(elevFlash>0)elevFlash-=dt;
 }
 function heliLand(){if(heli.st==='away'){heli.st='landing';heli.t=0;}}
+// ---- rooftop deals: buy a contract, the other side flies in, you sign at the head of the table ----
+let deal=null,rheli={st:'away',t:0},signT=0,dealBooted=false;
+function startDeal(id,instant){deal={id,st:instant?'seated':'fly',t:0,x:DEAL_SEAT[0],y:DEAL_SEAT[1],path:null,ph:0,mov:false};rheli={st:instant?'parked':'landing',t:0};}
+function dealWalk(dt){const q=deal.path[0];if(!q)return true;const dx=q[0]-deal.x,dy=q[1]-deal.y,d=Math.hypot(dx,dy),st=78*dt;deal.mov=true;deal.ph+=st*0.09;
+  if(d<=st){deal.x=q[0];deal.y=q[1];deal.path.shift();return !deal.path.length;}deal.x+=dx/d*st;deal.y+=dy/d*st;return false;}
+function dealTick(dt){
+  if(!dealBooted){dealBooted=true;const p=pendingDeal();if(p&&has('roof'))startDeal(p,true);}
+  if(!deal&&rheli.st==='away'&&has('roof')){const p=pendingDeal();if(p)startDeal(p,false);}
+  rheli.t+=dt;
+  if(rheli.st==='landing'&&rheli.t>3){rheli.st='parked';rheli.t=0;if(deal&&deal.st==='fly'){deal.st='walk';deal.x=RHELI[0]-8;deal.y=RHELI[1]+34;deal.path=[[RHELI[0]-8,RFY+266],[PAV.x1+22,RFY+266],[DEAL_SEAT[0],DEAL_SEAT[1]]];}}
+  else if(rheli.st==='takeoff'&&rheli.t>3){rheli.st='away';rheli.t=0;}
+  if(!deal)return;
+  if(deal.st==='walk'){if(dealWalk(dt)){deal.st='seated';deal.mov=false;}}
+  else if(deal.st==='leave'){if(dealWalk(dt)){deal=null;rheli={st:'takeoff',t:0};return;}}
+  else if(deal.st==='seated'){
+    if(onPad(SIGN_PAD[0],SIGN_PAD[1])&&(P.spd||0)<90){signT+=dt;if(signT>=1.1)signDeal();}else signT=Math.max(0,signT-dt*2);}
+}
+function signDeal(){const u=UPG.find(x=>x.id===deal.id);S.signed=S.signed||{};S.signed[u.id]=true;signT=0;
+  const bonus=Math.round(u.cost*0.1);S.money+=bonus;S.earned+=bonus;calcMods();
+  floats.push({x:SIGN_PAD[0],y:SIGN_PAD[1]-34,t:0,txt:'Signed! +'+fmt(bonus),sub:'',col:'#b45309'});
+  toast('Contract signed: '+u.name,u.d.replace(' Sign it on the roof.',''));sfx('unlock');confetti();save();
+  deal.st='leave';deal.path=[[PAV.x1+22,RFY+266],[RHELI[0]-8,RFY+266],[RHELI[0]-8,RHELI[1]+34]];}
 function heliTick(dt){heli.t+=dt;if(heli.st==='landing'&&heli.t>2.5){heli.st='landed';heli.t=0;}else if(heli.st==='landed'&&heli.t>6){heli.st='leaving';heli.t=0;}else if(heli.st==='leaving'&&heli.t>2.5){heli.st='away';heli.t=0;}}
 
 // ----- your side jobs: pre-op clearance, PACU sign-out, teaching, meetings -----
@@ -1250,6 +1291,7 @@ function solids(){
   rooms.forEach(r=>{if(roomOpen(r))out.push({x:r.d.cx-15,y:r.d.ty+68,w:30,h:86});});
   if(has('cath'))out.push({x:566,y:Y_A+956,w:6,h:146}); // cath lab control-room glass (door gap at the bottom)
   Object.values(BLD).forEach(b=>{const bd=b.board;out.push({x:bd.x,y:bd.y,w:bd.w,h:bd.h-6});});
+  GLASSW.forEach(g=>out.push(g));
   return out;
 }
 function collide(x,y,r){
@@ -1408,7 +1450,7 @@ function stretcher(x,y,p){
 // ================= WORLD DRAW =================
 let camX=0,camY=0,viewW=0,viewH=0;
 function visible(x,y,w,h){return x+w>camX-40&&x<camX+viewW+40&&y+h>camY-60&&y<camY+viewH+60;}
-const FLOORS={lobby:['#f5ecdc','#eadfca','tile'],or:['#d6efe8','#c2e2d9','speck'],or2:['#d6efe8','#c2e2d9','speck'],hall:['#e6ebf2','#d5dde8','tile'],sky:['#dcecf7','#c8dff0','tile'],pacu:['#dce9fb','#cddcf2','tile'],wood:['#e9cda6','#d8b88e','wood'],office:['#efe5f7','#e2d5ee','tile'],block:['#e2f3df','#cfe6ca','tile'],ld:['#fde8ef','#f5d3df','tile'],resus:['#fff1e6','#f5dcc8','tile'],nicu:['#fdf3e7','#f3e2cc','tile'],play:['#fff6d6','#f5e6b0','tile'],tlobby:['#f6f1f7','#e9e0ee','tile'],carpet:['#e8e4f2','#dcd6ea','speck'],marble:['#f4f1eb','#e7e1d6','none'],llobby:['#fbf8f1','#ece3cf','tile'],suite:['#f1e6d6','#e2d3bd','wood'],spa:['#eef3ec','#dce7d8','tile'],pav:['#fbf9f4','#eee6d6','tile'],cafe:['#f2e2cc','#e4cfb4','wood'],consult:['#f6f2ec','#e9e2d6','tile'],vip:['#efe2d0','#e0cfb8','wood'],elobby:['#f3f8fb','#e2edf3','tile'],optical:['#f4f1ec','#e6e0d6','wood'],retina:['#c9dbe6','#b8cddb','speck'],drops:['#eef6f8','#dcebef','tile'],iris:['#eef5f8','#e1ecf1','tile']};
+const FLOORS={lobby:['#f5ecdc','#eadfca','tile'],or:['#d6efe8','#c2e2d9','speck'],or2:['#d6efe8','#c2e2d9','speck'],hall:['#e6ebf2','#d5dde8','tile'],sky:['#dcecf7','#c8dff0','tile'],pacu:['#dce9fb','#cddcf2','tile'],wood:['#e9cda6','#d8b88e','wood'],office:['#efe5f7','#e2d5ee','tile'],block:['#e2f3df','#cfe6ca','tile'],ld:['#fde8ef','#f5d3df','tile'],resus:['#fff1e6','#f5dcc8','tile'],nicu:['#fdf3e7','#f3e2cc','tile'],play:['#fff6d6','#f5e6b0','tile'],tlobby:['#f6f1f7','#e9e0ee','tile'],carpet:['#e8e4f2','#dcd6ea','speck'],marble:['#f4f1eb','#e7e1d6','none'],roof:['#d3d7dd','#c3c9d1','speck'],llobby:['#fbf8f1','#ece3cf','tile'],suite:['#f1e6d6','#e2d3bd','wood'],spa:['#eef3ec','#dce7d8','tile'],pav:['#fbf9f4','#eee6d6','tile'],cafe:['#f2e2cc','#e4cfb4','wood'],consult:['#f6f2ec','#e9e2d6','tile'],vip:['#efe2d0','#e0cfb8','wood'],elobby:['#f3f8fb','#e2edf3','tile'],optical:['#f4f1ec','#e6e0d6','wood'],retina:['#c9dbe6','#b8cddb','speck'],drops:['#eef6f8','#dcebef','tile'],iris:['#eef5f8','#e1ecf1','tile']};
 function floorPattern(a,base,line,kind){
   ctx.fillStyle=base;ctx.fillRect(a.x,a.y,a.w,a.h);
   ctx.save();ctx.beginPath();ctx.rect(a.x,a.y,a.w,a.h);ctx.clip();
@@ -2045,6 +2087,7 @@ function decorSuite(){
    for(let i=0;i<30;i++){const bx=L+14+i*23.3,bh=8+((i*37)%17);ctx.fillRect(bx,y+h-bh,18,bh);}
    ctx.fillStyle='rgba(255,236,150,.9)';for(let i=0;i<30;i++){const bx=L+17+i*23.3,bh=8+((i*37)%17);for(let j=0;j<2;j++)if((i+j)%3)ctx.fillRect(bx+(j*7),y+h-bh+3,3,2);}
    ctx.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++)ctx.fillRect(L+12+i*87,y,2,h);}
+  if(has('roof')){fillRR(L+404,T+12,52,30,0,'#e5e7eb');ctx.strokeStyle='rgba(120,130,145,.55)';ctx.lineWidth=1.5;ctx.beginPath();for(let yy=T+18;yy<T+42;yy+=8){ctx.moveTo(L+406,yy);ctx.lineTo(L+454,yy);}ctx.stroke();add(T+60,()=>{fillRR(L+464,T+46,40,14,3,'#1e2a3a');txt('ROOF ▲',L+484,T+53,6,'#ffd54a',800);});}
   const glass=(x,y,w,h,r)=>{rr(x,y,w,h,r);ctx.fillStyle='rgba(205,232,250,.16)';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle='rgba(120,180,225,.75)';rr(x,y,w,h,r);ctx.stroke();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.8)';rr(x+3,y+3,w-6,h-6,Math.max(2,r-3));ctx.stroke();};
   // reception and the elevator
   add(T+70,()=>{elevatorDoors(L+96,T+64);const gx=L+132,gw=118;ctx.fillStyle='rgba(255,213,74,.18)';rr(gx-6,T+44,gw+12,58,10);ctx.fill();fillRR(gx,T+48,gw,50,6,'#1e2a3a');fillRR(gx+3,T+51,gw-6,44,4,'#26364d');ctx.strokeStyle='#ffd54a';ctx.lineWidth=1.6;ctx.beginPath();[[0,0],[8,0],[11,-7],[15,8],[19,-3],[22,0],[30,0]].forEach((q,i)=>i?ctx.lineTo(gx+44+q[0],T+62+q[1]):ctx.moveTo(gx+44+q[0],T+62+q[1]));ctx.stroke();txt('RUN THE BOARD',gx+gw/2,T+77,11,'#ffd54a',800);txt('ANESTHESIA',gx+gw/2,T+89,7.5,'#dfe6e9',800);});
@@ -2413,6 +2456,60 @@ function decorFetal(){
     add(Y+64,()=>{shadow(X+692,Y+64,8,3);fillRR(X+686,Y+52,12,12,2,'#c8a27a');ctx.strokeStyle='#8d6e63';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X+692,Y+52);ctx.lineTo(X+692,Y+38);ctx.stroke();ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.moveTo(X+685,Y+40);ctx.lineTo(X+699,Y+40);ctx.lineTo(X+696,Y+30);ctx.lineTo(X+688,Y+30);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,236,160,.18)';ctx.beginPath();ctx.arc(X+692,Y+40,16,0,6.2832);ctx.fill();});
     add(Y+120,()=>{shadow(X+590,Y+120,9,3);fillRR(X+583,Y+108,14,12,3,'#e8e2d6');[[-5,-4],[4,-5],[0,-9],[-3,-12],[5,-11]].forEach(o=>ell(X+590+o[0],Y+106+o[1],4.5,3,'#6ab04c'));});}
 }
+function decorRoof(){
+  const L=CSX,T=RFY;if(!visible(L,T,720,CSY-T+20))return;
+  if(!has('roof')){if(has('csuite'))txt('Rooftop · coming',L+360,T+280,14,'rgba(90,90,100,.5)',800);return;}
+  // stairwell down to the C-suite door
+  {const x=L+404,y=T+548,h=CSY-y+12;fillRR(x,y,52,h,0,'#e5e7eb');ctx.strokeStyle='rgba(120,130,145,.55)';ctx.lineWidth=1.5;ctx.beginPath();for(let yy=y+8;yy<y+h;yy+=11){ctx.moveTo(x+3,yy);ctx.lineTo(x+49,yy);}ctx.stroke();
+   txt('ROOF',x+26,y+h/2-8,8,'#64748b',800);txt('▲',x+26,y+h/2+6,9,'#64748b',800);}
+  // roof membrane seams, then a wooden deck around the pavilion
+  ctx.strokeStyle='rgba(150,158,170,.35)';ctx.lineWidth=1;ctx.beginPath();for(let x=L+60;x<L+708;x+=96){ctx.moveTo(x,T+12);ctx.lineTo(x,T+548);}ctx.stroke();
+  fillRR(L+176,T+118,390,296,14,'#c9a27a');ctx.save();rr(L+176,T+118,390,296,14);ctx.clip();ctx.strokeStyle='rgba(120,80,45,.28)';ctx.beginPath();for(let y=T+118;y<T+414;y+=12){ctx.moveTo(L+176,y);ctx.lineTo(L+566,y);}ctx.stroke();ctx.restore();
+  // deck path to the stairs
+  fillRR(L+406,PAV.y1,48,T+548-PAV.y1,0,'#c9a27a');
+  // pavilion floor
+  fillRR(PAV.x0,PAV.y0,PAV.x1-PAV.x0,PAV.y1-PAV.y0,6,'#f3efe8');ctx.fillStyle='rgba(201,162,39,.10)';ctx.beginPath();ctx.ellipse(L+366,T+262,140,62,0,0,6.2832);ctx.fill();
+  txt('Deal pavilion',L+370,PAV.y0-12,11,'rgba(90,70,140,.8)',800);
+  // helipad
+  {const [hx,hy]=RHELI;circ(hx,hy,58,'#4b5563');ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.setLineDash([10,7]);ctx.beginPath();ctx.arc(hx,hy,50,0,6.2832);ctx.stroke();ctx.setLineDash([]);
+   txt('H',hx,hy+2,40,'rgba(255,255,255,.9)',800);const on=Math.sin(gameT*4)>0;[[0,-58],[58,0],[0,58],[-58,0]].forEach(o=>circ(hx+o[0],hy+o[1],3.2,on?'#4ade80':'#166534'));}
+  // windsock
+  add(T+56,()=>{fillRR(L+682,T+18,3,40,1,'#9ca3af');const w=Math.sin(gameT*3)*3;ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(L+684,T+20);ctx.lineTo(L+660,T+24+w);ctx.lineTo(L+662,T+30+w);ctx.lineTo(L+684,T+30);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(L+670,T+23+w*0.6,3,6);});
+  // terrace corner: loungers under an umbrella, planters
+  add(T+120,()=>{[[L+62,T+92],[L+120,T+92]].forEach(q=>{shadow(q[0],q[1]+16,18,4);fillRR(q[0]-12,q[1]-14,24,32,5,'#f5f5f4');fillRR(q[0]-10,q[1]-12,20,10,4,'#93c5fd');});
+    ctx.fillStyle='rgba(20,30,50,.12)';ctx.beginPath();ctx.ellipse(L+92,T+70,40,14,0,0,6.2832);ctx.fill();fillRR(L+90,T+40,3,40,1,'#78716c');
+    for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#ffffff':'#0ea5e9';ctx.beginPath();ctx.moveTo(L+91,T+44);ctx.arc(L+91,T+44,34,i*Math.PI/4,(i+1)*Math.PI/4);ctx.closePath();ctx.fill();}});
+  [[L+186,T+128],[L+556,T+128],[L+186,T+404],[L+556,T+404]].forEach((q,i)=>add(q[1]+10,()=>{shadow(q[0],q[1]+10,11,4);fillRR(q[0]-10,q[1]-2,20,13,3,'#57534e');[[-5,-6],[0,-10],[5,-6],[-2,-3],[3,-3]].forEach(o=>ell(q[0]+o[0],q[1]+o[1],3.2,6,i%2?'#65a30d':'#4d7c0f'));}));
+  // HVAC units with spinning fans
+  [[L+70,T+430],[L+70,T+500]].forEach((q,i)=>add(q[1]+24,()=>{shadow(q[0],q[1]+24,40,6);fillRR(q[0]-40,q[1]-20,80,42,4,'#9ca3af');fillRR(q[0]-38,q[1]-22,76,38,4,'#d1d5db');[-18,18].forEach(dx=>{circ(q[0]+dx,q[1]-3,13,'#6b7280');ctx.strokeStyle='#e5e7eb';ctx.lineWidth=2;const a=gameT*8+i+dx;ctx.beginPath();ctx.moveTo(q[0]+dx-Math.cos(a)*11,q[1]-3-Math.sin(a)*11);ctx.lineTo(q[0]+dx+Math.cos(a)*11,q[1]-3+Math.sin(a)*11);ctx.moveTo(q[0]+dx-Math.cos(a+1.57)*11,q[1]-3-Math.sin(a+1.57)*11);ctx.lineTo(q[0]+dx+Math.cos(a+1.57)*11,q[1]-3+Math.sin(a+1.57)*11);ctx.stroke();});}));
+  // framed contracts and the quality dashboard on the pavilion's back wall
+  add(PAV.y0+40,()=>{ROOFC.forEach((id,i)=>{const fx=L+232+i*46,fy=PAV.y0+12;if(signed(id)){fillRR(fx,fy,38,28,2,'#8d6e63');fillRR(fx+3,fy+3,32,22,1,'#fffbeb');ctx.strokeStyle='#1e3a8a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(fx+7,fy+18);ctx.quadraticCurveTo(fx+13,fy+11,fx+18,fy+17);ctx.quadraticCurveTo(fx+23,fy+22,fx+28,fy+14);ctx.stroke();fillRR(fx+7,fy+7,18,2,1,'#cbd5e1');circ(fx+29,fy+20,3,'#d4a017');}
+      else{ctx.strokeStyle='rgba(120,110,100,.45)';ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.strokeRect(fx+1,fy+1,36,26);ctx.setLineDash([]);}
+      txt(['Payer','Exclusive','Malpractice','Quality'][i],fx+19,fy+36,5,'#78716c',800);});
+    const sx=L+424,sy=PAV.y0+10;fillRR(sx,sy,96,34,3,'#1b2230');if(signed('rdash')){fillRR(sx+3,sy+3,90,28,2,'#0f172a');txt('ON-TIME 96%',sx+30,sy+11,5,'#4ade80',800);txt('TURNOVER 22m',sx+30,sy+22,5,'#93c5fd',800);
+      for(let k=0;k<6;k++){const h=6+((k*7+Math.floor(gameT))%5)*3;fillRR(sx+62+k*5,sy+29-h,3,h,1,k%2?'#4ade80':'#38bdf8');}}else fillRR(sx+3,sy+3,90,28,2,'#111827');});
+  // table and chairs
+  const tx=L+368,ty=T+262;
+  [320,368,416].forEach(x=>{add(ty-30,()=>{fillRR(x-9,ty-50,18,14,4,'#3f3f46');fillRR(x-8,ty-40,16,8,3,'#52525b');});add(ty+44,()=>{fillRR(x-8,ty+32,16,8,3,'#52525b');fillRR(x-9,ty+38,18,10,4,'#3f3f46');});});
+  add(ty+4,()=>{fillRR(DEAL_SEAT[0]-2,ty-12,16,26,5,'#3f3f46');});
+  add(ty+30,()=>{shadow(tx,ty+26,100,10);ctx.fillStyle='#3e2723';ctx.beginPath();ctx.ellipse(tx,ty+4,100,32,0,0,6.2832);ctx.fill();ctx.fillStyle='#5d4037';ctx.beginPath();ctx.ellipse(tx,ty,98,29,0,0,6.2832);ctx.fill();ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.ellipse(tx-20,ty-8,50,8,0,0,6.2832);ctx.fill();
+    [[-60,-14],[0,-16],[60,-14]].forEach(o=>{fillRR(tx+o[0]-4,ty+o[1],8,5,1,'#e2e8f0');});
+    if(deal){fillRR(tx-96,ty-8,16,20,1,'#fffbeb');ctx.strokeStyle='#94a3b8';ctx.lineWidth=0.8;for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(tx-93,ty-4+k*4);ctx.lineTo(tx-83,ty-4+k*4);ctx.stroke();}fillRR(tx-78,ty-2,10,2,1,'#d4a017');}});
+  // the sign pad at the head of the table
+  const ready=deal&&deal.st==='seated';padDraw(SIGN_PAD[0],SIGN_PAD[1],'#d4a017',ready?Math.min(1,signT/1.1):0,ready?'pulse':'idle');txt('Sign',SIGN_PAD[0],SIGN_PAD[1],10,'#fff',800);
+  // the visitor
+  if(deal&&deal.st!=='fly'){const w=ROOF_WHO[deal.id];add(deal.y+4,()=>{person(deal.x,deal.y,{body:w[1],cap:'#3b2f2f',pat:null,skin:SKINS[(ROOFC.indexOf(deal.id)*2+1)%6],seed:700+ROOFC.indexOf(deal.id),mov:deal.mov,ph:deal.ph});if(deal.st!=='seated')fillRR(deal.x+9,deal.y-6,10,8,2,'#7c4a1e');
+    ctx.font='800 7px "Baloo 2",system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.strokeText(w[0],deal.x,deal.y+12);ctx.fillStyle='#1e3a5f';ctx.fillText(w[0],deal.x,deal.y+12);});}
+  // glass walls (solid; doors face the stairs and the helipad)
+  const gl=(x,y,w,h)=>{ctx.fillStyle='rgba(150,200,235,.55)';ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,255,255,.75)';if(w>h)ctx.fillRect(x,y+1,w,1.5);else ctx.fillRect(x+1,y,1.5,h);};
+  add(PAV.y0+8,()=>GLASSW.filter(g=>g.y===PAV.y0&&g.w>g.h).forEach(g=>gl(g.x,g.y,g.w,g.h)));
+  add(PAV.y1+2,()=>{GLASSW.filter(g=>g.h>g.w).forEach(g=>gl(g.x,g.y,g.w,g.h));GLASSW.filter(g=>g.y===PAV.y1-6).forEach(g=>gl(g.x,g.y,g.w,g.h));[[PAV.x0,PAV.y0],[PAV.x1-6,PAV.y0],[PAV.x0,PAV.y1-6],[PAV.x1-6,PAV.y1-6]].forEach(q=>fillRR(q[0]-1,q[1]-1,8,8,2,'#94a3b8'));});
+  // corporate helicopter
+  if(rheli.st!=='away'){let k=1;if(rheli.st==='landing')k=Math.min(1,rheli.t/3);else if(rheli.st==='takeoff')k=Math.max(0,1-rheli.t/3);const e=1-(1-k)*(1-k);
+    const x=RHELI[0]+(1-e)*260,y=RHELI[1]-(1-e)*220;shadow(RHELI[0]+(1-e)*120,RHELI[1]+10,34*e+6,10*e+3);
+    add(RHELI[1]+90,()=>{ctx.save();ctx.translate(x,y);fillRR(-36,-15,54,28,14,'#1f2937');fillRR(-32,-13,46,7,3,'#d4a017');fillRR(12,-6,42,6,3,'#1f2937');fillRR(48,-13,6,17,3,'#d4a017');fillRR(-30,-9,17,11,5,'#93c5fd');
+      ctx.strokeStyle='rgba(40,40,50,.7)';ctx.lineWidth=3;const a=gameT*(rheli.st==='parked'?6:30);[0,1.57].forEach(b=>{ctx.beginPath();ctx.moveTo(-10+Math.cos(a+b)*50,-2+Math.sin(a+b)*13);ctx.lineTo(-10-Math.cos(a+b)*50,-2-Math.sin(a+b)*13);ctx.stroke();});ctx.restore();});}
+}
 function decorLumiere(){
   if(!has('lumiere')||!visible(LX,0,720,LH))return;
   const X=LX;
@@ -2592,7 +2689,7 @@ function draw(){
   for(const k in BLD){const b=BLD[k];const bd=b.board;
     if(visible(bd.px-30,bd.py-30,60,60)&&bOpen(k)){const cs=canSend(k);padDraw(bd.px,bd.py,cs?'#f08a4b':'#b9c4d2',cs?(boardProg[k]||0):0,'idle');txt('Send',bd.px,bd.py,11,'#fff',800);}
     add(bd.y+bd.h,()=>drawBoard(b));}
-  decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorLumiere();pavilion();decorEye();decorFetal();decorShuttle();
+  decorCenter();decorHospital();decorAcademic();decorKids();decorTower();decorSuite();decorRoof();decorLumiere();pavilion();decorEye();decorFetal();decorShuttle();
   rooms.forEach(r=>{if(roomOpen(r)&&visible(r.d.x0,r.d.ty-20,r.d.x1-r.d.x0,250))roomFurniture(r);});
   for(const a of actors){if(!visible(a.x-24,a.y-56,48,66))continue;add(a.y,()=>drawActor(a));}
   add(P.y,()=>person(P.x,P.y,{body:'#24396b',cap:'#ff7f50',pat:'stars',skin:SKINS[0],mov:P.mov,ph:P.ph,dir:P.dir,seed:1,badge:'#ffd54a'}));
@@ -2696,7 +2793,8 @@ function unlock(u){
   S.owned[u.id]=true;delete S.paid[u.id];calcMods();applyDefs();if(u.id==='kfellow'){const r=rooms.find(r=>r.d.id==='kspine');if(r&&r.staffA)r.staffA.kind='fel';}unlockLog.push([u.id,Math.round(gameT)]);
   ensureStaff(false);ensureTeams(false);ensureSpots();
   toast(u.name,u.d);sfx('unlock');confetti();save();
-  if(nOwned()>=TOTAL_UPG)later(()=>{confetti();toast('Fetal center complete!','More is coming in the next update.');},3.3);
+  if(ROOFC.includes(u.id))later(()=>toast('Head to the roof','The '+ROOF_WHO[u.id][0].toLowerCase().replace('ceo','CEO').replace('vp','VP')+' is flying in to sign.'),3.3);
+  if(nOwned()>=TOTAL_UPG)later(()=>{confetti();toast('Everything unlocked!','More is coming in the next update.');},ROOFC.includes(u.id)?7:3.3);
   PADS=padSpots();updateHud();
 }
 
@@ -2714,6 +2812,7 @@ function pickTarget(){
   for(const k in BLD){const b=BLD[k];if(!bOpen(k)||has(b.boardBy)||!canSend(k))continue;const s=queues[k].find(s=>s.st==='queue'&&rooms.some(r=>fits(r,s)));const r=rooms.find(r=>fits(r,s));if(sendSince[k]==null)sendSince[k]=gameT;const wt=gameT-sendSince[k];cand(b.board.px,b.board.py,D(b.board.px,b.board.py)+40-(wt>8?450:0),(wt>8&&playerBld()!==k?b.name+' rooms are empty: send ':'Stand on the board: send ')+SPECS[s.spec].n+' to '+r.d.name);}
   for(const k in BLD)if(!canSend(k)||has(BLD[k].boardBy))sendSince[k]=null;
   for(const [u,p] of PADS){if(u.opt)continue;const left=u.cost-(S.paid[u.id]||0);if(S.money>=left){cand(p[0],p[1],D(p[0],p[1])-220,'Unlock '+u.name+' ('+fmt(left)+')');break;}}
+  if(deal&&deal.st==='seated'){const n=UPG.find(u=>u.id===deal.id).name;cand(SIGN_PAD[0],SIGN_PAD[1],D(SIGN_PAD[0],SIGN_PAD[1])-260,'Sign the '+n+' at the head of the table on the roof');}
   if(jobs.meeting)cand(jobs.meeting.x,jobs.meeting.y,D(jobs.meeting.x,jobs.meeting.y)-120,'Meeting request: stand on the purple pad');
   if(jobs.teach&&pz0==='m')cand(jobs.teach.x,jobs.teach.y,D(jobs.teach.x,jobs.teach.y)-100,'Teaching time: give the lecture');
   if(!MOD.auto){for(const r of rooms){if(r.cash>0){const x=r.d.cx+46,y=r.d.ty+16;cand(x,y,D(x,y)+20,'Walk over the cash to scoop it up');}}}
@@ -2748,7 +2847,7 @@ function update(dt){
     else boardProg[k]=Math.max(0,(boardProg[k]||0)-dt*2);
   }
   rooms.forEach(r=>roomTick(r,dt));
-  spotTick(dt);heliTick(dt);ambTick(dt);jobsTick(dt);preopTick(dt);
+  spotTick(dt);heliTick(dt);dealTick(dt);ambTick(dt);jobsTick(dt);preopTick(dt);
   updateDirectors();
   for(const a of actors.slice())stepActor(a,dt);
   for(const a of actors.slice()){if(a.type==='patient'&&a.mode==='bed'&&!a.ready){a.pacuT-=dt;if(a.pacuT<=0){if(a.pool==='icu'||a.pool==='picu'||a.pool==='lsuite'||a.pool==='lvip')discharge(a);else{a.ready=true;a.readyT=gameT;}}}}
@@ -2762,6 +2861,7 @@ function update(dt){
   if(has('fimaging')){fimT-=dt;if(fimT<=0){fimT=5+Math.random()*2.5;const m=Math.random()<0.5;giveCash(KX+414,FY+700,null,{amt:Math.round((m?5:3)*unitNow()),u:{b:m?4:3,t:1},flat:m?'Fetal MRI':'Fetal echo',happy:false});}}
   vanTick(dt);
   if(has('stipend')){const v=recentIncome()/60*0.08*dt;S.money+=v;S.earned+=v;}
+  if(signed('rmalp')){const v=recentIncome()/60*0.06*dt;S.money+=v;S.earned+=v;}
   updateUnlocks(dt);
   floats.forEach(f=>f.t+=dt);floats=floats.filter(f=>f.t<2.2);
   cashFx.forEach(c=>c.t+=dt);cashFx=cashFx.filter(c=>c.t<0.6);
@@ -2846,6 +2946,7 @@ const RTB={bot:false,
     actors:actors.map(a=>({id:a.id,type:a.type,x:Math.round(a.x),y:Math.round(a.y),moving:a.path.length>0,st:a.st||a.mode||a.team||''}))};},
   unlockNext(){const u=UPG.find(u=>!has(u.id));if(u)unlock(u);return u&&u.id;},
   unlockN(n){for(const u of UPG.slice(0,n))if(!has(u.id))unlock(u);},
+  dealState(){return deal&&{id:deal.id,st:deal.st,heli:rheli.st};},clearFx(){parts.length=0;},
   hideTitle(){$('title').hidden=true;},
   coverage(){return coverageHTML();},
 };

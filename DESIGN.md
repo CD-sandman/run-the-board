@@ -289,3 +289,14 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Effects: maternal epidural block bonus; resus room +20% fetal pay; conference +15%; family suite halves surgeon mood drain; EXIT sim drills make fetal cases 10% faster. Fetal anesthesia attending (team fa) takes over the rooms; fetal center coordinator runs the board.
 - Prices 4.25M → 5.73M; about 195 game-seconds each in the bot run.
 - Coverage rule (user, CMS): a teaching anesthesiologist covers up to 2 resident/fellow cases; mixing in CRNA/AA cases puts the whole set under medical direction, each case counting 1 of up to 4 (mdNeeded). The old 'a trainee counts as 2' weighting is gone.
+
+## Rooftop deal pavilion (upgrades 158–162)
+- Chosen over reusing the C-suite's round boardroom, so the late contracts get a place of their own. The roof sits just north of the C-suite floor in the same sky. A stairwell runs from a door in the C-suite's top wall (locked until "Rooftop deal pavilion" is bought; its price button sits right below that door).
+- The roof has a parapet, a wooden deck around a glass deal pavilion (solid glass walls with doors facing the stairs and the helipad), a helipad with blinking lights, a windsock, a terrace corner with loungers and an umbrella, two air-conditioning units and planters. Price buttons sit in a row left of the stairs.
+- Contracts (each needs signing in person): when you buy one, a corporate helicopter lands and the other side walks in and sits at the far end of the table. You stand on the gold Sign pad at the head of the table for about a second. You get a signing bonus of 10% of the price, the effect starts, a framed copy hangs on the pavilion wall, and the visitor flies off. A contract you bought but haven't signed survives a reload, with the visitor already seated. The hint system points at the Sign pad.
+  - Payer renegotiation (Payer VP): every case pays 8% more.
+  - Exclusive anesthesia contract (Hospital CEO): one more surgeon waits in every building.
+  - Malpractice discount (Insurer): a steady payment of about 6% of recent income.
+  - Quality dashboard (Quality chief): surgeons get grumpy 25% slower. The live screen in the pavilion turns on.
+- Effects use `signed(id)`, not `has(id)`. Test: tools/fullr.js (157→162, the bot signs all four).
+- Still to come (as of 2026-12-14): academic extras, then the finale.
