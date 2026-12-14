@@ -901,14 +901,17 @@ function ensureStaff(instant){
 const PRE_AUTO={c:'preopnp',h:'preanes',a:'preopteam',k:'kpreop',t:'tpreop',l:'lpreop',e:'epreop',f:'fpreop'},PRE_LAB={c:'Pre-op NP',h:'Clinic NP',a:'Pre-op resident',k:'Peds pre-op nurse',t:'Pre-op NP',l:'Pre-op nurse',e:'Pre-op nurse',f:'Pre-op nurse'};
 const WEIGHT={crna:0.25,aa:0.25,res:0.5,fel:0.5};
 function teamRooms(t){return rooms.filter(r=>r.d.team===t&&roomOpen(r));}
+function mdNeeded(tr,cr){for(let g=1;g<20;g++){const mixed=Math.min(g,cr),pure=g-mixed;if(mixed*4+pure*2>=tr+cr&&(pure===0||tr>=0))return g;}return 20;}
 function teamNeed(t){
   const T=TEAMS[t];if(T.req&&!has(T.req))return 0;
   if(T.helper)return 1;
-  let w=0,any=false;for(const r of teamRooms(t)){any=true;w+=WEIGHT[r.d.staff];}
-  if(T.resus&&has('resus')){any=true;w+=0.5;}
-  if(T.labor==='a'&&has('aepi')){any=true;w+=0.5;} // the epidural resident
-  if(T.nicu&&has('nicu')){any=true;w+=0.25;} // the NICU bedside CRNA
-  if(!any)return 0;if(T.req)return 1+(T.req2&&has(T.req2)?1:0);return Math.max(1,Math.ceil(w-1e-9));
+  // CMS: a teaching anesthesiologist covers up to 2 resident/fellow cases; mixing in CRNA/AA cases puts the set under
+  // medical direction, where every case counts as 1 of up to 4
+  let tr=0,cr=0;for(const r of teamRooms(t)){if(r.d.staff==='res'||r.d.staff==='fel')tr++;else cr++;}
+  if(T.resus&&has('resus'))tr++;
+  if(T.labor==='a'&&has('aepi'))tr++; // the epidural resident
+  if(T.nicu&&has('nicu'))cr++; // the NICU bedside CRNA
+  if(!tr&&!cr)return 0;if(T.req)return 1+(T.req2&&has(T.req2)?1:0);return mdNeeded(tr,cr);
 }
 function ensureTeams(instant){
   for(const t in TEAMS){const T=TEAMS[t];const need=teamNeed(t);let have=actors.filter(a=>a.type==='md'&&a.team===t).length;
@@ -1308,7 +1311,7 @@ function updateHud(){
   let t;
   if(personal(rooms[0]))t='Your own case';
   else{const mine=myRooms();let d=0,s=0;mine.forEach(r=>{if(r.d.staff==='res'||r.d.staff==='fel')s++;else d++;});
-    t=s&&d?'Covering '+(s+d)+' · '+(s*2+d)+'/4':s?'Supervising '+s+'/2':d?'Directing '+d+'/4':'Free to roam';}
+    t=s&&d?'Covering '+(s+d)+'/4':s?'Supervising '+s+'/2':d?'Directing '+d+'/4':'Free to roam';}
   t+=' ▾';if($('dir').textContent!==t){$('dir').textContent=t;$('dir').hidden=false;}
 }
 function roomLine(r){return r.d.name+' ('+STAFF_LABEL[r.d.staff]+')';}
@@ -1316,7 +1319,7 @@ function coverageHTML(){
   const rows=[];
   const mine=myRooms();
   if(personal(rooms[0]))rows.push(['You','Doing your own case in Endo 1.']);
-  else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. '+(()=>{const tr=mine.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=mine.length-tr;return tr&&cr?'Using '+(tr*2+cr)+' of 4 slots: each resident or fellow counts as 2, each CRNA or AA as 1':tr?'Ratio '+tr+':2 max (residents and fellows)':'Ratio '+cr+' of 4';})()+'.':'Not covering any room. Step in anywhere to help!']);
+  else rows.push(['You',mine.length?mine.map(roomLine).join(', ')+'. '+(()=>{const tr=mine.filter(r=>r.d.staff==='res'||r.d.staff==='fel').length,cr=mine.length-tr;return tr&&cr?'Mixed residents/fellows and CRNAs/AAs: medical direction, '+(tr+cr)+' of 4 concurrent cases':tr?'Ratio '+tr+':2 max (residents and fellows)':'Ratio '+cr+' of 4';})()+'.':'Not covering any room. Step in anywhere to help!']);
   for(const t in TEAMS){const T=TEAMS[t];if(T.helper){if(has(T.req))rows.push([T.lab,'Helps with academic PACU post-op checks.']);continue;}const rs=teamRooms(t).filter(r=>bOpen(r.d.b));if(!rs.length&&!(T.resus&&has('resus')))continue;
     const n=actors.filter(a=>a.type==='md'&&a.team===t).length;
     const extra=[];if(T.labor&&spots.some(s=>s.team===t))extra.push(T.labor==='a'?'labor epidurals (resident)':'labor epidurals');if(T.resus&&has('resus'))extra.push('trauma resus bay (resident)');if(T.nicu&&has('nicu'))extra.push('NICU bedside cases (float CRNA)');

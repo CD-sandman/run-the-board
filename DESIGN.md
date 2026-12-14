@@ -288,3 +288,4 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Baby airway: midway through any EXIT case a pink "Baby airway" pad lights up by the warmer for ~11 s; standing on it pays a bonus ("Baby airway secured"); otherwise "Fetal team secured the airway", no penalty. EXIT-to-ECMO: "Going on ECMO before we clamp", baby to the NICU on ECMO.
 - Effects: maternal epidural block bonus; resus room +20% fetal pay; conference +15%; family suite halves surgeon mood drain; EXIT sim drills make fetal cases 10% faster. Fetal anesthesia attending (team fa) takes over the rooms; fetal center coordinator runs the board.
 - Prices 4.25M → 5.73M; about 195 game-seconds each in the bot run.
+- Coverage rule (user, CMS): a teaching anesthesiologist covers up to 2 resident/fellow cases; mixing in CRNA/AA cases puts the whole set under medical direction, each case counting 1 of up to 4 (mdNeeded). The old 'a trainee counts as 2' weighting is gone.
