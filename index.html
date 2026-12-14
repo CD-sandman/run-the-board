@@ -187,7 +187,7 @@ const BLD={
   k:{id:'k',x0:KX,y0:Y_A,name:"Children's hospital",exit:[KX+775,Y_A+150],spawn:'right',home:[KX+340,Y_A+1110],boardBy:'kordir',boardLab:'Peds OR director',gate:'kids'},
 };
 Object.values(BLD).forEach(b=>{const y=b.y0,x=b.x0=b.x0||0;b.board={x:x+382,y:y+14,w:176,h:62,px:x+470,py:y+118};b.q0=[x+370,y+188];b.preop=[[x+48,y+198],[x+108,y+198],[x+168,y+198]];b.clearPad=[x+218,y+128];});
-BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1068,500];Object.assign(BLD.e,{board:{x:EX+140,y:304,w:176,h:56,px:EX+228,py:410},q0:[EX+430,488],meet:[EX+100,410],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+170,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
+BLD.c.pacuPad=[148,757];BLD.h.pacuPad=[148,Y_H+738];BLD.a.pacuPad=[152,Y_A+1047];BLD.k.pacuPad=[KX+152,Y_A+1047];BLD.t.pacuPad=[KX+152,Y_H+1047];BLD.l.pacuPad=[LX+152,1047];BLD.e.pacuPad=[EX+1068,500];Object.assign(BLD.e,{board:{x:EX+140,y:304,w:176,h:56,px:EX+228,py:410},q0:[EX+430,488],meet:[EX+100,410],preop:[[EX+90,640],[EX+170,640],[EX+250,640]],clearPad:[EX+306,560],home:[EX+650,640],exit:[EX+1420,500],spawn:'west',off:[[EX+520,640],[EX+780,640]]});
 // teams: who covers which rooms. req = purchase that brings the attending (null: arrives with the first room)
 const TEAMS={
   p1:{lab:'Surgery center partner',req:'partner1',req2:'partner1b',b:'c',home:[430,570],cap:'#6c5ce7'},
@@ -882,7 +882,7 @@ function ensureTeams(instant){
   if(has('evs')){['h','a'].forEach(b=>{if((b==='h'||has('merger'))&&!actors.some(a=>a.type==='evs'&&a.b===b)){const h=BLD[b].home;actor('evs',h[0],h[1],{speed:140,skin:rskin(),busy:false,b});}});}
 }
 function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx,r.d.ty+186];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
-function spotPad(s){return s.k==='tblock'?[s.x,s.y+52]:s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
+function spotPad(s){return s.k==='tblock'?(s.b==='e'?[s.x,s.y-58]:[s.x,s.y+52]):s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
 function updateDirectors(){
   for(const a of actors){
     if(a.type!=='md')continue;
