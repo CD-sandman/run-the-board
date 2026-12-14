@@ -2092,7 +2092,10 @@ function roomFurniture(r){
 }
 const OFF_X=[598,656],OFF_DY=62,CAT_COL={staff:'#6c5ce7',equip:'#2e86de',bldg:'#e67e22'};
 function officeBusy(b){return PADS.some(([u,p,s,o])=>o&&u.b===b);}
-function padSpots(){let n=0;return nextUpgrades().concat(has('recruit')?OPT.filter(u=>!has(u.id)):[]).map(u=>{if(u.pos)return [u,u.pos,0,false];const slot=n++;const B=BLD[u.b];return [u,B.off?B.off[Math.min(slot,1)].slice():[B.x0+OFF_X[Math.min(slot,1)],B.y0+OFF_DY],slot,true];});}
+function padSpots(){let n=0;const out=nextUpgrades().concat(has('recruit')?OPT.filter(u=>!has(u.id)):[]).map(u=>{if(u.pos)return [u,u.pos,0,false];const slot=n++;const B=BLD[u.b];return [u,B.off?B.off[Math.min(slot,1)].slice():[B.x0+OFF_X[Math.min(slot,1)],B.y0+OFF_DY],slot,true];});
+  // never stack two buttons: if an earlier one already sits here, step aside
+  for(let i=1;i<out.length;i++){for(const dx of [0,84,-84,168,-168]){const p=[out[i][1][0]+dx,out[i][1][1]];if(!out.slice(0,i).some(o=>Math.hypot(o[1][0]-p[0],o[1][1]-p[1])<70)){out[i]=[out[i][0],p,out[i][2],out[i][3]];break;}}}
+  return out;}
 function decorBuilding(b){
   const y0=b.y0,open=bOpen(b.id),X=b.x0||0;
   if(visible(X+200,y0+20,200,40))add(y0+56,()=>{fillRR(X+212,y0+30,160,24,8,b.id==='k'?'#e17055':b.id==='t'?'#a29bfe':b.id==='l'?'#c9a227':b.id==='e'?'#0e7490':'#1e3a5f');fillRR(X+215,y0+32,154,20,6,b.id==='k'?'#fab1a0':b.id==='t'?'#efe9fb':b.id==='l'?'#fffaf0':b.id==='e'?'#e0f2fe':'#27497a');txt(b.id==='a'?'Academic Medical Center':b.name,X+292+(b.id==='t'?8:0),y0+42.5,11.5,b.id==='k'?'#6d2a16':b.id==='t'?'#5b4a8a':b.id==='l'?'#8a6d1d':b.id==='e'?'#0c4a6e':'#ffffff',800);if(b.id==='t'){ctx.strokeStyle='#f78fb3';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X+236,y0+50);ctx.quadraticCurveTo(X+232,y0+32,X+240,y0+36);ctx.quadraticCurveTo(X+248,y0+40,X+242,y0+50);ctx.stroke();ctx.lineCap='butt';}});
