@@ -347,3 +347,4 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
   - The healing courtyard is 350×238. Under it, opening onto the courtyard, sit the embryo transfer rooms (door to the OR corridor), the lactation room and the pharmacy.
   - The OR row is Egg retrieval, Gyn 1, Gyn 2, C-section, Accreta (the last four didn't move).
   - The lobby's OR board is narrower (160) and set left, leaving a clear walkway into the east hallway, blood bank and skybridge. When it touched the wall, the bot could not reach the blood bank button.
+- Main entrance (owner asked): a front door at the lobby's top-left (x X+100..170) opens onto a plaza (`w_front`) with a canopy, a sign, planters and a drop-off lane. Discharged women's center patients leave this way ([WX+135, WY-100]). Surgeons still arrive down the staff walkway from the academic center.
