@@ -303,8 +303,8 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - On the roof you wear a charcoal suit, white shirt, red tie and your own hair, with a little sparkle as you change. You change at the top of the stairs and back into scrubs on the way down. The C-suite stays in scrubs: that's everyday department business.
 
 ## Critical Care Tower (upgrades 163–178)
-- Left of the academic center (x about -1025 to 0). A skybridge runs from the west end of the academic middle hallway (the one between the OR rows) into a round hub. The hub holds the elevators, a family lounge, the airway pager desk and the tele-ICU screens.
-- Five round pods, each a ring of 8 glass rooms around a nurses' station:
+- Left of the academic center (x about -1320 to 0). Resized after the first look: pods have a radius of 190 with 12 beds (Burn 8), the hub has a radius of 140, and spokes are only short connectors. A skybridge runs from the west end of the academic middle hallway (the one between the OR rows) into a round hub. The hub holds the elevators, a family lounge, the airway pager desk and the tele-ICU screens.
+- Five round pods, each a ring of glass rooms (12 beds, Burn 8) around a nurses' station:
   - Cardiac ICU at the top.
   - Surgical ICU at the bottom.
   - Burn ICU to the west, behind an airlock.
