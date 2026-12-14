@@ -453,21 +453,21 @@ const UPG=[
  U('rdash','Quality dashboard',6500000,'bldg','a','Live on-time starts and turnover for every surgeon to see: surgeons get grumpy 25% slower. Sign it on the roof.',[CSX+320,CSY-242]),
  // Critical Care Tower (left of the academic center, over a skybridge from the middle hallway): a hub with five round ICU pods
  U('icutower','Critical Care Tower',6800000,'bldg','a','A skybridge from the academic hallway to a round hub and the Cardiac ICU. Big-case patients recover there now, and every occupied bed pays steadily.',[70,Y_A+895]),
- U('ipager','Airway pager',6950000,'equip','a','Airway calls pop up around campus: run to the red pad and secure the airway for a bonus.',[-805,Y_A+852]),
+ U('ipager','Airway pager',6950000,'equip','a','Airway calls pop up around campus: run to the red pad and secure the airway for a bonus.',[-802,Y_A+884]),
  U('callrm','Call rooms',7100000,'bldg','a','The old ICU becomes call rooms, steps from L&D, trauma and the ORs: trauma and C-section inductions start faster.',[150,Y_A+1262]),
  U('isicu','Surgical ICU',7250000,'room','a','Liver, kidney and big general cases recover here. Central lines at the bedside.',[-760,Y_A+1000]),
- U('ictfel','Cardiac ICU fellows',7400000,'staff','a','Fellows do the Cardiac ICU bedside procedures for you.',[-715,Y_A+852]),
+ U('ictfel','Cardiac ICU fellows',7400000,'staff','a','Fellows do the Cardiac ICU bedside procedures for you.',[-718,Y_A+884]),
  U('ineuro','Neuro ICU',7550000,'room','a','Neurosurgery and spine patients recover in a dim, quiet pod. Airway-protection intubations.',[-360,Y_A+895]),
- U('iecmo','ECMO cannulation',7700000,'equip','a','The big one: bedside ECMO cannulations in the Cardiac ICU pay a lot.',[-805,Y_A+852]),
+ U('iecmo','ECMO cannulation',7700000,'equip','a','The big one: bedside ECMO cannulations in the Cardiac ICU pay a lot.',[-802,Y_A+884]),
  U('itrauma','Trauma ICU',7850000,'room','a','Trauma patients come up from the OR and the resus bay. Blood fridge and rapid infuser.',[-360,Y_A+895]),
- U('ibronch','Bronchoscopy cart',8000000,'equip','a','Bedside bronchoscopies in the Surgical ICU.',[-715,Y_A+852]),
+ U('ibronch','Bronchoscopy cart',8000000,'equip','a','Bedside bronchoscopies in the Surgical ICU.',[-718,Y_A+884]),
  U('iburn','Burn ICU',8150000,'room','a','A warm pod behind an airlock. Dressing changes under ketamine.',[-852,Y_A+895]),
- U('itub','Hydrotherapy tub room',8300000,'equip','a','Burn dressing changes in the tub room pay more.',[-805,Y_A+852]),
- U('ifel','ICU fellows',8450000,'staff','a','Fellows do the bedside procedures in every ICU pod.',[-715,Y_A+852]),
- U('itele','Tele-ICU nights',8600000,'equip','a','An intensivist watches every pod on screens in the hub: ICU beds pay 25% more.',[-805,Y_A+852]),
- U('iairway','Airway team',8750000,'staff','a','A dedicated airway team answers the pager for you.',[-715,Y_A+852]),
- U('idir','Critical care director',8900000,'staff','a','Admissions flow smoothly: ICU beds fill twice as often.',[-805,Y_A+852]),
- U('ifamily','Family lounge and chaplain',9050000,'bldg','a','Calm families and smoother consents: bedside procedures pay 20% more.',[-715,Y_A+852]),
+ U('itub','Hydrotherapy tub room',8300000,'equip','a','Burn dressing changes in the tub room pay more.',[-802,Y_A+884]),
+ U('ifel','ICU fellows',8450000,'staff','a','Fellows do the bedside procedures in every ICU pod.',[-718,Y_A+884]),
+ U('itele','Tele-ICU nights',8600000,'equip','a','An intensivist watches every pod on screens in the hub: ICU beds pay 25% more.',[-802,Y_A+884]),
+ U('iairway','Airway team',8750000,'staff','a','A dedicated airway team answers the pager for you.',[-718,Y_A+884]),
+ U('idir','Critical care director',8900000,'staff','a','Admissions flow smoothly: ICU beds fill twice as often.',[-802,Y_A+884]),
+ U('ifamily','Family lounge and chaplain',9050000,'bldg','a','Calm families and smoother consents: bedside procedures pay 20% more.',[-718,Y_A+884]),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
 const OPT=[
@@ -2551,13 +2551,17 @@ function callRooms(ic){
     fillRR(X+176,Y+164,96,22,8,'#6c5ce7');fillRR(X+180,Y+158,88,12,6,'#8c7ae6');fillRR(X+196,Y+132,56,6,2,'#2d3436');});
   add(Y+134,()=>{fillRR(X+194,Y+112,60,22,3,'#2d3436');fillRR(X+196,Y+114,56,18,2,['#74b9ff','#55efc4','#ffeaa7'][Math.floor(gameT/4)%3]);});
 }
+function icuFloors(){if(!has('icutower')||!visible(-1340,Y_A+300,1360,1200))return;
+  circ(IH.x,IH.y,IH.r,'#f6f1f7');ctx.fillStyle='rgba(167,139,250,.10)';ctx.beginPath();ctx.arc(IH.x,IH.y,70,0,6.2832);ctx.fill();
+  for(const k in IPODS){const q=IPODS[k],open=has(q.lock);if(!visible(q.x-IPR,q.y-IPR,IPR*2,IPR*2))continue;circ(q.x,q.y,IPR,open?q.f:'#d5dae2');
+    if(open&&k==='ine'){ctx.fillStyle='rgba(60,40,120,.08)';ctx.beginPath();ctx.arc(q.x,q.y,IPR,0,6.2832);ctx.fill();}
+    if(open&&k==='ibu'){ctx.fillStyle='rgba(255,150,60,.08)';ctx.beginPath();ctx.arc(q.x,q.y,IPR,0,6.2832);ctx.fill();}}}
 function decorICU(){
   if(!visible(-1340,Y_A+300,1360,1200))return;
   if(!has('icutower')){if(has('icu')&&visible(-900,Y_A+800,500,200))txt('Critical Care Tower · coming',-560,Y_A+900,14,'rgba(255,255,255,.75)',800);return;}
   // skybridge glass rails
   ctx.fillStyle='rgba(120,180,225,.55)';ctx.fillRect(-130,Y_A+862,130,4);ctx.fillRect(-130,Y_A+924,130,4);txt('SKYBRIDGE',-65,Y_A+895,7,'rgba(43,92,133,.6)',800);
   // hub
-  circ(IH.x,IH.y,IH.r,'#f6f1f7');ctx.fillStyle='rgba(167,139,250,.10)';ctx.beginPath();ctx.arc(IH.x,IH.y,70,0,6.2832);ctx.fill();
   add(IH.y-86,()=>{elevatorDoors(IH.x-26,IH.y-100);elevatorDoors(IH.x+26,IH.y-100);});
   txt('Critical Care Tower',IH.x,IH.y-62,10,'rgba(91,33,182,.75)',800);
   // family lounge (south-west) and the airway pager desk (south-east)
@@ -2570,10 +2574,7 @@ function decorICU(){
   ctx.lineWidth=5;ctx.strokeStyle='#a78bfa';ctx.beginPath();ctx.arc(IH.x,IH.y,IH.r,0,6.2832);ctx.stroke();
   // pods
   for(const k in IPODS){const q=IPODS[k],open=has(q.lock);if(!visible(q.x-IPR-20,q.y-IPR-30,IPR*2+40,IPR*2+50))continue;
-    circ(q.x,q.y,IPR,open?q.f:'#d5dae2');
     if(!open){txt(q.n+' · coming',q.x,q.y,12,'rgba(90,90,100,.55)',800);ctx.lineWidth=5;ctx.strokeStyle='#b8c0cc';ctx.beginPath();ctx.arc(q.x,q.y,IPR,0,6.2832);ctx.stroke();continue;}
-    if(k==='ine'){ctx.fillStyle='rgba(60,40,120,.08)';ctx.beginPath();ctx.arc(q.x,q.y,IPR,0,6.2832);ctx.fill();}
-    if(k==='ibu'){ctx.fillStyle='rgba(255,150,60,.08)';ctx.beginPath();ctx.arc(q.x,q.y,IPR,0,6.2832);ctx.fill();}
     // glass room dividers and fronts
     ctx.strokeStyle='rgba(120,170,210,.6)';ctx.lineWidth=2;const d0=DIRA[q.d];
     for(let i=0;i<q.slots;i++){const a=d0+(i+0.5)*2*Math.PI/q.slots;ctx.beginPath();ctx.moveTo(q.x+Math.cos(a)*IRF,q.y+Math.sin(a)*IRF);ctx.lineTo(q.x+Math.cos(a)*IPR,q.y+Math.sin(a)*IPR);ctx.stroke();}
@@ -2814,7 +2815,7 @@ function draw(){
   const w=VW/SC,h=VH/SC;viewW=w;viewH=h;
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#8fd18b';ctx.fillRect(0,0,VW,VH);
   ctx.setTransform(DPR*SC,0,0,DPR*SC,-camX*DPR*SC,-camY*DPR*SC);
-  drawOutside();drawFloors();
+  drawOutside();drawFloors();icuFloors();
   rooms.forEach(drawRoomFloor);
   for(const k in BLD){if(k==='e')decorEyeBuilding(BLD.e);else decorBuilding(BLD[k]);}
   // upcoming purchase pads
