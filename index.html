@@ -2661,9 +2661,9 @@ function decorFetal(){
   // fetal care conference room
   const cf=AREA.f_conf;
   if(has('fconf')){txt('Fetal care conference',cf.x+cf.w/2,cf.y+14,9,'rgba(50,80,130,.6)',800);
-    add(cf.y+40,()=>{fillRR(cf.x+40,cf.y+24,128,30,3,'#1b2230');fillRR(cf.x+42,cf.y+26,124,26,2,'#334155');ctx.fillStyle='rgba(203,213,225,.75)';ctx.beginPath();ctx.moveTo(cf.x+104,cf.y+28);ctx.arc(cf.x+104,cf.y+28,22,0.6,2.5);ctx.fill();circ(cf.x+100,cf.y+38,4,'#e2e8f0');});
-    add(cf.y+150,()=>{shadow(cf.x+104,cf.y+150,56,8);fillRR(cf.x+52,cf.y+110,104,40,16,'#a1887f');fillRR(cf.x+52,cf.y+106,104,34,16,'#d7ccc8');});
-    [[cf.x+70,cf.y+100,'#fbcfe8'],[cf.x+138,cf.y+100,'#bfdbfe'],[cf.x+70,cf.y+170,'#bbf7d0'],[cf.x+138,cf.y+170,'#24396b']].forEach((q,i)=>add(q[1]+4,()=>person(q[0],q[1],{body:q[2],cap:SKINS[(i+2)%6],pat:null,skin:SKINS[(i+2)%6],seed:610+i,s:0.88,coat:i<3})));}
+    {const c=cf.x+cf.w/2;add(cf.y+40,()=>{fillRR(c-50,cf.y+24,100,30,3,'#1b2230');fillRR(c-48,cf.y+26,96,26,2,'#334155');ctx.fillStyle='rgba(203,213,225,.75)';ctx.beginPath();ctx.moveTo(c,cf.y+28);ctx.arc(c,cf.y+28,20,0.6,2.5);ctx.fill();circ(c-4,cf.y+38,4,'#e2e8f0');});
+    add(cf.y+150,()=>{shadow(c,cf.y+150,44,8);fillRR(c-40,cf.y+110,80,40,16,'#a1887f');fillRR(c-40,cf.y+106,80,34,16,'#d7ccc8');});
+    [[c-28,cf.y+100,'#fbcfe8'],[c+28,cf.y+100,'#bfdbfe'],[c-28,cf.y+170,'#bbf7d0'],[c+28,cf.y+170,'#24396b']].forEach((q,i)=>add(q[1]+4,()=>person(q[0],q[1],{body:q[2],cap:SKINS[(i+2)%6],pat:null,skin:SKINS[(i+2)%6],seed:610+i,s:0.85,coat:i<3})));}}
   else if(visible(cf.x,cf.y,cf.w,cf.h))txt('Conference · coming',cf.x+cf.w/2,cf.y+120,9,'rgba(90,90,100,.5)',800);
   // maternal recovery: fetal heart monitoring at each bed
   BEDS.f.forEach((p,i)=>{if(i<MOD.beds.f&&visible(p[0]-40,p[1]-40,80,80))add(p[1]-30,()=>{fillRR(p[0]-38,p[1]-24,14,20,2,'#e2e8f0');fillRR(p[0]-37,p[1]-22,12,8,1,'#fff7ed');ctx.strokeStyle='#f472b6';ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<6;k++)ctx.lineTo(p[0]-36+k*2,p[1]-18+Math.sin(gameT*3+k)*1.5);ctx.stroke();});});
