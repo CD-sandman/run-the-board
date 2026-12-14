@@ -666,7 +666,7 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
   area('sky6',X+307,kb,66,Y+12-kb,{floor:'sky',lock:'fetal'});vwall(X+295,kb+12,Y);vwall(X+373,kb+12,Y);
   hwall(X,X+720,Y,[[X+305,X+375,'fetal']]);vwall(X,Y+12,Y+FH);vwall(X+708,Y+12,Y+FH);hwall(X,X+720,Y+FH-12);
   hwall(X+12,X+640,Y+278,[[X+139,X+199,'fetal'],[X+380,X+440,'fresus'],[X+537,X+597,'ffeto']]);
-  vwall(X+326,Y+290,Y+520);vwall(X+483,Y+290,Y+520);vwall(X+640,Y+278,Y+532);hwall(X+12,X+640,Y+520);
+  vwall(X+326,Y+290,Y+520,[[Y+370,Y+440,'fresus']]);vwall(X+483,Y+290,Y+520);vwall(X+640,Y+278,Y+532);hwall(X+12,X+640,Y+520);
   hwall(X+12,X+708,Y+605,[[X+130,X+200],[X+384,X+444,'fimaging'],[X+574,X+634,'fconf']]);vwall(X+326,Y+617,Y+FH-12);vwall(X+489,Y+617,Y+FH-12);
   area('f_lobby',X+12,Y+12,696,266,{floor:'lobby',b:'f'});
   area('ffetal',X+12,Y+290,314,230,{room:ROOMDEFS.find(r=>r.id==='ffetal'),floor:'or'});
@@ -675,7 +675,7 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
   area('f_hallE',X+652,Y+290,56,242,{floor:'hall'});area('f_corr',X+12,Y+532,696,73,{floor:'hall'});
   area('f_pacu',X+12,Y+617,314,231,{floor:'ld'});area('f_imaging',X+338,Y+617,151,231,{floor:'office',lock:'fimaging'});area('f_conf',X+501,Y+617,207,231,{floor:'office',lock:'fconf'});
   portal('k_hallS','sky6',X+340,kb-30,X+340,kb+20,'fetal');portal('sky6','f_lobby',X+340,kb+20,X+340,Y+50,'fetal');
-  portal('f_lobby','ffetal',X+169,Y+250,X+169,Y+312);portal('f_lobby','f_resus',X+410,Y+250,X+410,Y+312,'fresus');portal('f_lobby','ffeto',X+567,Y+250,X+567,Y+312);
+  portal('f_lobby','ffetal',X+169,Y+250,X+169,Y+312);portal('ffetal','f_resus',X+300,Y+405,X+360,Y+405,'fresus');portal('f_lobby','f_resus',X+410,Y+250,X+410,Y+312,'fresus');portal('f_lobby','ffeto',X+567,Y+250,X+567,Y+312);
   portal('f_lobby','f_hallE',X+680,Y+250,X+680,Y+312);portal('f_hallE','f_corr',X+680,Y+510,X+680,Y+560);
   portal('f_corr','f_pacu',X+165,Y+580,X+165,Y+640);portal('f_corr','f_imaging',X+414,Y+580,X+414,Y+640,'fimaging');portal('f_corr','f_conf',X+604,Y+580,X+604,Y+640,'fconf');
 })();
@@ -2357,7 +2357,7 @@ function decorFetal(){
   if(has('fecmo'))add(ty+206,()=>{pump(d.cx-112,ty+190,on&&fr.cs&&/ECMO/.test(fr.cs.n));txt('ECMO',d.cx-112,ty+218,5,'#be185d',800);});
   if(fr.aw){const ap=awPad(fr);padDraw(ap[0],ap[1],'#f472b6',fr.aw.prog,'pulse');txt('Baby',ap[0],ap[1]-4,9,'#fff',800);txt('airway',ap[0],ap[1]+7,8,'#fff',800);}
   // pass-through window into the resuscitation room
-  add(Y+300,()=>{fillRR(X+322,Y+370,12,64,2,'rgba(170,215,245,.95)');});
+  if(has('fresus'))add(Y+366,()=>{fillRR(X+316,Y+354,32,12,3,'#db2777');txt('NICU',X+332,Y+360,6,'#fff',800);});
   // neonatal resuscitation room
   const rs=AREA.f_resus;
   if(has('fresus')){txt('Neonatal resus',rs.x+rs.w/2,rs.y+14,9,'rgba(219,39,119,.7)',800);
