@@ -181,7 +181,7 @@ function casesFor(spec){const c=SPECS[spec].cases.slice();if(spec==='fetal'&&has
 const BIG=new Set(['spine','neuro','cardiac','hearttx','liver','kidney','trauma','pspine','pcard','accreta']);
 const KBIG=new Set(['pspine','pcard']); // children's cases that recover in the PICU
 const ROOM_W=157;
-const Y_H=1200,Y_A=2400,AH=1592,KX=860,KH=1372,TH=1162,CSX=1900,CSY=2400,LX=3000,LH=1162,PX=3920,PY=150,PW=700,PH=620,EX=5000,EH=1162,FY=3800,FH=860,WX=-300,WY=4300,WW=1060,WDH=1010; // FY: the Fetal and Neonatal Surgery Center, a wing below the children's hospital // EX: Clearview Eye Institute, a second satellite across town // PX/PY: Lumière's welcome pavilion, east of its valet drive // LX: Lumière, a satellite campus across town, reached by shuttle // CSX/CSY: the C-suite top floor, reached only by elevator // KX: the children's hospital sits right of the academic center
+const Y_H=1200,Y_A=2400,AH=1592,KX=860,KH=1372,TH=1162,CSX=1900,CSY=2400,LX=3000,LH=1162,PX=3920,PY=150,PW=700,PH=620,EX=5000,EH=1162,FY=3800,FH=860,WX=-300,WY=4320,WW=1060,WDH=1010; // FY: the Fetal and Neonatal Surgery Center, a wing below the children's hospital // EX: Clearview Eye Institute, a second satellite across town // PX/PY: Lumière's welcome pavilion, east of its valet drive // LX: Lumière, a satellite campus across town, reached by shuttle // CSX/CSY: the C-suite top floor, reached only by elevator // KX: the children's hospital sits right of the academic center
 const TECH_HOME={k:[KX+533,Y_A+777],t:[KX+533,Y_H+777],a:[760,Y_A+440]};
 const BLD={
   c:{id:'c',y0:0,name:'Surgery center',exit:[265,-150],spawn:'street',home:[470,730],boardBy:'ordir1',boardLab:'OR director'},
@@ -726,7 +726,7 @@ portal('h_lobby','sky4',680,Y_H+150,750,Y_H+150,'tower');portal('sky4','t_lobby'
 // a corridor; then maternal recovery, fetal imaging and the conference room. A hall on the east side links the rows.
 (function(){const X=KX,Y=FY,kb=Y_A+KH-12;
   area('sky6',X+307,kb,66,Y+12-kb,{floor:'sky',lock:'fetal'});vwall(X+295,kb+12,Y);vwall(X+373,kb+12,Y);
-  hwall(X,X+720,Y,[[X+305,X+375,'fetal']]);vwall(X,Y+12,Y+FH,[[WY+36,WY+80,'wbridge']]);vwall(X+708,Y+12,Y+FH);hwall(X,X+720,Y+FH-12);
+  hwall(X,X+720,Y,[[X+305,X+375,'fetal']]);vwall(X,Y+12,Y+FH,[[WY+12,WY+85,'wbridge']]);vwall(X+708,Y+12,Y+FH);hwall(X,X+720,Y+FH-12);
   hwall(X+12,X+640,Y+278,[[X+139,X+199,'fetal'],[X+380,X+440,'fresus'],[X+537,X+597,'ffeto']]);
   vwall(X+326,Y+290,Y+520,[[Y+370,Y+440,'fresus']]);vwall(X+483,Y+290,Y+520);vwall(X+640,Y+278,Y+532);hwall(X+12,X+640,Y+520);
   hwall(X+12,X+708,Y+605,[[X+130,X+200],[X+384,X+444,'fimaging'],[X+574,X+634,'fconf']]);vwall(X+326,Y+617,Y+FH-12);vwall(X+489,Y+617,Y+FH-12);
@@ -762,8 +762,8 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
 // a corridor; then the OR row (egg retrieval, transfer rooms, two gyn ORs, C-section, accreta). Covered walkway north to the academic center.
 (function(){const X=WX,Y=WY,R=WX+WW,B=WY+WDH;
   vwall(293,Y_A+AH+200,Y);vwall(375,Y_A+AH+200,Y);area('w_walk',305,Y_A+AH+200,70,Y-Y_A-AH-200,{floor:'hall',lock:'women'});
-  hwall(X,R,Y,[[305,375,'women']]);vwall(X,Y+12,B);vwall(R-12,Y+12,B,[[WY+36,WY+80,'wbridge']]);hwall(X,R,B-12);
-  vwall(X+868,Y+100,Y+278);hwall(X+880,R-12,Y+88,[[X+930,X+990,'wbank']]);
+  hwall(X,R,Y,[[305,375,'women']]);vwall(X,Y+12,B);vwall(R-12,Y+12,B,[[WY+12,WY+85,'wbridge']]);hwall(X,R,B-12);
+  vwall(X+868,Y+100,Y+278);hwall(X+880,R-12,Y+85,[[X+930,X+990,'wbank']]);
   hwall(X+420,X+600,Y+178,[[X+535,X+585,'wpharm']]);vwall(X+408,Y+178,Y+278);vwall(X+600,Y+178,Y+278);
   hwall(X+740,X+868,Y+178,[[X+780,X+830,'wlact']]);vwall(X+728,Y+178,Y+278);
   hwall(X+12,R-12,Y+278,[[X+330,X+400],[X+660,X+730],[X+930,X+990,'wbank']]);
@@ -773,13 +773,13 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
   const rm=[['wretr',X+12,X+162,'wretr'],['w_trans',X+174,X+324,'wtransfer'],['wgyn1',X+336,X+486,'women'],['wgyn2',X+498,X+648,'wgyn2'],['wcsec',X+660,X+810,'wbirth'],['waccr',X+822,R-12,'waccreta']];
   hwall(X+12,R-12,Y+756,rm.map(r=>[(r[1]+r[2])/2-30,(r[1]+r[2])/2+30,r[3]]));
   rm.slice(0,-1).forEach(r=>vwall(r[2],Y+768,B-12));
-  area('w_lobby',X+12,Y+12,856,266,{floor:'lobby',b:'w',lock:'women'});area('w_bank',X+880,Y+100,R-12-X-880,178,{floor:'resus',lock:'wbank'});area('w_east',X+880,Y+12,R-12-X-880,76,{floor:'hall',lock:'women'});area('w_pharm',X+420,Y+190,180,88,{floor:'office',lock:'wpharm'});area('w_lact',X+740,Y+190,128,88,{floor:'carpet',lock:'wlact'});
+  area('w_lobby',X+12,Y+12,856,266,{floor:'lobby',b:'w',lock:'women'});area('w_bank',X+880,Y+100,R-12-X-880,178,{floor:'resus',lock:'wbank'});area('w_east',X+880,Y+12,R-12-X-880,73,{floor:'hall',lock:'women'});area('w_pharm',X+420,Y+190,180,88,{floor:'office',lock:'wpharm'});area('w_lact',X+740,Y+190,128,88,{floor:'carpet',lock:'wlact'});
   area('w_embryo',X+12,Y+290,250,180,{floor:'office',lock:'wembryo'});area('w_pacu',X+12,Y+482,250,206,{floor:'pacu',lock:'women'});
   area('w_garden',X+274,Y+290,512,398,{floor:'garden',lock:'women'});
   area('w_birth',X+798,Y+290,250,210,{floor:'ld',lock:'wbirth'});area('w_obproc',X+798,Y+512,250,176,{floor:'ld',lock:'wobproc'});
   area('w_corr',X+12,Y+700,WW-24,56,{floor:'hall',lock:'women'});
   rm.forEach(r=>{const d=ROOMDEFS.find(q=>q.id===r[0]);area(r[0],r[1],Y+768,r[2]-r[1],230,d?{room:d,floor:'or'}:{floor:'office',lock:r[3]});});
-  area('w_bridge',R,WY+36,KX-R,44,{floor:'sky',lock:'wbridge'});
+  area('w_bridge',R,WY+12,KX-R,73,{floor:'sky',lock:'wbridge'});
   portal('heli','w_walk',340,Y_A+AH+170,340,Y_A+AH+230,'women');portal('w_walk','w_lobby',340,Y-20,340,Y+40,'women');
   portal('w_lobby','w_garden',X+365,Y+250,X+365,Y+316);portal('w_lobby','w_garden',X+695,Y+250,X+695,Y+316);portal('w_east','w_bank',X+960,Y+70,X+960,Y+120,'wbank');portal('w_lobby','w_pharm',X+560,Y+160,X+560,Y+210,'wpharm');portal('w_lobby','w_lact',X+805,Y+160,X+805,Y+210,'wlact');
   portal('w_bank','w_birth',X+960,Y+250,X+960,Y+316,'wbank');
@@ -787,7 +787,7 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
   portal('w_garden','w_birth',X+770,Y+410,X+820,Y+410,'wbirth');portal('w_garden','w_obproc',X+770,Y+590,X+820,Y+590,'wobproc');
   portal('w_garden','w_corr',X+530,Y+666,X+530,Y+722);portal('w_pacu','w_corr',X+130,Y+666,X+130,Y+722);portal('w_obproc','w_corr',X+930,Y+666,X+930,Y+722,'wobproc');
   rm.forEach(r=>{const cx=(r[1]+r[2])/2;portal('w_corr',r[0],cx,Y+730,cx,Y+794,r[3]);});
-  portal('w_lobby','w_east',X+850,Y+50,X+905,Y+50);portal('w_east','w_bridge',R-30,WY+58,R+20,WY+58,'wbridge');portal('w_bridge','f_corr',KX-20,WY+58,KX+40,WY+58,'wbridge');
+  portal('w_lobby','w_east',X+850,Y+50,X+905,Y+50);portal('w_east','w_bridge',R-30,WY+48,R+20,WY+48,'wbridge');portal('w_bridge','f_corr',KX-20,WY+48,KX+40,WY+48,'wbridge');
 })();
 // ---- Critical Care Tower: hub (front of the skybridge) with five round ICU pods; ring walls are chains of small solid blocks ----
 const IH={x:-760,y:Y_A+895,r:140};
@@ -2797,7 +2797,7 @@ function decorWomen(){
       add(a.y-4,()=>{fillRR(a.x+52,a.y-26,26,10,3,'#fde68a');txt('PRIVATE',a.x+65,a.y-21,4.5,'#92400e',800);});}
     else txt('Lactation · coming',a.x+a.w/2,a.y+46,8,'rgba(90,90,100,.5)',800);}
   // skybridge to the fetal center over the ambulance road
-  if(has('wbridge')){ctx.fillStyle='rgba(120,180,225,.6)';ctx.fillRect(R,WY+32,KX-R,4);ctx.fillRect(R,WY+80,KX-R,4);}
+  if(has('wbridge')){ctx.fillStyle='rgba(120,180,225,.6)';ctx.fillRect(R,WY+8,KX-R,4);ctx.fillRect(R,WY+85,KX-R,4);}
   // pads: OB procedures and the hemorrhage call
   for(const q of wprocs){padDraw(q.x,q.y,'#db2777',has('wattend')?Math.min(1,q.auto/7):q.prog,'pulse');txt(q.n.split(' ')[0],q.x,q.y,7,'#fff',800);}
   if(wpage){padDraw(wpage.x,wpage.y,'#ec4899',has('wattend')?Math.min(1,wpage.auto/10):wpage.prog,'pulse');txt('PPH',wpage.x,wpage.y,9,'#fff',800);}
