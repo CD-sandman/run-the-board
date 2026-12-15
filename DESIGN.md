@@ -374,3 +374,15 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Clean pass (owner approved from screenshots): the lobby is a plain rectangle that opens fully onto the OR hallway and main corridor. The pharmacy and family lounge moved from the lobby into the east column, which is now a tidy stack of same-width rooms with doors on the corridor: embryology, transfer, fertility waiting, pharmacy, family lounge (it opens onto the atrium). The atrium starts below them. No wall stubs.
 - Staff street removed (owner asked): the fetal connector opens straight into the women's lobby's top-right corner. The lobby is one tall room (y WY+12..363) with BLD.w.y0=WY, so the board sits on the top wall like the other hospitals.
 - Full-width hallway under the lobby (owner asked): the patient hall (w_h1) spans the whole width, the lobby's bottom edge is fully open onto it, and the east column rooms start level with the OR row (embryology at Y+443). The main corridor starts below that hall.
+
+## Women's Hospital, third layout (Dec 15, 2026; live, owner approved from screenshots)
+- The owner was unhappy with the custom layouts: corners sticking out, gappy walls, tight 56-wide halls and dead ends. It's rebuilt on the proven hospital template (the same as the children's hospital):
+  - The standard lobby (BLD.w.y0=WY). The fetal connector enters at the top right.
+  - `orRow` rows: Gyn 1, Gyn 2, Egg retrieval and the OB anesthesia workroom (4th slot); then C-sections 1–3 and Accreta. They use full-width 73 corridors and the standard east side hall.
+  - Then one 100-wide central hallway (`w_hallS`) runs to an L&D entrance in the bottom wall, with a drive to the road.
+  - Left column (263 wide): recovery, lactation & postpartum, pharmacy, labor rooms 6–10, birthing suites, OB triage.
+  - Right column (309 wide): embryology, transfer, fertility waiting, family lounge, labor rooms 1–5, OB procedure, L&D arrivals.
+  - Every room is full column width with one door on the hallway, and the walls line up.
+- The healing garden is outside along the east wall: lawn, path, fountain, trees, benches, café (with Green atrium seating) and fertility parking. Fertility waiting and the family lounge have doors onto it.
+- Lesson: for new on-campus hospitals, start from the standard template (lobby, orRow, corridors, side hall, central hall) and only add a unique look in details and the outside, not by inventing new interior structures.
+- Tests: tools/fullw.js (181→204, 0 rescues).
