@@ -386,3 +386,8 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - The healing garden is outside along the east wall: lawn, path, fountain, trees, benches, café (with Green atrium seating) and fertility parking. Fertility waiting and the family lounge have doors onto it.
 - Lesson: for new on-campus hospitals, start from the standard template (lobby, orRow, corridors, side hall, central hall) and only add a unique look in details and the outside, not by inventing new interior structures.
 - Tests: tools/fullw.js (181→204, 0 rescues).
+
+## Blood Bank & Transfusion Center, hybrid accreta OR
+- Blood bank (`wbank`) sits below the academic center. Its central hallway (x 305..375) lines up with the link and the academic center's central hall, and runs straight to a sealed south door (lock `tcenter`) for the future trauma center. When trauma opens, patients roll straight through to resus with no turns.
+- Rooms on both sides of the hallway, each with its own door. Left: dispatch/tube hub, lab, donor center. Right: MTP and whole blood, RFID cold storage, plasma/platelets/thawer/TEG. Backup generator outside; tubes run to the academic center and the women's hospital.
+- Women's accreta OR is now a double-width hybrid OR (`wide:2`, consumes the neighbor slot) with angio for in-room embolization. Rooms support `r.wide`. The women's pharmacy counter is in the family lounge; the old pharmacy room is the workroom.
