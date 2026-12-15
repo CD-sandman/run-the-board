@@ -212,6 +212,7 @@ const TEAMS={
   pk1:{lab:'Peds attending 1',req:'katt1',b:'k',home:[KX+250,Y_A+568],cap:'#00cec9'},
   pk2:{lab:'Peds attending 2',req:'kspine',b:'k',home:[KX+420,Y_A+568],cap:'#55e6c1'},
   wa:{lab:"Women's anesthesia attending",req:'wattend',b:'w',home:[WX+337,WY+1720],cap:'#f9a8d4'},
+  wl:{lab:'L&D anesthesia attending',req:'wattend2',b:'w',home:[WX+337,WY+1120],cap:'#ec4899',pacuHelp:true,labor:'w'},
   fa:{lab:'Fetal anesthesia attending',req:'fattend',b:'f',home:[KX+250,FY+568],cap:'#f472b6'},
   e1:{lab:'Eye partner 1',req:'epart1',b:'e',home:[EX+480,600],cap:'#0e7490'},
   e2:{lab:'Eye partner 2',req:'epart2',b:'e',home:[EX+820,600],cap:'#38bdf8'},
@@ -506,7 +507,10 @@ const UPG=[
  U('wordir',"Women's center OR director",12260000,'staff','w',"Runs the women's center board for you."),
  U('wlact','Lactation & postpartum',12420000,'bldg','w','A private lactation and postpartum suite: women\'s recovery is 30% shorter.',[WX+337,WY+1310]),
  U('wpharm','Boutique pharmacy',12580000,'bldg','w','A pharmacy counter in the family lounge for prenatal vitamins and fertility meds: a small steady income.',[WX+337,WY+1500]),
- U('wgarden','Green atrium seating',12740000,'bldg','w','Benches and a café cart in the green atrium: women\'s hospital surgeons get grumpy half as fast.',[WX+337,WY+1430]),
+ U('wgarden','Green atrium seating',12740000,'bldg','w','Benches and a café cart in the green atrium, out the family lounge\'s glass doors: women\'s hospital surgeons get grumpy half as fast.',[WX+WW+46,WY+1470]),
+ U('wattend2','L&D anesthesia attending',12900000,'staff','w',"One more anesthesiologist for the women's center: covers labor rooms 6–10 and heads to recovery first whenever post-op checks back up."),
+ U('wres','OB anesthesia residents',13060000,'staff','w','A resident rotation at the women\'s center: a resident takes Gyn OR 1 for the big open gyn-onc cases, and a second resident works the labor floor.'),
+ U('wfellow','OB anesthesia fellowship',13220000,'staff','w','Two OB anesthesia fellows: one stays in the hybrid accreta OR, the second takes C-section 1 for the high-risk C-sections and runs the hemorrhage calls faster.'),
 ];
 // optional hires (recruiting office): never hinted, never required, not counted in the star total
 const OPT=[
@@ -769,7 +773,7 @@ area('a_work',720,Y_A+290,KX-720,230,{floor:'office',lock:'awork'});portal('hall
 (function(){const X=WX,Y=WY,R=WX+WW,B=WY+WDH,L1=275,H0=287,H1=387,R0=399;
   hwall(X,R,Y,[[X+652,X+708,'women']]);
   vwall(X,Y+12,B,[[Y+120,Y+180,'women']]);
-  vwall(R-12,Y+12,B,[[Y+1290,Y+1350,'wretr'],[Y+1442,Y+1502]]);
+  vwall(R-12,Y+12,B,[[Y+1290,Y+1350,'wretr'],[Y+1414,Y+1528]]);
   hwall(X,R,B-12,[[X+H0+10,X+H1-10,'wbirth']]);
   area('w_lobby',X+12,Y+12,696,266,{floor:'lobby',b:'w',lock:'women'});
   orRow(rowRooms('w',0),Y+290,'w_lobby','w_corr',X);
@@ -1062,11 +1066,22 @@ function ensureStaff(instant){
 }
 const PRE_AUTO={c:'preopnp',h:'preanes',a:'preopteam',k:'kpreop',t:'tpreop',l:'lpreop',e:'epreop',f:'fpreop',w:'wpreop'},PRE_LAB={c:'Pre-op NP',h:'Clinic NP',a:'Pre-op resident',k:'Peds pre-op nurse',t:'Pre-op NP',l:'Pre-op nurse',e:'Pre-op nurse',f:'Pre-op nurse',w:'Pre-op nurse'};
 const WEIGHT={crna:0.25,aa:0.25,res:0.5,fel:0.5};
+// women's center staffing upgrades: the L&D attending takes the C-section rooms and labor spots; residents and fellows take rooms
+function womenStaff(){
+  const L=has('wattend2'),T=TEAMS.oba;
+  // once L&D moves, the OB anesthesia attendings belong to the women's center (and help with its recovery)
+  if(has('wbirth')&&T.b!=='w'){T.b='w';T.home=[WX+337,WY+1900];T.lab='OB anesthesia attending';}
+  for(const r of rooms){if(r.d.b!=='w')continue;
+    const st=r.d.id==='wgyn1'?(has('wres')?'res':'crna'):r.d.id==='wcsec'?(has('wfellow')?'fel':'res'):r.d.staff;
+    if(st!==r.d.staff){r.d.staff=st;if(r.staffA)r.staffA.kind=st;}}
+  for(const q of spots)if(q.k==='labor_w2')q.team=L?'wl':'oba';
+}
 function teamRooms(t){return rooms.filter(r=>r.d.team===t&&roomOpen(r));}
 function mdNeeded(tr,cr){for(let g=1;g<20;g++){const mixed=Math.min(g,cr),pure=g-mixed;if(mixed*4+pure*2>=tr+cr&&(pure===0||tr>=0))return g;}return 20;}
 function teamNeed(t){
   const T=TEAMS[t];if(T.req&&!has(T.req))return 0;
   if(T.helper)return 1;
+  if(T.pacuHelp)return has(T.req)?1:0;
   // CMS: a teaching anesthesiologist covers up to 2 resident/fellow cases; mixing in CRNA/AA cases puts the set under
   // medical direction, where every case counts as 1 of up to 4
   let tr=0,cr=0;for(const r of teamRooms(t)){if(r.d.staff==='res'||r.d.staff==='fel')tr++;else cr++;}
@@ -1076,6 +1091,7 @@ function teamNeed(t){
   if(!tr&&!cr)return 0;if(T.req)return 1+(T.req2&&has(T.req2)?1:0);return mdNeeded(tr,cr);
 }
 function ensureTeams(instant){
+  womenStaff();
   for(const t in TEAMS){const T=TEAMS[t];const need=teamNeed(t);let have=actors.filter(a=>a.type==='md'&&a.team===t).length;
     for(;have<need;have++){const home=[T.home[0]+have*60,T.home[1]];const st=BLD[T.b].home;
       const a=actor('md',instant?home[0]:st[0],instant?home[1]:st[1],{team:t,home,cap:have?shade(T.cap,-0.2):T.cap,lab:T.lab,speed:150,skin:rskin(),job:null});
@@ -1095,6 +1111,7 @@ function awPad(r){return [r.d.cx+108,r.d.ty+170];} // by the baby warmer in the 
 function mdPad(r){if(r.d.b==='e'&&r.d.row===0)return [r.d.cx,r.d.ty+186];return [r.d.cx,r.d.ty+32];} // top-row eye rooms open at the bottom: anesthesia works from the foot (the surgeon has the head)
 function spotPad(s){if(s.k==='labor_w')return [s.x-150,s.y];if(s.k==='labor_w2')return [s.x+110,s.y];return s.k==='tblock'?(s.b==='e'||s.b==='f'?[s.x,s.y-56]:[s.x,s.y+52]):s.k==='resus'?[s.x-42,s.y-40]:[s.x-40,s.y];}
 function updateDirectors(){
+  womenStaff();
   for(const a of actors){
     if(a.type!=='md')continue;
     if(a.job){const j=a.job;
@@ -1105,6 +1122,7 @@ function updateDirectors(){
       if(a.job&&gameT>a.job.until){if(a.job.room)a.job.room.mdOn=null;if(a.job.spot)a.job.spot.mdOn=null;if(a.job.pacu&&pacuMd[a.job.pacu]===a)pacuMd[a.job.pacu]=null;if(a.job.pre&&preMd[a.job.pre]===a)preMd[a.job.pre]=null;a.job=null;}
       if(a.job)continue;}
     const T=TEAMS[a.team];if(T.req&&!has(T.req))continue;
+    if(T.pacuHelp&&!pacuMd[T.b]&&readyIn(T.b).length>=2){const p=BLD[T.b].pacuPad;a.job={pacu:T.b,until:gameT+14};pacuMd[T.b]=a;goTo(a,p[0],p[1],null,25);continue;}
     let best=null,bd=1e9;
     for(const r of rooms){if(r.d.team!==a.team||!roomOpen(r)||r.mdOn)continue;if(r.st==='ready'||r.st==='closing'||(r.st==='case'&&r.dur-r.t<2.2)){const p=mdPad(r);const d=Math.hypot(a.x-p[0],a.y-p[1])-(r.st!=='case'?200:0);if(d<bd){bd=d;best={room:r,p};}}}
     const pacuFirst=!best&&!pacuMd[T.b]&&readyIn(T.b).length;
@@ -1212,11 +1230,13 @@ function giveCash(cx,ty,r,pay){
 // academic L&D: a resident places the labor epidurals (the OB attending or you must be present on the pad)
 const EPI_HOME=[634,Y_A+1462],epiHome=()=>has('wbirth')?[WX+337,WY+1850]:EPI_HOME;
 function epiResTick(){
-  if(!has('aepi'))return;let a=actors.find(x=>x.type==='epires');
-  if(!a){const h=epiHome();a=actor('epires',h[0],h[1],{speed:130,skin:rskin(),spot:null});}
-  if(has('wbirth')&&!a.moved&&a.y<WY){a.moved=true;const h=epiHome();a.x=h[0];a.y=h[1];a.path=[];}
-  if(a.spot&&a.spot.st!=='need'){a.spot=null;const h=epiHome();goTo(a,h[0],h[1],null,20);}
-  if(!a.spot){const s=spots.find(q=>(q.k==='labor_a'||q.k==='labor_w'||q.k==='labor_w2')&&q.st==='need');if(s){a.spot=s;goTo(a,Math.min(s.x+26,698),s.y+6,null,20);}}
+  const n=(has('aepi')?1:0)+(has('wres')&&has('wbirth')?1:0);if(!n)return;
+  const rs=actors.filter(x=>x.type==='epires');
+  while(rs.length<n){const h=epiHome();rs.push(actor('epires',h[0],h[1]+rs.length*40,{speed:130,skin:rskin(),spot:null}));}
+  rs.forEach((a,k)=>{const home=()=>{const h=epiHome();return [h[0],h[1]+k*40];};
+    if(has('wbirth')&&!a.moved&&a.y<WY){a.moved=true;const h=home();a.x=h[0];a.y=h[1];a.path=[];}
+    if(a.spot&&a.spot.st!=='need'){a.spot=null;const h=home();goTo(a,h[0],h[1],null,20);}
+    if(!a.spot){const s=spots.find(q=>(q.k==='labor_a'||q.k==='labor_w'||q.k==='labor_w2')&&q.st==='need'&&!rs.some(o=>o!==a&&o.spot===q));if(s){a.spot=s;const x=s.k==='labor_w2'?s.x+62:s.x-100;goTo(a,s.k==='labor_a'?Math.min(s.x+26,698):x,s.y+22,null,20);}}});
 }
 // trauma resus bay: a resident intubates at the head of the stretcher (the trauma attending or you must be present on the pad)
 const RESUS_HOME=[565,Y_A+1222];
@@ -1362,7 +1382,7 @@ function womenTick(dt){
       if(done){wprocs.splice(wprocs.indexOf(q),1);giveCash(q.x,q.y-60,null,{amt:Math.round(q.u*unitNow()),u:{b:q.u,t:0},flat:q.n,happy:false});}}}
   if(has('wpph')){if(!wpage){wpageT-=dt;if(wpageT<=0){const sp=[[WX+143,WY+2237,'Birthing suites'],[WX+60,WY+1086,"Women's recovery"]].filter((q,i)=>i||has('wbirth'));const q=sp[Math.floor(Math.random()*sp.length)];wpage={x:q[0],y:q[1],where:q[2],prog:0,auto:0};sfx('beep');floats.push({x:q[0],y:q[1]-40,t:0,txt:'Hemorrhage call',sub:q[2],col:'#db2777'});}}
     else{let done=false;if(onPad(wpage.x,wpage.y)&&(P.spd||0)<90){wpage.prog+=dt/1.2;if(wpage.prog>=1)done=true;}else wpage.prog=Math.max(0,wpage.prog-dt);
-      if(!done&&has('wattend')){wpage.auto+=dt;if(wpage.auto>=10)done=true;}
+      if(!done&&has('wattend')){wpage.auto+=dt;if(wpage.auto>=(has('wfellow')?6:10))done=true;}
       if(done){giveCash(wpage.x,wpage.y-60,null,{amt:Math.round(8*unitNow()),u:{b:8,t:0},flat:'hemorrhage controlled',happy:false});wpage=null;wpageT=60+Math.random()*40;}}}
   if(has('wtransfer')){wtrT-=dt;if(wtrT<=0){wtrT=6+Math.random()*3;giveCash(WX+553,WY+1166,null,{amt:Math.round(3*unitNow()),u:{b:3,t:0},flat:'embryo transfer',happy:false});}}
   if(has('wpharm')){wphT-=dt;if(wphT<=0){wphT=9+Math.random()*4;giveCash(WX+553,WY+1466,null,{amt:Math.round(2*unitNow()),u:{b:2,t:0},flat:'pharmacy',happy:false});}}
@@ -1514,7 +1534,7 @@ function collide(x,y,r){
   return [x,y];
 }
 const doorOpen=g=>!g.lock||has(g.lock);
-function maxX(){return has('kids')||has('tower')?KX+800:780;}
+function maxX(){return has('women')?WX+WW+200:has('kids')||has('tower')?KX+800:780;}
 function maxY(){return has('women')?WY+WDH+60:has('fetal')?FY+FH+60:has('merger')?Y_A+AH+170:has('affil')?Y_H+1020:1020;}
 function movePlayer(dt){
   const [ix,iy]=inputVec(dt);const sp=MOD.speed;
@@ -2922,6 +2942,7 @@ function decorWomen(){
     else lab(a,'Transfer · coming','rgba(90,90,100,.5)',72);}
   {const a=RM('w_fwait');if(has('wretr')){lab(a,'Fertility waiting','rgba(91,33,182,.8)');add(a.y+110,()=>{for(let i=0;i<5;i++)fillRR(a.x+24+i*52,a.y+80,32,20,6,'#ddd6fe');person(a.x+40,a.y+84,{body:'#f9a8d4',cap:'#5b3a29',pat:null,skin:SKINS[2],seed:1070,s:0.72});person(a.x+196,a.y+84,{body:'#93c5fd',cap:'#3b2f2f',pat:null,skin:SKINS[5],seed:1071,s:0.72});});fertWaitDecor(a);}}
   {const a=RM('w_family');lab(a,'Family lounge','rgba(146,64,14,.8)');familyLoungeDecor(a);
+    add(a.y+130,()=>{const x=a.x+a.w+6;fillRR(x-3,a.y+12,6,4,1,'#94a3b8');fillRR(x-3,a.y+126,6,4,1,'#94a3b8');ctx.fillStyle='rgba(186,230,253,.35)';ctx.fillRect(x-2,a.y+16,4,110);txt('GARDEN →',a.x+a.w-34,a.y+120,5,'#15803d',800);});
     add(a.y+110,()=>{fillRR(a.x+30,a.y+66,96,24,8,'#fbcfe8');fillRR(a.x+28,a.y+56,100,12,5,'#f9a8d4');person(a.x+58,a.y+70,{body:'#74b9ff',cap:'#5b3a29',pat:null,skin:SKINS[1],seed:1040,s:0.74});person(a.x+96,a.y+70,{body:'#f6b93b',cap:'#5b3a29',pat:null,skin:SKINS[4],seed:1041,s:0.74});
       fillRR(a.x+150,a.y+52,46,38,4,'#fde68a');circ(a.x+173,a.y+71,7,'#f59e0b');
       if(has('wpharm')){fillRR(a.x+210,a.y+30,80,12,2,'#e9d5ff');for(let j=0;j<8;j++)fillRR(a.x+212+j*10,a.y+32,7,8,1.5,['#f472b6','#fbbf24','#a78bfa','#34d399'][j%4]);fillRR(a.x+210,a.y+80,80,14,4,'#c4b5fd');person(a.x+250,a.y+74,{body:'#ffffff',cap:'#4c1d95',pat:null,skin:SKINS[2],seed:1020,coat:true,s:0.74});txt('PHARMACY',a.x+250,a.y+104,4.5,'#4c1d95',800);}});}
@@ -2947,7 +2968,7 @@ function decorWomen(){
       add(a.y+140,()=>{for(let i=0;i<3;i++){const x=a.x+60+i*34;circ(x,a.y+128,7,'#94a3b8');fillRR(x-6,a.y+114,12,12,3,'#64748b');}});}}
   // pads: OB procedures and the hemorrhage call
   for(const q of wprocs){padDraw(q.x,q.y,'#db2777',has('wattend')?Math.min(1,q.auto/7):q.prog,'pulse');txt(q.n.split(' ')[0],q.x,q.y,7,'#fff',800);}
-  if(wpage){padDraw(wpage.x,wpage.y,'#ec4899',has('wattend')?Math.min(1,wpage.auto/10):wpage.prog,'pulse');txt('PPH',wpage.x,wpage.y,9,'#fff',800);}
+  if(wpage){padDraw(wpage.x,wpage.y,'#ec4899',has('wattend')?Math.min(1,wpage.auto/(has('wfellow')?6:10)):wpage.prog,'pulse');txt('PPH',wpage.x,wpage.y,9,'#fff',800);}
   // hybrid OR: ceiling angio C-arm, angio monitor bank, contrast injector, lead shield, blood cooler, cell saver
   {const r=rooms.find(q=>q.d.id==='waccr');if(r&&roomOpen(r)){const d=r.d,ty=d.ty,x1=d.x1;
     add(ty+40,()=>{fillRR(d.x0+14,ty+16,x1-d.x0-28,6,2,'#94a3b8');fillRR(x1-120,ty+24,100,32,3,'#1b2230');for(let i=0;i<4;i++){fillRR(x1-116+i*24,ty+28,22,24,1,'#0f172a');ctx.strokeStyle=i%2?'#e2e8f0':'#94a3b8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1-112+i*24,ty+44);ctx.quadraticCurveTo(x1-104+i*24,ty+30,x1-98+i*24,ty+46);ctx.stroke();}txt('ANGIO',x1-70,ty+62,4.5,'#475569',800);});

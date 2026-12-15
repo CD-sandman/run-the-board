@@ -396,3 +396,8 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Labor rooms (mirrored left/right): window with curtains, flowers, IV pole and pump, partner recliner (partner sits while she labors), baby warmer (baby appears at delivery), peanut ball, rug, care-team whiteboard. Epidural pad stays by the door.
 - Recovery: C-section/accreta moms (`p.mom`) get a bassinet with the baby beside the bed. Lobby baby-photo wall; furnished fertility waiting, family lounge, birthing suites, OB procedure room, triage, arrivals.
 - Women's lobby has its own staff/equipment button spots (`BLD.w.off`) so buttons stay inside the wall.
+
+## Women's center staffing (fix + upgrades)
+- Fix: after L&D moves (wbirth), the OB anesthesia attendings (team `oba`) belong to the women's center (`TEAMS.oba.b='w'`) so they also do women's recovery post-op checks. Labor residents now walk into the labor rooms (old x-698 clamp was academic-only).
+- `wattend2` L&D anesthesia attending (team `wl`, pacuHelp): labor rooms 6–10, goes to recovery first when 2+ wait. `wres`: resident in Gyn OR 1 + a second labor resident. `wfellow`: fellow in C-section 1 (high-risk), hemorrhage calls 6 s instead of 10. Total upgrades 207.
+- Garden: camera maxX extends to WX+WW+200; family lounge has glass doors onto the garden; Green atrium seating button sits outside them.
