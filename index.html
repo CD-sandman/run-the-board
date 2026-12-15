@@ -1183,7 +1183,7 @@ function roomTick(r,dt){
     case 'hold':{
       const pool=poolFor(r),b=freeBed(pool,r);
       if(b<0){if(s&&!s.say&&Math.random()<dt*0.2)say(s,LINES.pacu);break;}
-      const p=r.pat;p.bed=b;p.pool=pool;p.mode='stretcher';
+      const p=r.pat;p.bed=b;p.pool=pool;p.mom=r.cs&&/section|Cesarean|accreta/i.test(r.cs.n);p.mode='stretcher';
       const stay=pool==='w'&&has('wlact')?MOD.pacu*0.7:IPODS[pool]?24:(pool==='icu'||pool==='picu'||pool==='lsuite'||pool==='lvip')?14:MOD.pacu*(r.d.b==='l'&&has('lponv')?0.75:1)*(r.d.b==='e'&&has('edrivers')?0.7:1)*((r.blocked||(r.d.spec==='joints'&&has('block')))?0.7:1)*(has('eras')&&(r.d.spec==='colo'||r.d.spec==='gynonc')?0.7:1);
       const bp=BEDS[pool][b];
       goTo(p,bp[0],bp[1]+6,()=>{p.mode='bed';p.pacuT=stay;},40);
@@ -2155,6 +2155,7 @@ function decorBuilding(b){
   if(visible(pa.x,pa.y,pa.w,pa.h)){
     txt(b.id==='f'?'Maternal recovery':b.id==='w'?'Recovery':'PACU',pa.x+pa.w/2,pa.y+15,15,'rgba(50,80,130,.55)',800);
     drawBeds(b.id,MOD.beds[b.id]);
+    if(b.id==='w')womenRecoveryDecor(pa);
     const wd=b.id==='a'||b.id==='k'||b.id==='t'||b.id==='l'||b.id==='e',bd0=BEDS[b.id];
     if(b.id==='c'){add(1014,()=>nurseDesk(148,1004));add(1012,()=>crashCart(272,1002));}
     else if(b.id==='h')add(y0+658,()=>crashCart(30,y0+648));
@@ -2228,6 +2229,46 @@ function decorCenter(){
     }else txt('Coming soon',546,930,11,'rgba(90,90,100,.5)',700);
   }
   if(visible(300,980,90,80)&&!has('affil'))txt('Hospital ↓',340,1000,11,'rgba(80,90,110,.7)',800);
+}
+// women's recovery: moms after a C-section keep the baby in a bassinet at the foot of the bed
+function womenRecoveryDecor(pa){
+  const wx=pa.x+pa.w-48,wy=WY+1076;txt('Welcome,',wx,wy,6.5,'rgba(219,39,119,.75)',800);txt('little ones',wx,wy+9,6.5,'rgba(219,39,119,.75)',800);
+  for(let k=0;k<5;k++)circ(wx-24+k*12,wy+19+Math.sin(k*1.3)*1.5,2.5,['#f9a8d4','#93c5fd','#fde68a'][k%3]);
+  BEDS.w.forEach((p,i)=>{if(i>=MOD.beds.w)return;const m=actors.find(a=>a.type==='patient'&&a.pool==='w'&&a.bed===i&&a.mode==='bed');if(!m||!m.mom)return;
+    const x=p[0]+25,y=p[1]+14;add(y+8,()=>{shadow(x,y+8,9,2.5);fillRR(x-8,y-6,16,13,4,'rgba(224,242,254,.9)');ctx.strokeStyle='#93c5fd';ctx.lineWidth=1;rr(x-8,y-6,16,13,4);ctx.stroke();circ(x,y-1,3,'#f6d2b8');fillRR(x-5,y+1,10,5,2,i%2?'#bfdbfe':'#fbcfe8');});});
+}
+function triageDecor(a){
+  // privacy curtain between the two beds, a partner chair, BP machine, and the triage nurse
+  add(a.y+118,()=>{const x=a.x+125;fillRR(x-1,a.y+40,2,80,1,'#cbd5e1');for(let k=0;k<6;k++)fillRR(x-4,a.y+44+k*12,8,10,3,k%2?'#f9a8d4':'#fbcfe8');});
+  add(a.y+112,()=>{const x=a.x+222;fillRR(x-9,a.y+96,18,14,5,'#c4b5fd');fillRR(x-8,a.y+90,16,7,4,'#ddd6fe');});
+  add(a.y+108,()=>{const x=a.x+30;fillRR(x-1,a.y+70,2,34,1,'#94a3b8');fillRR(x-7,a.y+64,14,10,2,'#e2e8f0');fillRR(x-5,a.y+66,10,4,1,'#1b2230');shadow(x,a.y+106,6,2);});
+  add(a.y+130,()=>person(a.x+98,a.y+126,{body:'#f9a8d4',cap:'#be185d',pat:null,skin:SKINS[4],seed:1085,s:0.72}));
+}
+function arrivalsDecor(a){
+  // welcome sign, flowers, a stork mural and a balloon bunch
+  add(a.y+40,()=>{fillRR(a.x+10,a.y+24,140,16,5,'#fbcfe8');txt('Welcome to Labor & Delivery',a.x+80,a.y+32,6,'#9d174d',800);});
+  [[a.x+20,a.y+110],[a.x+a.w-20,a.y+110]].forEach(q=>add(q[1]+6,()=>{fillRR(q[0]-6,q[1]-4,12,10,3,'#e0e7ff');[[-4,'#f472b6'],[0,'#fde68a'],[4,'#c4b5fd'],[-2,'#fda4af'],[2,'#a5f3fc']].forEach((f,k)=>{fillRR(q[0]+f[0]-0.5,q[1]-14+k%2*3,1,11,0.5,'#16a34a');circ(q[0]+f[0],q[1]-14+k%2*3,3,f[1]);});}));
+  add(a.y+70,()=>{const x=a.x+a.w-50,y=a.y+60;ell(x,y,12,7,'#ffffff');circ(x+12,y-6,4,'#ffffff');fillRR(x+15,y-7,7,2,1,'#f59e0b');fillRR(x-2,y+6,1.5,10,0.5,'#f59e0b');fillRR(x+3,y+6,1.5,10,0.5,'#f59e0b');fillRR(x+14,y-2,2,10,1,'#cbd5e1');fillRR(x+10,y+8,10,7,3,'#fbcfe8');});
+  add(a.y+104,()=>{const x=a.x+260;[['#f9a8d4',-6],['#93c5fd',0],['#fde68a',6]].forEach((b,k)=>{ctx.strokeStyle='rgba(120,120,130,.6)';ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(x,a.y+100);ctx.lineTo(x+b[1],a.y+80+Math.sin(gameT*1.4+k)*1.5);ctx.stroke();ell(x+b[1],a.y+74+Math.sin(gameT*1.4+k)*1.5,5,6.5,b[0]);});fillRR(x-3,a.y+98,6,5,1.5,'#64748b');});
+}
+// women's lobby: a baby-photo wall and fresh flowers
+function womenLobbyDecor(){const X=WX,Y=WY;if(!has('women')||!visible(X+560,Y,160,120))return;
+  add(Y+20,()=>{fillRR(X+578,Y+12,124,40,4,'#fdf2f8');txt('Our newest arrivals',X+640,Y+18,5,'#be185d',800);for(let k=0;k<6;k++){const fx=X+584+k*19.5;fillRR(fx,Y+24,16,22,2,'#ffffff');ctx.strokeStyle=['#f9a8d4','#93c5fd','#fde68a'][k%3];ctx.lineWidth=1.5;rr(fx,Y+24,16,22,2);ctx.stroke();circ(fx+8,Y+33,4,['#f6d2b8','#e0ac69','#8d5524','#c68642','#f1c27d','#ffdbac'][k]);fillRR(fx+3,Y+37,10,6,2,['#fbcfe8','#bfdbfe','#fef3c7'][k%3]);}});
+  add(Y+92,()=>{const x=X+690,y=Y+86;shadow(x,y+6,9,3);fillRR(x-7,y-4,14,10,3,'#e0e7ff');[[-5,'#f472b6'],[-2,'#fde68a'],[1,'#c4b5fd'],[4,'#fda4af'],[6,'#fbcfe8']].forEach((f,k)=>{fillRR(x+f[0]-0.5,y-16+k%2*3,1,13,0.5,'#16a34a');circ(x+f[0],y-16+k%2*3,3.2,f[1]);});});
+}
+function birthSuiteDecor(a){
+  // fairy lights, a birthing stool, a birth ball, plants and a partner by each tub
+  for(let k=0;k<14;k++){const x=a.x+20+k*(a.w-40)/13;circ(x,a.y+26+Math.sin(k*0.9)*2,2,(Math.floor(gameT*2)+k)%3?'#fde68a':'#fbcfe8');}
+  [a.x+70,a.x+190].forEach((x,i)=>add(a.y+110,()=>person(x,a.y+104,{body:['#93c5fd','#86efac'][i],cap:'#3b2f2f',pat:null,skin:SKINS[(i*3+2)%6],seed:1300+i,s:0.66})));
+  add(a.y+132,()=>{const x=a.x+40;ell(x,a.y+122,10,9,'#c084fc');ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x-5,a.y+117,4,2);});
+  add(a.y+132,()=>{const x=a.x+a.w-40;fillRR(x-10,a.y+116,20,8,4,'#d6b48a');fillRR(x-8,a.y+124,3,8,1,'#a16207');fillRR(x+5,a.y+124,3,8,1,'#a16207');});
+  [[a.x+16,a.y+60],[a.x+a.w-16,a.y+60]].forEach(q=>add(q[1]+6,()=>{fillRR(q[0]-6,q[1]-4,12,10,3,'#d6d3d1');circ(q[0]-3,q[1]-10,6,'#4ade80');circ(q[0]+4,q[1]-13,5,'#22c55e');}));
+}
+function obProcDecor(a){
+  // ultrasound for versions, a spinal tray for cerclage, fetal monitors, an IV pole between the beds
+  add(a.y+74,()=>{const x=a.x+a.w/2;fillRR(x-1,a.y+40,2,32,1,'#94a3b8');fillRR(x-6,a.y+38,12,3,1,'#94a3b8');fillRR(x-4,a.y+42,7,10,2,'rgba(224,242,254,.9)');});
+  add(a.y+70,()=>{const x=a.x+30;fillRR(x-12,a.y+38,24,30,4,'#e2e8f0');fillRR(x-10,a.y+40,20,12,2,'#1b2230');ctx.strokeStyle='#e2e8f0';ctx.lineWidth=0.8;ctx.beginPath();ctx.arc(x,a.y+52,6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();txt('ULTRASOUND',x,a.y+74,3.6,'#475569',800);});
+  add(a.y+130,()=>{const x=a.x+a.w-34;fillRR(x-16,a.y+112,32,16,3,'#cbd5e1');fillRR(x-14,a.y+110,28,10,2,'#60a5fa');for(let k=0;k<4;k++)fillRR(x-11+k*6,a.y+112,4,5,1,'#e0f2fe');txt('SPINAL TRAY',x,a.y+134,3.6,'#475569',800);});
 }
 // labor rooms: a real room for moms. Mirrored so the bed sits by the outer window wall and the epidural pad by the door.
 function laborRoomDecor(a,i){
@@ -2848,6 +2889,7 @@ function decorWomen(){
   const X=WX,Y=WY,R=WX+WW;
   decorBloodBank();
   if(!visible(X-60,Y,WW+260,WDH+80))return;
+  womenLobbyDecor();
   if(!has('women')){txt("Women's Hospital · coming",X+WW/2,Y+300,16,'rgba(90,90,100,.5)',800);return;}
   const RM=n=>AREA[n],lab=(a,t,c,dy)=>txt(t,a.x+a.w/2,a.y+(dy||14),9,c,800);
   // main entrance (west, off the road) and a car at the curb
@@ -2892,15 +2934,15 @@ function decorWomen(){
   if(has('wlabor'))laborBeds('labor_w2','',0,0,true);else if(has('wbirth'))lab(RM('w_lr6'),'Labor rooms 6–10 · coming','rgba(90,90,100,.5)',60);
   for(let i=1;i<=10;i++){const a=RM('w_lr'+i);if(i<=5?has('wbirth'):has('wlabor')){txt('Labor '+i,a.x+(i<=5?a.w-36:36),a.y+14,7,'rgba(157,23,77,.75)',800);const mx=i<=5?a.x+a.w-40:a.x+28;laborRoomDecor(a,i);add(a.y+60,()=>{fillRR(mx,a.y+30,18,24,3,'#e2e8f0');fillRR(mx+2,a.y+32,14,8,1,'#1b2230');ctx.strokeStyle='#f472b6';ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<6;k++)ctx.lineTo(mx+3+k*2,a.y+37-(((gameT*2+k/6+i*0.2)%1)<0.3?2:0));ctx.stroke();});}}
   // birthing suites (tubs + nitrous), OB procedure room, OB triage, L&D arrivals
-  {const a=RM('w_birth');if(has('wbirth')){lab(a,'Birthing suites','rgba(157,23,77,.8)');
+  {const a=RM('w_birth');if(has('wbirth')){lab(a,'Birthing suites','rgba(157,23,77,.8)');birthSuiteDecor(a);
       add(a.y+90,()=>{[a.x+70,a.x+190].forEach(x=>{fillRR(x-34,a.y+42,68,36,16,'#e0f2fe');fillRR(x-29,a.y+47,58,26,12,'#7dd3fc');ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(x-18,a.y+57+Math.sin(gameT*2)*2,36,2);});});
       add(a.y+140,()=>{fillRR(a.x+118,a.y+102,24,32,4,'#e2e8f0');fillRR(a.x+121,a.y+92,8,20,3,'#3b82f6');fillRR(a.x+131,a.y+92,8,20,3,'#3b82f6');txt('N₂O',a.x+130,a.y+126,5.5,'#1e3a8a',800);});}}
-  {const a=RM('w_obproc');if(has('wobproc')){lab(a,'OB procedure room','rgba(157,23,77,.8)');
+  {const a=RM('w_obproc');if(has('wobproc')){lab(a,'OB procedure room','rgba(157,23,77,.8)');obProcDecor(a);
       WPROC_POS.forEach(p=>{const q=wprocs.find(w=>w.bx===p[0]);add(p[1]+26,()=>{shadow(p[0],p[1]+26,18,5);fillRR(p[0]-14,p[1]-26,28,52,7,'#e8b9cc');fillRR(p[0]-12,p[1]-24,24,47,6,'#ffffff');if(q)patientBody(p[0],p[1]-4,{skin:q.skin,asleep:false},true);});});}
     else lab(a,'OB procedures · coming','rgba(90,90,100,.5)',76);}
-  {const a=RM('w_triage');if(has('wbirth')){lab(a,'OB triage','rgba(157,23,77,.8)');
+  {const a=RM('w_triage');if(has('wbirth')){lab(a,'OB triage','rgba(157,23,77,.8)');triageDecor(a);
       add(a.y+120,()=>{[a.x+70,a.x+180].forEach((x,i)=>{shadow(x,a.y+118,16,4);fillRR(x-13,a.y+64,26,50,7,'#e8b9cc');fillRR(x-11,a.y+66,22,45,6,'#ffffff');if(i===0)patientBody(x,a.y+86,{skin:SKINS[3],asleep:false},true);fillRR(x+18,a.y+64,16,12,2,'#1b2230');ctx.strokeStyle='#f472b6';ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<7;k++)ctx.lineTo(x+20+k*2,a.y+70-(((gameT*2+k/7+i*0.3)%1)<0.3?2:0));ctx.stroke();});});}}
-  {const a=RM('w_arrive');if(has('wbirth')){lab(a,'L&D arrivals','rgba(157,23,77,.8)');
+  {const a=RM('w_arrive');if(has('wbirth')){lab(a,'L&D arrivals','rgba(157,23,77,.8)');arrivalsDecor(a);
       add(a.y+100,()=>{fillRR(a.x+80,a.y+56,160,28,8,'#f5d3df');fillRR(a.x+82,a.y+52,156,10,4,'#fdf2f8');fillRR(a.x+120,a.y+44,16,10,2,'#2d3436');person(a.x+190,a.y+50,{body:'#f9a8d4',cap:'#f9a8d4',pat:null,skin:SKINS[1],seed:1080,s:0.8});});
       add(a.y+140,()=>{for(let i=0;i<3;i++){const x=a.x+60+i*34;circ(x,a.y+128,7,'#94a3b8');fillRR(x-6,a.y+114,12,12,3,'#64748b');}});}}
   // pads: OB procedures and the hemorrhage call

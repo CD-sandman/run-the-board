@@ -391,3 +391,8 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Blood bank (`wbank`) sits below the academic center. Its central hallway (x 305..375) lines up with the link and the academic center's central hall, and runs straight to a sealed south door (lock `tcenter`) for the future trauma center. When trauma opens, patients roll straight through to resus with no turns.
 - Rooms on both sides of the hallway, each with its own door. Left: dispatch/tube hub, lab, donor center. Right: MTP and whole blood, RFID cold storage, plasma/platelets/thawer/TEG. Backup generator outside; tubes run to the academic center and the women's hospital.
 - Women's accreta OR is now a double-width hybrid OR (`wide:2`, consumes the neighbor slot) with angio for in-room embolization. Rooms support `r.wide`. The women's pharmacy counter is in the family lounge; the old pharmacy room is the workroom.
+
+## Women's hospital furnishing
+- Labor rooms (mirrored left/right): window with curtains, flowers, IV pole and pump, partner recliner (partner sits while she labors), baby warmer (baby appears at delivery), peanut ball, rug, care-team whiteboard. Epidural pad stays by the door.
+- Recovery: C-section/accreta moms (`p.mom`) get a bassinet with the baby beside the bed. Lobby baby-photo wall; furnished fertility waiting, family lounge, birthing suites, OB procedure room, triage, arrivals.
+- Women's lobby has its own staff/equipment button spots (`BLD.w.off`) so buttons stay inside the wall.
