@@ -2872,7 +2872,15 @@ function decorWomen(){
     add(ty+212,()=>{fillRR(x1-60,ty+170,22,30,3,'#e2e8f0');fillRR(x1-58,ty+174,18,10,2,'#991b1b');txt('BLOOD',x1-49,ty+196,4.5,'#991b1b',800);fillRR(x1-110,ty+176,24,26,3,'#e2e8f0');circ(x1-98,ty+186,5,'#a78bfa');txt('INJECTOR',x1-98,ty+208,3.6,'#475569',800);
       fillRR(d.x0+18,ty+150,8,40,2,'rgba(100,116,139,.85)');fillRR(d.x0+14,ty+148,16,6,2,'#475569');txt('LEAD',d.x0+22,ty+198,4,'#334155',800);
       if(has('wcellsaver')){fillRR(d.x0+40,ty+168,24,32,3,'#e2e8f0');circ(d.x0+52,ty+178,6,'#fca5a5');txt('CELL SAVER',d.x0+52,ty+208,3.6,'#475569',800);}});
-    add(ty+150,()=>person(x1-40,ty+140,{body:'#1e40af',cap:'#38bdf8',pat:null,skin:SKINS[3],seed:1110,s:0.8,mask:true}));}}
+    add(ty+150,()=>{person(x1-40,ty+140,{body:'#1e40af',cap:'#38bdf8',pat:null,skin:SKINS[3],seed:1110,s:0.8,mask:true});fillRR(x1-48,ty+128,16,14,3,'rgba(71,85,105,.85)');txt('IR',x1-40,ty+168,5,'#1e3a8a',800);});
+    // the rest of the accreta team: NICU team and warmer (baby out first), rapid infuser by anesthesia, gyn onc across the table, scrub tech and back table
+    const busy=r.st==='case'||r.st==='closing',babyIn=r.st==='case'&&r.t<r.dur*0.25;
+    add(ty+70,()=>{warmer(d.x0+42,ty+52,babyIn);txt('NICU',d.x0+42,ty+72,4.5,'#be185d',800);});
+    add(ty+104,()=>person(d.x0+42,ty+98,{body:'#f9a8d4',cap:'#fbcfe8',pat:null,skin:SKINS[1],seed:1111,s:0.72,mask:true}));
+    add(ty+112,()=>rapidInfuser(d.cx-84,ty+104));
+    add(ty+150,()=>{person(d.cx-32,ty+128,{body:'#5b8fd8',cap:'#f472b6',pat:null,skin:SKINS[5],seed:1112,s:0.8,mask:true});txt('Gyn onc',d.cx-32,ty+148,4.5,'#334155',800);});
+    add(ty+190,()=>{shadow(d.x0+96,ty+188,22,4);fillRR(d.x0+72,ty+170,48,16,3,'#9fb0c4');fillRR(d.x0+73,ty+169,46,13,3,'#4f8fd8');for(let i=0;i<5;i++)fillRR(d.x0+77+i*8,ty+172,5,6,1,'#cbd5e1');
+      person(d.x0+96,ty+160,{body:'#5b8fd8',cap:'#a3e635',pat:null,skin:SKINS[2],seed:1113,s:0.74,mask:true});txt('Scrub',d.x0+96,ty+196,4.2,'#334155',800);});}}
 }
 function decorRoof(){
   const L=CSX,T=RFY;if(!visible(L,T,720,CSY-T+20))return;
