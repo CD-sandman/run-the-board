@@ -904,7 +904,10 @@ portal('i_corr','i_trsp',-360,Y_A+910,-360,Y_A+955,'itrauma');portal('i_trsp','i
 // the resus hall, between both OR rows, to the back corridor. North wing: block room, procedure room, decon.
 (function(){
   const L=-572,R=748,TL='tcenter';
-  hwall(L,40,4428);vwall(L,4428,6330);vwall(28,4440,4700);vwall(R,4700,6330);
+  hwall(L,40,4428);vwall(L,4428,6330,[[4980,5040,'xstep'],[5334,5384,TL],[5728,5778,TL],[6120,6164,TL]]);vwall(28,4440,4700);vwall(R,4700,6330,[[5334,5384,TL]]);
+  // west hallway the full length of the building: staff entrance at the north end, family and visitor entrance at the south end
+  vwall(-656,4428,6330);hwall(-656,L+12,4428,[[-636,-580,TL]]);hwall(-656,L+12,6318,[[-636,-580,TL]]);
+  area('x_west',-644,4440,72,1878,{floor:'hall',lock:TL});area('x_wn',-644,4380,72,48,{floor:'none'});area('x_ws',-644,6330,72,70,{floor:'none'});area('x_ein',760,5326,44,66,{floor:'none'});
   vwall(-348,4440,4700);vwall(-112,4440,4700);
   vwall(293,4682,4700);vwall(375,4682,4700);area('x_link',305,4682,70,18,{floor:'hall',lock:TL});
   hwall(L,R+12,4700,[[-470,-430,'xblock'],[-244,-204,'xproc'],[-70,-30,TL],[305,375,TL]]);
@@ -937,6 +940,8 @@ portal('i_corr','i_trsp',-360,Y_A+910,-360,Y_A+955,'itrauma');portal('i_trsp','i
   [-308,-44,220,484].forEach(x=>vwall(x,6184,6318));hwall(L,R+12,6318);
   area('x_read',-560,6184,252,134,{floor:'office',lock:'xread'});area('x_fam',-296,6184,252,134,{floor:'carpet',lock:'xfam'});area('x_lounge',-32,6184,252,134,{floor:'wood',lock:TL});
   area('x_off',232,6184,252,134,{floor:'office',lock:TL});area('x_ster',496,6184,252,134,{floor:'sky',lock:TL});
+  portal('x_west','x_step',-590,5010,-540,5010,'xstep');portal('x_west','x_cor1',-590,5359,-540,5359,TL);portal('x_west','x_cor2',-590,5753,-540,5753,TL);portal('x_west','x_back',-590,6142,-540,6142,TL);
+  portal('x_wn','x_west',-608,4410,-608,4460,TL);portal('x_ws','x_west',-608,6350,-608,6300,TL);portal('x_ein','x_cor1',776,5359,730,5359,TL);
   portal('bb_hall','x_link',340,BBY+BBH-30,340,4690,TL);portal('x_link','x_hall',340,4690,340,4740,TL);
   portal('x_hall','x_decon',-50,4730,-50,4670,TL);portal('x_step','x_block',-450,4730,-450,4670,'xblock');portal('x_step','x_proc',-224,4730,-224,4670,'xproc');
   portal('x_hall','x_step',-80,4760,-140,4760,'xstep');portal('x_hall','x_step',-80,5270,-140,5270,'xstep');
@@ -1005,6 +1010,7 @@ const ROOFC=['rpayer','rexcl','rmalp','rdash'],ROOF_WHO={rpayer:['Payer VP','#1e
 [['cs_floor','rf_stairs',[CSX+430,CSY+34],[CSX+430,CSY-24],'roof'],['rf_stairs','rf_roof',[CSX+430,RFY+566],[CSX+430,RFY+526]],['rf_roof','rf_pav',[CSX+430,PAV.y1+22],[CSX+430,PAV.y1-22]],['rf_roof','rf_pav',[PAV.x1+24,RFY+266],[PAV.x1-24,RFY+266]]].forEach(([a,b,pa,pb,lock])=>{PORTALS.push({a,b,pa,pb,lock});ADJ[a].push({to:b,a:pa,b:pb,lock});ADJ[b].push({to:a,a:pb,b:pa,lock});});
 const EL_A=[40,Y_A+84],EL_S=[CSX+96,CSY+118];
 for(const k in IPODS)BEDS[k]=IPODS[k].beds;BEDS.w=[0,1,2,3,4,5,6,7].map(i=>[WX+46+(i%4)*62,WY+(i<4?1000:1170)]);BEDS.x=[0,1,2,3,4,5,6,7].map(i=>[50+(i%4)*68,i<4?5880:6040]);BEDS.xs=[0,1,2,3,4,5,6,7].map(i=>[-510+(i%4)*110,i<4?4800:5200]);BEDS.k=BEDS.a.map(p=>[p[0]+KX,p[1]]);BEDS.t=BEDS.a.map(p=>[p[0]+KX,p[1]-Y_A+Y_H]);BEDS.picu=BEDS.icu.map(p=>[p[0]+KX,p[1]]);BEDS.l=BEDS.a.map(p=>[p[0]+LX,p[1]-Y_A]);BEDS.lsuite=[[LX+372,700],[LX+446,700],[LX+520,700],[LX+594,700]];BEDS.lvip=[[PX+534,PY+420],[PX+641,PY+420]];BEDS.f=[[KX+70,FY+682],[KX+225,FY+682],[KX+70,FY+800],[KX+225,FY+800]];BEDS.e=[0,1,2,3,4,5,6,7].map(k=>{const t=(110+k*20)*Math.PI/180;return [EX+1262+Math.cos(t)*150,500+Math.sin(t)*150];}).concat([[EX+1002,372],[EX+1002,502],[EX+1002,632]]); // 8–10: Phase 1 stretchers
+const XAMB=[776,5359];let xAmbT=0;
 const XBAYS=[[187,4795],[501,4795],[501,5237],[187,5237]];
 const SPOT_POS={labor_h:[[592,Y_H+885],[676,Y_H+885],[634,Y_H+968]],labor_a:[[592,Y_A+1425],[676,Y_A+1425],[634,Y_A+1515]],labor_w:[1552,1674,1796,1918,2040].map(y=>[WX+600,WY+y+55]),labor_w2:[1552,1674,1796,1918,2040].map(y=>[WX+110,WY+y+55]),resus:[[500,Y_A+1275],[630,Y_A+1275]]};
 SPOT_POS.block=[[470,930],[620,930]];SPOT_POS.xblk=[[-514,4590],[-454,4590],[-394,4590]];SPOT_POS.xproc=[[-280,4590],[-168,4590]];
@@ -1432,9 +1438,9 @@ function spotTick(dt){
     s.t-=dt;const resus=s.k==='resus';
     if(resus&&s.st==='empty'&&s.t<=4&&!s.act){s.act=true;sfx('page');floats.push({x:s.x,y:s.y-50,t:0,txt:'Trauma activation',sub:'',col:'#e67e22'});}
     if(s.st==='empty'&&s.t<=0){
-      if(resus){s.flight=has('helipad')&&Math.random()<0.5;const st=s.flight?[HELI[0]-14,HELI[1]+4]:AMBO;
+      if(resus){s.flight=has('helipad')&&Math.random()<0.5;const xg=s.b==='x'&&!s.flight,st=s.flight?[HELI[0]-14,HELI[1]+4]:xg?XAMB:AMBO;
         s.pat=actor('patient',st[0],st[1],{speed:150,mode:'stretcher',skin:rskin(),asleep:false,flight:s.flight,hidden:true});s.st='arriving';
-        if(s.flight)flightArrive(s,s.pat);else{groundQ.push({s,p:s.pat});ambArrive();}}
+        if(s.flight)flightArrive(s,s.pat);else if(xg){xAmbT=6;const crew=[0,1].map(i=>actor('ems',XAMB[0]+4,XAMB[1]+(i?14:-8),{speed:150,skin:rskin(),lab:'EMS'}));escortTo(s,s.pat,crew,false);}else{groundQ.push({s,p:s.pat});ambArrive();}}
       else{s.st='labor';s.t=s.k==='nicu'?4:3;s.skin=rskin();if(s.k==='nicu'){sfx('page');floats.push({x:s.x,y:s.y-40,t:0,txt:'NICU: PDA ligation',sub:'',col:'#ff7675'});}}
     }
     else if(s.st==='labor'&&s.t<=0){s.st='need';s.prog=0;}
@@ -1488,7 +1494,7 @@ function xToOR(pt,r,sx,sy,msg){const sp=r.d.spec;const sg=actor('surgeon',sx,sy,
   floats.push({x:sx,y:sy-80,t:0,txt:msg,sub:'',col:'#d35400'});sfx('send');return true;}
 // ortho trauma and acute care surgery add-ons come up from the step-down ward (or the trauma hall before it opens)
 let xAddT=12;
-function xAddOnTick(dt){if(!has('tcenter'))return;xAddT-=dt;if(xAddT>0)return;xAddT=14+Math.random()*10;
+function xAddOnTick(dt){if(!has('tcenter'))return;if(xAmbT>0)xAmbT-=dt;xAddT-=dt;if(xAddT>0)return;xAddT=14+Math.random()*10;
   const rs=rooms.filter(r=>r.d.b==='x'&&roomOpen(r)&&r.st==='open'&&!r.surg&&(r.d.spec==='otrauma'||r.d.spec==='acs'));if(!rs.length)return;
   const r=rs[Math.floor(Math.random()*rs.length)],o=has('xstep')?[-390,5290]:[-10,5290];
   const pt=actor('patient',o[0],o[1],{speed:MOD.patSpeed,mode:'stretcher',skin:rskin(),asleep:false});xToOR(pt,r,o[0],o[1]+60,(r.d.spec==='otrauma'?'Hip fracture':'Add-on')+' from step-down');}
@@ -2677,6 +2683,11 @@ function decorTrauma(){
   {const a=A.x_lounge;if(visible(a.x,a.y,a.w,a.h)){add(a.y+110,()=>{for(let k=0;k<4;k++)fillRR(a.x+a.w-24-k*14,a.y+30,12,50,2,'#94a3b8');fillRR(a.x+20,a.y+24,40,24,3,'#1b2230');fillRR(a.x+22,a.y+26,36,18,2,'#38bdf8');fillRR(a.x+130,a.y+90,26,36,4,'#e2e8f0');person(a.x+70,a.y+96,{body:'#5b8fd8',cap:'#f9a8d4',pat:null,skin:SKINS[3],seed:1460,s:0.74});});}}
   {const a=A.x_off;if(visible(a.x,a.y,a.w,a.h)){add(a.y+110,()=>{fillRR(a.x+a.w-40,a.y+24,30,60,3,'#a16207');for(let k=0;k<4;k++)for(let j=0;j<3;j++)fillRR(a.x+a.w-37+j*9,a.y+28+k*14,7,11,1,['#ef4444','#3b82f6','#22c55e','#f59e0b'][(k+j)%4]);person(a.x+60,a.y+96,{body:'#ffffff',cap:'#7c2d12',pat:null,skin:SKINS[5],seed:1470,coat:true,s:0.76});});}}
   {const a=A.x_ster;if(visible(a.x,a.y,a.w,a.h)){add(a.y+124,()=>{fillRR(a.x+100,a.y+104,50,16,3,'#94a3b8');person(a.x+190,a.y+116,{body:'#5b8fd8',cap:'#a3e635',pat:null,skin:SKINS[0],seed:1480,s:0.74});});}}
+  // entrances
+  add(4420,()=>{fillRR(-650,4398,84,16,4,'#1e3a5f');txt('STAFF ENTRANCE',-608,4406,5.5,'#fff',800);});
+  add(6360,()=>{fillRR(-676,6338,136,16,4,'#92400e');txt('FAMILY & VISITORS',-608,6346,5.5,'#fff',800);ctx.fillStyle='rgba(148,163,184,.5)';ctx.fillRect(-690,6356,164,36);for(let k=0;k<5;k++){ctx.fillStyle='#fff';ctx.fillRect(-684+k*32,6372,18,3);}});
+  add(5420,()=>{fillRR(760,5300,40,14,4,'#b91c1c');txt('AMBULANCE',780,5307,4.5,'#fff',800);if(xAmbT>0){const ax=800,ay=5330;shadow(ax+20,ay+70,24,6);fillRR(ax,ay,40,64,8,'#ffffff');fillRR(ax+2,ay+30,36,6,1,'#ef4444');fillRR(ax+6,ay+44,28,14,3,'#9fd3ff');circ(ax+20,ay+8,3,Math.sin(gameT*8)>0?'#ef4444':'#3b82f6');}});
+  txt('West hallway',-608,4780,8,'rgba(70,82,105,.45)',800);
   // hallway labels
   txt('OR corridor 1',-300,5359,8,'rgba(70,82,105,.45)',800);txt('OR corridor 2',-300,5753,8,'rgba(70,82,105,.45)',800);txt('Back corridor',-300,6142,8,'rgba(70,82,105,.45)',800);
 }
