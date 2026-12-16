@@ -2619,8 +2619,20 @@ function decorTrauma(){
     for(let k=0;k<3;k++){const x=a.x+24+k*40;fillRR(x-6,a.y+30,12,4,2,'#94a3b8');ctx.fillStyle='rgba(125,211,252,.5)';for(let d=0;d<4;d++)ctx.fillRect(x-4+d*2.5,a.y+36+((gameT*60+d*13)%40),1.2,5);}
     fillRR(a.x+20,a.y+150,a.w-40,10,4,'#64748b');add(a.y+230,()=>{fillRR(a.x+30,a.y+190,22,34,6,'#facc15');circ(a.x+41,a.y+186,8,'#fde047');fillRR(a.x+36,a.y+182,10,6,2,'#1e3a8a');txt('HAZMAT',a.x+41,a.y+232,4,'#854d0e',800);});}}
   {const a=A.x_block;if(visible(a.x,a.y,a.w,a.h)){if(has('xblock')){xLab(a,'Block room','rgba(21,128,61,.85)');
-      SPOT_POS.xblk.forEach(p=>{const sp=spots.find(q=>q.k==='xblk'&&q.x===p[0]);add(p[1]+26,()=>{xBed(p[0],p[1],sp&&sp.st!=='empty',sp&&sp.skin);fillRR(p[0]+16,p[1]-30,12,16,2,'#e2e8f0');fillRR(p[0]+17,p[1]-28,10,7,1,'#1b2230');});});
-      txt('rib catheters · hip blocks',a.x+a.w/2,a.y+60,5.5,'rgba(21,128,61,.7)',800);}
+      // a real regional room: ultrasound at every bed, block cart, nerve stimulator, lipid rescue, sharps, time-out board, block nurse
+      SPOT_POS.xblk.forEach((p,i)=>{const sp=spots.find(q=>q.k==='xblk'&&q.x===p[0]),on=sp&&sp.st!=='empty',blk=sp&&sp.st==='need';
+        add(p[1]+26,()=>xBed(p[0],p[1],on,sp&&sp.skin));
+        add(p[1]+4,()=>{const ux=p[0]+24,uy=p[1]-18;shadow(ux,uy+30,8,2);fillRR(ux-2,uy+8,4,20,1,'#94a3b8');fillRR(ux-8,uy+24,16,5,2,'#64748b');fillRR(ux-9,uy-6,18,14,2,'#e2e8f0');fillRR(ux-7,uy-4,14,9,1,'#0b0f14');
+          if(blk){ctx.fillStyle='rgba(203,213,225,.9)';ctx.beginPath();ctx.moveTo(ux,uy-4);ctx.lineTo(ux-6,uy+5);ctx.lineTo(ux+6,uy+5);ctx.closePath();ctx.fill();ell(ux+1,uy+2,1.6,1,'#1e293b');}
+          fillRR(ux-6,uy+8,12,3,1,'#cbd5e1');txt('US',ux,uy+34,3.8,'#475569',800);});
+        if(on)add(p[1]+40,()=>person(p[0]-24,p[1]+20,{body:'#ffffff',cap:['#93c5fd','#fca5a5','#86efac'][i],pat:null,skin:SKINS[(i*2+1)%6],seed:1800+i,coat:true,s:0.66,mask:true}));});
+      add(a.y+50,()=>{const L=a.x+14,T=a.y+24;
+        fillRR(L,T,62,24,3,'#cbd5e1');for(let k=0;k<4;k++){fillRR(L+3+k*15,T+3,12,8,1,['#fde68a','#bfdbfe','#fca5a5','#bbf7d0'][k]);fillRR(L+3+k*15,T+13,12,8,1,['#e9d5ff','#fde68a','#bfdbfe','#fca5a5'][k]);}txt('BLOCK CART',L+31,T+30,3.8,'#475569',800);
+        fillRR(L+70,T+4,18,14,3,'#f8fafc');fillRR(L+72,T+6,9,5,1,'#1b2230');circ(L+85,T+9,1.6,Math.sin(gameT*6)>0?'#22c55e':'#14532d');txt('STIM',L+79,T+24,3.6,'#475569',800);
+        fillRR(L+96,T+2,30,20,3,'#facc15');fillRR(L+98,T+4,26,6,1,'#fef9c3');txt('LIPID',L+111,T+15,4.2,'#854d0e',800);txt('RESCUE',L+111,T+28,3.6,'#a16207',800);
+        fillRR(L+134,T+4,12,16,2,'#ef4444');fillRR(L+136,T+2,8,4,1,'#fecaca');txt('SHARPS',L+140,T+28,3.4,'#991b1b',800);
+        fillRR(L+152,T,40,22,2,'#ffffff');ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;rr(L+152,T,40,22,2);ctx.stroke();txt('TIME-OUT',L+172,T+5,3.6,'#15803d',800);ctx.fillStyle='#86efac';ctx.fillRect(L+156,T+10,20,1.2);ctx.fillRect(L+156,T+14,28,1.2);ctx.fillRect(L+156,T+18,16,1.2);});
+      add(a.y+236,()=>person(a.x+194,a.y+226,{body:'#86efac',cap:'#15803d',pat:'dots',skin:SKINS[4],seed:1810,s:0.74}));txt('Block nurse',a.x+190,a.y+244,4.5,'#15803d',800);}
     else xLab(a,'Block room · coming','rgba(90,90,100,.5)',120);}}
   {const a=A.x_proc;if(visible(a.x,a.y,a.w,a.h)){if(has('xproc')){xLab(a,'Procedure room','rgba(91,33,182,.85)');
       SPOT_POS.xproc.forEach(p=>{const sp=spots.find(q=>q.k==='xproc'&&q.x===p[0]);add(p[1]+26,()=>{xBed(p[0],p[1],sp&&sp.st!=='empty',sp&&sp.skin);});});
