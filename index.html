@@ -2460,6 +2460,68 @@ function obProcDecor(a){
   add(a.y+70,()=>{const x=a.x+30;fillRR(x-12,a.y+38,24,30,4,'#e2e8f0');fillRR(x-10,a.y+40,20,12,2,'#1b2230');ctx.strokeStyle='#e2e8f0';ctx.lineWidth=0.8;ctx.beginPath();ctx.arc(x,a.y+52,6,Math.PI*1.15,Math.PI*1.85);ctx.stroke();txt('ULTRASOUND',x,a.y+74,3.6,'#475569',800);});
   add(a.y+130,()=>{const x=a.x+a.w-34;fillRR(x-16,a.y+112,32,16,3,'#cbd5e1');fillRR(x-14,a.y+110,28,10,2,'#60a5fa');for(let k=0;k<4;k++)fillRR(x-11+k*6,a.y+112,4,5,1,'#e0f2fe');txt('SPINAL TRAY',x,a.y+134,3.6,'#475569',800);});
 }
+// Sim Center: every room furnished like the real thing
+function simExtras(){const X=SX,live=gameT<(boost.simUntil||0);
+  const F=(x,y,w,h,c,r)=>fillRR(X+x,y,w,h,r==null?3:r,c),T=(x,y,t,c,sz)=>txt(t,X+x,y,sz||3.8,c||'#475569',800);
+  const pp=(x,y,o)=>add(y+8,()=>person(X+x,y,Object.assign({pat:null,s:0.72},o))),cam=(x,y)=>add(y,()=>{circ(X+x,y,5,'#1e293b');circ(X+x,y,2,live?'#ef4444':'#64748b');});
+  const plant=(x,y)=>add(y+6,()=>{F(x-6,y-4,12,10,'#d6d3d1');circ(X+x-3,y-10,6,'#4ade80');circ(X+x+4,y-13,5,'#22c55e');});
+  const wit=(x,y,c)=>pp(x,y,{body:'#ffffff',cap:c,skin:SKINS[Math.abs(x+y)%6],seed:1900+Math.abs(x*3+y)%400,coat:true});
+  // ultrasound and line lab
+  if(has('qus'))add(70,()=>{F(20,30,70,22,'#ffffff');T(55,37,'NERVE ANATOMY','#15803d',3.6);for(let k=0;k<3;k++)F(26+k*20,42,14,6,'#fca5a5',2);F(264,30,70,22,'#ffffff');T(299,37,'LINE PLACEMENT','#1d4ed8',3.6);F(276,42,40,4,'#93c5fd',2);
+    F(118,170,40,22,'#e2e8f0');circ(X+138,176,6,'#fcd5b5');F(128,182,20,8,'#94a3b8',3);T(138,198,'TEE SIM','#475569',3.4);});
+  // debrief rooms: whiteboard, facilitator, coffee
+  if(has('qdebrief'))[519,861].forEach((q,j)=>{add(150,()=>{F(q+98,104,52,34,'#ffffff');ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;rr(X+q+98,104,52,34,2);ctx.stroke();T(q+124,110,'WHAT WENT WELL','#15803d',3.2);ctx.fillStyle='#86efac';ctx.fillRect(X+q+102,116,30,1.4);ctx.fillRect(X+q+102,122,38,1.4);ctx.fillStyle='#fca5a5';ctx.fillRect(X+q+102,128,26,1.4);
+    F(q-152,150,36,22,'#d6b48a');F(q-146,144,10,10,'#334155',2);});pp(q+124,176,{body:'#1e293b',cap:'#475569',skin:SKINS[(j*2+3)%6],seed:1960+j});plant(q-140,40);});
+  // mock orals: nameplates, water, clock, the resident's chair
+  if(has('qoral'))add(130,()=>{F(1160,86,30,7,'#fef3c7',2);F(1232,86,30,7,'#fef3c7',2);F(1206,84,6,10,'rgba(186,230,253,.9)',2);circ(X+1360,40,10,'#ffffff');ctx.strokeStyle='#334155';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(X+1360,40);ctx.lineTo(X+1360,33);ctx.moveTo(X+1360,40);ctx.lineTo(X+1365,42);ctx.stroke();F(1201,168,24,10,'#475569',4);});
+  // actor rooms: an exam bed and camera for consent; a couch, tissues and lamp for bad news
+  if(has('qactor')){add(330,()=>{F(108,256,30,64,'#b8c3d1',6);F(110,258,26,60,'#ffffff',5);F(146,250,3,40,'#94a3b8',1);F(140,248,14,4,'#94a3b8',1);T(123,328,'EXAM BED');F(96,372,14,10,'#ffffff',1);T(103,368,'CONSENT','#334155',3.2);});cam(185,228);plant(26,520);
+    add(840,()=>{F(30,800,130,26,'#94a3b8',8);F(28,792,134,12,'#a8a29e',6);F(150,734,12,10,'#fde68a',2);F(72,712,14,8,'#ffffff',2);T(79,708,'TISSUES','#334155',3.2);circ(X+176,760,8,'#fef08a');F(174,766,4,20,'#a16207',1);});cam(185,572);plant(26,870);
+    pp(70,812,{body:'#94a3b8',cap:'#3b2f2f',skin:SKINS[1],seed:1985});pp(118,812,{body:'#fda4af',cap:'#3b2f2f',skin:SKINS[5],seed:1986});}
+  // airway lab: VL screens on the benches, an airway cart, a difficult airway cart, a poster
+  if(has('qair')){for(let k=0;k<4;k++){const y=360+k*100;add(y+24,()=>{F(400,y-12,16,12,'#1e293b',2);F(402,y-10,12,8,'#38bdf8',1);});}
+    add(330,()=>{F(300,300,20,26,'#3b6fb6');T(310,334,'AIRWAY',null,3.4);F(326,300,20,26,'#f9ca24');T(336,334,'DIFFICULT',null,3.2);F(470,296,60,22,'#ffffff');T(500,302,'ASA ALGORITHM','#b91c1c',3.4);for(let k=0;k<4;k++)F(476+k*13,308,10,6,['#86efac','#fde68a','#fca5a5','#c4b5fd'][k],1);});}
+  // Sim OR: anesthesia machine, OR lights, MH cart, defibrillator, back table, IV pole
+  add(440,()=>{F(578,380,26,40,'#94a3b8');F(580,382,22,12,'#1b2230');circ(X+585,404,4,'#e5e7eb');circ(X+597,404,4,'#e5e7eb');T(591,428,'MACHINE',null,3.4);
+    F(734,296,34,28,'#f97316');F(736,298,30,8,'#fed7aa',2);T(751,332,'MH CART','#9a3412',3.6);T(751,338,'dantrolene','#c2410c',3.2);
+    F(734,350,32,30,'#e2e8f0');F(737,353,26,10,'#1b2230',2);ctx.strokeStyle=live?'#ef4444':'#4ade80';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<22;k++)ctx.lineTo(X+738+k,358-Math.sin(k*1.2+gameT*8)*2.5);ctx.stroke();T(750,388,'DEFIB','#991b1b',3.4);
+    F(562,430,40,12,'#4f8fd8');F(700,320,2,34,'#94a3b8',1);F(695,318,12,4,'#94a3b8',1);});
+  add(392,()=>{[[650,376],[684,392]].forEach(q=>{circ(X+q[0],q[1],10,'rgba(255,246,200,.85)');circ(X+q[0],q[1],7,'#f8fafc');});});
+  // control room: camera wall, headsets, recording light
+  add(520,()=>{for(let k=0;k<6;k++){F(566+k*46,600,40,26,'#0f172a',2);F(568+k*46,602,36,22,'#1e293b',1);circ(X+586+k*46,612,4,'#64748b');}T(700,634,'ROOM CAMERAS','#cbd5e1',4);circ(X+830,478,4,live?'#ef4444':'#7f1d1d');T(812,480,'REC',live?'#fca5a5':'#64748b',4);});
+  // sim labor room: fetal monitor, IV pole, PPH cart with a Bakri balloon, a quantitative blood loss scale
+  if(has('qlabor'))add(800,()=>{F(636,694,20,26,'#e2e8f0');F(638,696,16,10,'#1b2230',2);ctx.strokeStyle='#f472b6';ctx.lineWidth=0.8;ctx.beginPath();for(let k=0;k<14;k++)ctx.lineTo(X+639+k,701-(((gameT*2+k/14)%1)<0.3?2:0));ctx.stroke();T(646,728,'FETAL MONITOR',null,3.2);
+    F(588,690,2,36,'#94a3b8',1);F(584,688,10,4,'#94a3b8',1);F(790,760,40,30,'#dc2626');F(793,763,34,8,'#fecaca',2);T(810,798,'PPH CART','#991b1b',3.6);T(810,804,'Bakri · TXA','#b91c1c',3.2);F(690,780,30,14,'#e2e8f0');F(694,783,22,8,'#0b0f14',1);T(705,800,'QBL SCALE',null,3.2);});
+  // sim trauma bay: the full set-up, plus a second stretcher for mass casualty drills
+  if(has('qtrauma')){add(470,()=>{ctx.strokeStyle='rgba(100,116,139,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X+980,440);ctx.lineTo(X+995,470);ctx.stroke();ell(X+997,472,10,7,'rgba(226,232,240,.95)');ell(X+997,472,7,5,'rgba(255,246,200,.95)');});
+    add(600,()=>{F(918,520,14,22,'#e8edf2');circ(X+922,527,3,'#c0392b');T(925,550,'LEVEL 1',null,3.4);F(1050,540,14,22,'#334155');F(1052,542,10,7,'#38bdf8',1);T(1057,570,'VL',null,3.6);F(1050,580,14,18,'#e2e8f0');F(1052,582,10,6,'#1b2230',1);T(1057,604,'US',null,3.6);F(884,590,18,24,'#3b6fb6');T(893,622,'AIRWAY',null,3.4);F(1080,470,22,26,'#e74c3c');T(1091,502,'CRASH',null,3.4);
+      ['#9ca3af','#f9a8d4','#ef4444','#a855f7','#facc15','#ffffff','#3b82f6','#f97316','#22c55e'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(X+953+i*8,620,8,3);});});
+    add(760,()=>{F(975,700,28,56,'#b8c3d1',7);F(977,702,24,52,'#ffffff',6);circ(X+989,712,7,'#e5e7eb');F(900,690,30,44,'#e2e8f0');F(905,680,20,14,'#94a3b8',2);T(915,744,'PORTABLE X-RAY',null,3.2);T(989,780,'MASS CASUALTY DRILL','#c2410c',4);});
+    pp(950,730,{body:'#7dd3fc',cap:'#0ea5e9',skin:SKINS[2],seed:1990,mask:true});pp(1030,720,{body:'#16a34a',cap:'#ffffff',skin:SKINS[4],seed:1991,mask:true});cam(1100,300);cam(880,300);}
+  // VR pod: play mats, PCs with the VR view, a third station
+  if(has('qvr')){[[1260,330],[1330,400],[1270,480]].forEach((q,i)=>{add(q[1]-30,()=>{ell(X+q[0],q[1]+4,26,12,'rgba(124,58,237,.18)');});add(q[1]+20,()=>{F(q[0]+24,q[1]-20,18,14,'#1e293b',2);F(q[0]+26,q[1]-18,14,10,i%2?'#a78bfa':'#38bdf8',1);});});
+    add(490,()=>{F(1250,470,1,1,'#fff');});pp(1270,480,{body:'#ffffff',cap:'#fde68a',skin:SKINS[3],seed:1995,coat:true});add(490,()=>F(1262,450,16,6,'#0f172a',2));
+    add(240,()=>{F(1216,232,60,20,'#ede9fe');T(1246,240,'VR AIRWAY · VR LINES','#5b21b6',3.4);});}
+  // wet lab: a second table, a sink, more trainees and an instructor
+  if(has('qvr')){add(800,()=>{F(1230,760,130,30,'#cbd5e1');F(1250,752,26,14,'#fca5a5',4);F(1310,752,26,14,'#fca5a5',4);F(1220,580,40,22,'#e2e8f0');F(1226,584,28,12,'#93c5fd',4);T(1240,608,'SINK',null,3.4);circ(X+1350,600,8,'#fef08a');});
+    wit(1250,812,'#c4b5fd');wit(1340,812,'#fca5a5');pp(1360,700,{body:'#1e293b',cap:'#475569',skin:SKINS[1],seed:1998});}
+  // tech office: monitors, techs, a shelf of spare heads, coffee
+  add(1000,()=>{F(196,946,26,16,'#1e293b',2);F(198,948,22,12,'#38bdf8',1);F(250,946,26,16,'#1e293b',2);F(252,948,22,12,'#4ade80',1);F(180,1030,140,20,'#a8a29e');for(let k=0;k<5;k++)circ(X+196+k*26,1028,7,'#fcd5b5');T(250,1060,'SPARE MANNEQUIN HEADS',null,3.4);F(300,920,26,22,'#d6b48a');F(306,914,10,10,'#334155',2);});
+  pp(210,990,{body:'#334155',cap:'#94a3b8',skin:SKINS[1],seed:2000});pp(262,990,{body:'#334155',cap:'#f97316',skin:SKINS[4],seed:2001});
+  // mannequin workshop: one on the repair table with its chest open, a pegboard of tools, parts bins, a compressor
+  add(1290,()=>{F(-90,1250,110,30,'#78716c');F(-80,1244,90,20,'#94a3b8',6);circ(X-70,1252,8,'#fcd5b5');F(-50,1248,30,12,'#475569',2);for(let k=0;k<4;k++)F(-46+k*7,1250,4,8,'#ef4444',1);T(-35,1290,'REPAIR TABLE',null,3.4);});
+  add(1420,()=>{F(-132,1240,14,150,'#a16207',2);for(let k=0;k<8;k++)F(-130,1248+k*18,10,6,['#94a3b8','#ef4444','#3b82f6','#facc15'][k%4],1);for(let k=0;k<6;k++)F(-90+k*50,1400,40,24,['#bfdbfe','#fde68a','#bbf7d0'][k%3]);T(60,1432,'PARTS BINS',null,3.6);F(260,1330,40,40,'#64748b',6);circ(X+280,1350,10,'#94a3b8');T(280,1378,'COMPRESSOR',null,3.4);});
+  // lobby: seating, a SimMan display case, plants, visitors
+  add(1060,()=>{for(let k=0;k<5;k++){F(400+k*32,1030,26,18,'#6c8fd6',4);F(400+k*32,1024,26,8,'#5a7cc0',3);}F(860,1004,70,60,'rgba(186,230,253,.5)',4);ctx.strokeStyle='#94a3b8';ctx.lineWidth=1.5;rr(X+860,1004,70,60,4);ctx.stroke();F(880,1020,30,36,'#94a3b8',8);circ(X+895,1018,8,'#fcd5b5');T(895,1074,'SIMMAN 3G','#334155',4);
+    F(420,966,160,14,'#7c3aed',4);T(500,973,'WELCOME TO THE SIM CENTER','#fff',4.4);});
+  plant(370,1070);plant(1030,1070);pp(432,1036,{body:'#f6b93b',cap:'#3b2f2f',skin:SKINS[2],seed:2010});pp(496,1036,{body:'#74b9ff',cap:'#5b3a29',skin:SKINS[4],seed:2011});
+  // classroom: instructor at a podium, projector
+  if(has('qclass')){add(960,()=>{F(1210,930,22,26,'#8b5a2b');circ(X+1150,920,4,'#334155');});pp(1238,950,{body:'#1e293b',cap:'#7c3aed',skin:SKINS[3],seed:2020});
+    // course hall: podium and instructor, a front row of CPR mannequins with trainees, AED trainers
+    add(1180,()=>{F(1150,1140,40,30,'#8b5a2b');F(1156,1134,28,8,'#a16207',2);});pp(1170,1150,{body:'#1e293b',cap:'#475569',skin:SKINS[1],seed:2021});
+    for(let k=0;k<5;k++){const x=1110+k*86;add(1416,()=>{F(x-14,1396,28,12,'#94a3b8',5);circ(X+x-10,1402,5,'#fcd5b5');F(x+18,1392,14,12,'#f59e0b',2);T(x+25,1414,'AED',null,3);});pp(x+4,1392,{body:['#74b9ff','#f6b93b','#55efc4','#ff7675','#a29bfe'][k],cap:'#3b2f2f',skin:SKINS[(k+2)%6],seed:2030+k});}
+    T(1300,1432,'CPR · BLS · ACLS','#7c2d12',4.4);}
+}
 // ---- Simulation Center drawing: a game controller from above. The control room is the 'screen', the grips hang below,
 // and a D-pad and A/B/X/Y buttons are laid into the front plaza.
 function decorSim(){const X=SX;if(!visible(X-200,-60,1800,1560))return;
@@ -2523,6 +2585,7 @@ function decorSim(){const X=SX;if(!visible(X-200,-60,1800,1560))return;
   L(177,914,'Sim tech office');add(1010,()=>{for(let k=0;k<5;k++)fillRR(X+30+k*24,930,18,60,2,'#94a3b8');fillRR(X+180,960,120,26,4,'#c9b49a');});
   L(101,1120,'Mannequin workshop');add(1400,()=>{for(let k=0;k<5;k++){const x=X-110+k*90;fillRR(x,1190,60,24,4,'#cbd5e1');circ(x+12,1198,8,'#fcd5b5');fillRR(x+20,1194,34,12,4,'#94a3b8');}fillRR(X+40,1320,160,30,4,'#78716c');});
   pp(120,1300,{body:'#334155',cap:'#f97316',skin:SKINS[2],seed:1780});pp(-40,1300,{body:'#334155',cap:'#94a3b8',skin:SKINS[5],seed:1781});
+  simExtras();
 }
 // ---- Level I Trauma Center drawing
 // the six trauma bays: glass isolation rooms with sliding doors, each with its own trauma team
