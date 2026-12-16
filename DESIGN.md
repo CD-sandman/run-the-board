@@ -412,3 +412,9 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - Bays are glass isolation rooms (areas x_b1..x_b6, defined before x_hall so they win areaOf), each with a sliding glass door facing the aisle and its own team (trauma surgeon, two nurses, RT, scribe; one nurse when idle). CT opens into bay 3, X-ray into bay 4.
 - Two airway residents work the bays (resusResTick; drops spots that no longer exist). Trauma OR 2 and Ortho trauma OR have residents. The academic Trauma OR closes when the trauma center opens (closeBy 'tcenter'); closed rooms now send their staff away, and queued surgeons whose specialty has no open room go home.
 - 2026-12-16: five bays, not six. Bays 2 and 5 (north and south, right of the aisle) had doors that opened into the east bays; now the east side is one big CT bay (bay 3, CT on rails and X-ray open into it) and every bay door opens onto the hall (bay 2 and 4 doors sit at the west end of their walls).
+
+## Emptied academic rooms get new jobs (live 2026-12-16)
+- `avasc`: the old academic Trauma OR (room id `trauma`) reopens as a Vascular hybrid OR (spec `vasc`, team `card`), via applyDefs.
+- `astroke`: the old resus bay (a_resus) becomes a Neuro-IR stroke suite (spec `stroke`, fellow, team `neuro`, ICU pref Neuro ICU). Stroke codes skip pre-op and arrive by helicopter or ambulance (bringPatient).
+- `aect` + `abronch`: the old L&D (a_ld) splits into an ECT suite (CRNA) and a bronchoscopy/EBUS suite (resident), run by a new NORA attending (team `nora`).
+- Rooms flagged `after:'tcenter'` are hidden until the trauma center is open. Total upgrades 226.
