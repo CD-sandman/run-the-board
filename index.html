@@ -2637,7 +2637,14 @@ function decorTrauma(){
     else xLab(a,'CT · coming','rgba(90,90,100,.5)',120);}}
   {const a=A.x_img;if(visible(a.x,a.y,a.w,a.h)){txt('IMAGING',a.x+a.w/2,a.y+16,9,'rgba(30,64,175,.8)',800);
     add(a.y+40,()=>{fillRR(a.x+a.w-58,a.y+28,50,14,3,'#1e40af');txt('CT →',a.x+a.w-33,a.y+35,6,'#fff',800);fillRR(a.x+a.w-58,a.y+184,50,14,3,'#1e40af');txt('X-RAY →',a.x+a.w-33,a.y+191,5.5,'#fff',800);});
-    if(has('xct'))add(a.y+120,()=>{fillRR(a.x+20,a.y+70,70,26,4,'#334155');fillRR(a.x+24,a.y+73,28,16,2,'#0f172a');fillRR(a.x+56,a.y+73,28,16,2,'#0f172a');ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(a.x+38,a.y+81,5,0,6.283);ctx.stroke();ctx.beginPath();ctx.arc(a.x+70,a.y+81,5,0,6.283);ctx.stroke();txt('CT CONTROL',a.x+55,a.y+104,4.4,'#334155',800);person(a.x+55,a.y+118,{body:'#64748b',cap:'#1e40af',pat:null,skin:SKINS[3],seed:1490,s:0.74});});}}
+    if(has('xct'))add(a.y+130,()=>{const L=a.x+14,T=a.y+62;
+      // CT control desk: a counter, three monitors with grey CT slices, a keyboard and a chair for the tech
+      shadow(L+50,T+44,50,5);fillRR(L,T+22,100,20,4,'#b98a5c');fillRR(L,T+20,100,10,4,'#d9a874');
+      [0,1,2].forEach(k=>{const mx=L+6+k*31;fillRR(mx+11,T+14,6,8,1,'#475569');fillRR(mx,T-6,28,22,2,'#1e293b');fillRR(mx+2,T-4,24,18,1,'#0b0f14');
+        ell(mx+14,T+5,9,6.5,'#9ca3af');ell(mx+14,T+5,7,5,'#6b7280');circ(mx+14,T+8,1.8,'#f3f4f6');if(k===1){ell(mx+11,T+4,2.4,2,'#d1d5db');ell(mx+17,T+4,2.4,2,'#d1d5db');}else{ell(mx+14,T+4,3,2,'#4b5563');}});
+      fillRR(L+34,T+24,32,5,1,'#e5e7eb');fillRR(L+70,T+24,8,5,2,'#e5e7eb');
+      fillRR(L+40,T+50,20,10,4,'#475569');person(L+50,T+56,{body:'#64748b',cap:'#1e40af',pat:null,skin:SKINS[3],seed:1490,s:0.74});
+      txt('CT CONTROL',L+50,T+76,5,'#1e3a8a',800);});}}
   [['x_xray','X-ray'],['x_mri','MRI']].forEach(q=>{const a=A[q[0]];if(!visible(a.x,a.y,a.w,a.h))return;if(!has('ximg')){xLab(a,q[1]+' · coming','rgba(90,90,100,.5)',80);return;}xLab(a,q[1],'rgba(30,64,175,.8)');
     if(q[0]==='x_mri')add(a.y+120,()=>{ell(a.x+62,a.y+80,34,26,'#e2e8f0');ell(a.x+62,a.y+80,16,12,'#475569');fillRR(a.x+52,a.y+80,20,40,4,'#cbd5e1');fillRR(a.x+8,a.y+140,40,14,3,'#fef08a');txt('NO METAL',a.x+28,a.y+147,4,'#a16207',800);});
     else add(a.y+120,()=>{fillRR(a.x+40,a.y+60,44,60,5,'#e2e8f0');fillRR(a.x+56,a.y+30,12,30,3,'#94a3b8');fillRR(a.x+50,a.y+54,24,10,3,'#64748b');});});
