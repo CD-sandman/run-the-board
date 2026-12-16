@@ -2725,8 +2725,18 @@ function decorTrauma(){
     [[88,5958,'#ffd166'],[220,5940,'#ff9ff3']].forEach((q,i)=>add(q[1]+8,()=>person(q[0],q[1],{body:'#7cc4ff',cap:q[2],pat:'dots',skin:SKINS[(i*2+3)%6],seed:1440+i})));}}
   {const a=A.x_work;if(has('xwork')&&visible(a.x,a.y,a.w,a.h)){
     add(a.y+196,()=>{const L=a.x+130;fillRR(L,a.y+150,150,40,4,'#cbd5e1');fillRR(L,a.y+146,150,8,3,'#e2e8f0');for(let k=0;k<4;k++)rapidInfuser(L+22+k*36,a.y+176);txt('RAPID INFUSERS · BLOOD WARMERS ON CHARGE',L+75,a.y+200,4,'#475569',800);});
-    add(a.y+262,()=>{for(let k=0;k<3;k++){const x=a.x+160+k*44;fillRR(x-12,a.y+226,24,30,4,'#e2e8f0');fillRR(x-10,a.y+228,20,12,2,'#1b2230');}txt('ULTRASOUNDS',a.x+204,a.y+266,4,'#475569',800);});
-    add(a.y+120,()=>person(a.x+250,a.y+112,{body:'#64748b',cap:'#94a3b8',pat:null,skin:SKINS[1],seed:1450,s:0.8}));txt('Anesthesia tech',a.x+250,a.y+130,4.5,'#334155',800);}}
+    // ultrasound carts: screen, keyboard, probe holders
+    for(let k=0;k<3;k++){const x=a.x+150+k*46,y=a.y+226;add(y+36,()=>{shadow(x,y+36,12,3);fillRR(x-2,y+14,4,18,1,'#94a3b8');fillRR(x-12,y+30,24,6,3,'#64748b');fillRR(x-13,y+8,26,8,2,'#e2e8f0');for(let j=0;j<4;j++)fillRR(x-11+j*6,y+10,4,3,1,'#cbd5e1');
+      fillRR(x-12,y-14,24,20,3,'#e2e8f0');fillRR(x-10,y-12,20,14,2,'#0b0f14');ctx.fillStyle='rgba(203,213,225,.85)';ctx.beginPath();ctx.moveTo(x,y-11);ctx.lineTo(x-7,y);ctx.lineTo(x+7,y);ctx.closePath();ctx.fill();
+      fillRR(x+12,y+6,4,8,1,'#334155');fillRR(x-16,y+6,4,8,1,'#334155');});}
+    add(a.y+266,()=>txt('ULTRASOUNDS',a.x+196,a.y+266,4,'#475569',800));
+    // two TEE machines with coiled probes, a spare anesthesia machine, and the scope cleaning station
+    [a.x+140,a.x+190].forEach((x,i)=>add(a.y+96,()=>{const y=a.y+50;shadow(x,y+44,12,3);fillRR(x-12,y+10,24,34,4,'#cbd5e1');fillRR(x-12,y-14,24,22,3,'#1e293b');fillRR(x-10,y-12,20,15,2,'#0b0f14');
+      ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y-4,5,Math.PI*1.1,Math.PI*1.9);ctx.stroke();ctx.strokeStyle='#475569';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+14,y+26,7,0,6.283);ctx.stroke();ctx.beginPath();ctx.arc(x+14,y+26,4,0,6.283);ctx.stroke();txt('TEE',x,y+52,4.4,'#334155',800);}));
+    add(a.y+110,()=>{const x=a.x+300,y=a.y+60;shadow(x,y+44,16,4);fillRR(x-16,y-6,32,50,4,'#94a3b8');fillRR(x-14,y-4,28,14,2,'#1b2230');ctx.strokeStyle='#4ade80';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<24;k++)ctx.lineTo(x-12+k,y+3-Math.sin(k*0.8+gameT*4)*2.5);ctx.stroke();fillRR(x-12,y+14,10,10,5,'#e5e7eb');fillRR(x+2,y+14,10,10,5,'#e5e7eb');fillRR(x-14,y+30,28,6,1,'#64748b');txt('SPARE MACHINE',x,y+54,3.8,'#334155',800);});
+    add(a.y+290,()=>{const x=a.x+60,y=a.y+262;fillRR(x-30,y-10,60,22,3,'#cbd5e1');fillRR(x-26,y-6,24,14,4,'#93c5fd');fillRR(x+4,y-8,22,16,2,'#e2e8f0');ctx.strokeStyle='#475569';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x+15,y,5,0,6.283);ctx.stroke();txt('SCOPE CLEANING',x,y+18,3.6,'#475569',800);});
+    add(a.y+176,()=>person(a.x+110,a.y+166,{body:'#64748b',cap:'#22c55e',pat:null,skin:SKINS[5],seed:1451,s:0.78}));
+    add(a.y+130,()=>person(a.x+250,a.y+122,{body:'#64748b',cap:'#94a3b8',pat:null,skin:SKINS[1],seed:1450,s:0.8}));txt('Anesthesia techs',a.x+250,a.y+140,4.5,'#334155',800);}}
   {const a=A.x_read;if(has('xread')&&visible(a.x,a.y,a.w,a.h))add(a.y+110,()=>person(a.x+60,a.y+100,{body:'#ffffff',cap:'#334155',pat:null,skin:SKINS[1],seed:1421,coat:true,s:0.8}));}
   {const a=A.x_fam;if(has('xfam')&&visible(a.x,a.y,a.w,a.h)){add(a.y+60,()=>{fillRR(a.x+150,a.y+40,26,16,3,'#d6b48a');fillRR(a.x+156,a.y+36,10,6,2,'#ffffff');});[[a.x+16,a.y+120],[a.x+a.w-16,a.y+120]].forEach(q=>add(q[1]+4,()=>{fillRR(q[0]-6,q[1]-6,12,10,3,'#d6d3d1');circ(q[0]-3,q[1]-12,6,'#4ade80');circ(q[0]+4,q[1]-15,5,'#22c55e');}));}}
   {const a=A.x_lounge;if(visible(a.x,a.y,a.w,a.h)){add(a.y+110,()=>{for(let k=0;k<4;k++)fillRR(a.x+a.w-24-k*14,a.y+30,12,50,2,'#94a3b8');fillRR(a.x+20,a.y+24,40,24,3,'#1b2230');fillRR(a.x+22,a.y+26,36,18,2,'#38bdf8');fillRR(a.x+130,a.y+90,26,36,4,'#e2e8f0');person(a.x+70,a.y+96,{body:'#5b8fd8',cap:'#f9a8d4',pat:null,skin:SKINS[3],seed:1460,s:0.74});});}}
