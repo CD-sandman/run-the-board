@@ -917,7 +917,6 @@ portal('i_corr','i_trsp',-360,Y_A+910,-360,Y_A+955,'itrauma');portal('i_trsp','i
   // six glass trauma bays (isolation rooms with sliding glass doors), defined before the hall
   vwall(72,4712,4882);vwall(290,4712,4882);hwall(72,302,4870,[[157,217,TL]]);
   vwall(378,4712,4882);hwall(378,R-136,4870,[[390,430,TL]]);
-  vwall(430,4882,5142,[[4950,5074,TL]]);
   hwall(378,R-136,5142,[[390,430,TL]]);vwall(378,5142,5312);
   hwall(72,302,5142,[[157,217,TL]]);vwall(72,5142,5312);vwall(290,5142,5312);
   area('x_b1',84,4712,206,158,{floor:'none',lock:TL});area('x_b2',390,4712,222,158,{floor:'none',lock:TL});
@@ -2527,6 +2526,9 @@ function decorSim(){const X=SX;if(!visible(X-200,-60,1800,1560))return;
 }
 // ---- Level I Trauma Center drawing
 // the six trauma bays: glass isolation rooms with sliding doors, each with its own trauma team
+// glass exactly on each bay's own wall segments (door gaps left open)
+const XGLASS={x_b1:[[72,4712,12,170],[290,4712,12,170],[72,4870,85,12],[217,4870,85,12]],x_b2:[[378,4712,12,170],[378,4870,12,12],[430,4870,182,12]],
+  x_b4:[[378,5142,12,12],[430,5142,182,12],[378,5142,12,170]],x_b5:[[72,5142,85,12],[217,5142,85,12],[72,5142,12,170],[290,5142,12,170]]};
 const XBAYROOM=[['x_b1','s'],['x_b2','s'],['x_b4','n'],['x_b5','n']];
 function bayRooms(){
   XBAYS.forEach((p,k)=>{const [x,y]=p,a=AREA[XBAYROOM[k][0]],door=XBAYROOM[k][1],sp=spots.find(q=>q.k==='resus'&&q.x===x&&q.y===y),busy=!!(sp&&(sp.st==='need'||sp.st==='arriving'||sp.act)),pt=sp&&sp.st==='need',f=Math.min(1,(a.w/2-8)/90),X=o=>x+o*f,dc=k===1||k===2?a.x+20:a.x+a.w/2;
@@ -2534,11 +2536,10 @@ function bayRooms(){
     ctx.fillStyle=busy?'#fde7cf':'#fff4e8';ctx.fillRect(a.x,a.y,a.w,a.h);ctx.strokeStyle='rgba(194,65,12,.12)';ctx.lineWidth=1;for(let gx=a.x+20;gx<a.x+a.w;gx+=20){ctx.beginPath();ctx.moveTo(gx,a.y);ctx.lineTo(gx,a.y+a.h);ctx.stroke();}
     const g=ctx.createRadialGradient(x,y,4,x,y,70);g.addColorStop(0,busy?'rgba(255,246,200,.75)':'rgba(255,246,200,.3)');g.addColorStop(1,'rgba(255,246,200,0)');ctx.fillStyle=g;ctx.fillRect(a.x,a.y,a.w,a.h);
     add(a.y+a.h+14,()=>{ctx.fillStyle='rgba(125,211,252,.55)';const gl=(gx,gy,w,h)=>{ctx.fillRect(gx,gy,w,h);};
-      if(door!=='s')gl(a.x-12,a.y+a.h,a.w+24,12);if(door!=='n'&&a.y>4712)gl(a.x-12,a.y-12,a.w+24,12);if(door!=='w'&&a.x>84)gl(a.x-12,a.y,12,a.h);if(a.x+a.w<612)gl(a.x+a.w,a.y,12,a.h);
-      if(door==='w'&&a.x>84)gl(a.x-12,a.y,12,a.h);if(door==='s')gl(a.x-12,a.y+a.h,a.w+24,12);if(door==='n')gl(a.x-12,a.y-12,a.w+24,12);
+      (XGLASS[XBAYROOM[k][0]]||[]).forEach(g=>gl(g[0],g[1],g[2],g[3]));
       ctx.fillStyle='rgba(255,255,255,.75)';
       // sliding glass door: two panels that slide open when the bay is busy
-      const o=busy?20:4;if(door==='s'||door==='n'){const dy=door==='s'?a.y+a.h:a.y-12,cx=dc;const hw=k===1||k===2?20:30;fillRR(cx-hw-o,dy+3,hw,6,2,'rgba(186,230,253,.95)');fillRR(cx+o,dy+3,hw,6,2,'rgba(186,230,253,.95)');}
+      const o=busy?16:0;if(door==='s'||door==='n'){const dy=door==='s'?a.y+a.h:a.y-12,cx=dc;const hw=k===1||k===2?20:30;fillRR(cx-hw-o,dy+3,hw,6,2,'rgba(186,230,253,.95)');fillRR(cx+o,dy+3,hw,6,2,'rgba(186,230,253,.95)');}
       else{const cy=a.y+a.h/2;fillRR(a.x-9,cy-30-o,6,30,2,'rgba(186,230,253,.95)');fillRR(a.x-9,cy+o,6,30,2,'rgba(186,230,253,.95)');}
       txt('Bay '+(k+1),a.x+a.w-22,a.y+10,6.5,'rgba(154,52,18,.9)',800);});
     // equipment: monitor boom, VL tower, ultrasound, Level 1 infuser, airway cart, light boom, Broselow tape; the head of the bed stays clear
