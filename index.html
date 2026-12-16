@@ -295,9 +295,9 @@ const ROOMDEFS=[
   {id:'lbreast2',name:'Breast OR 2',spec:'pbreast',unlock:'lbreast2',kind:'or',b:'l',row:1,i:0,staff:'crna',team:'l2'},
   {id:'lproc',name:'Procedure room',spec:'pproc',unlock:'lproc',kind:'or',b:'l',row:1,i:1,staff:'crna',team:'l2'},
   // the academic rooms that emptied when trauma and L&D moved out
-  {id:'astroke',name:'Neuro-IR stroke suite',spec:'stroke',unlock:'astroke',after:'tcenter',kind:'cathlab',b:'a',bay:{cx:452,ty:Y_A+1162,area:'a_resus'},staff:'fel',team:'neuro'},
-  {id:'aect',name:'ECT suite',spec:'ect',unlock:'aect',after:'tcenter',kind:'endo',b:'a',bay:{cx:452,ty:Y_A+1372,area:'a_ld'},staff:'crna',team:'nora'},
-  {id:'abronch',name:'Bronchoscopy',spec:'bronch',unlock:'abronch',after:'tcenter',kind:'endo',b:'a',bay:{cx:628,ty:Y_A+1372,area:'a_ld',chip:[628,Y_A+1386]},staff:'res',team:'nora'},
+  {id:'astroke',name:'Neuro-IR stroke suite',spec:'stroke',unlock:'astroke',after:'tcenter',kind:'cathlab',b:'a',bay:{cx:546,ty:Y_A+1150,area:'a_resus'},staff:'fel',team:'neuro'},
+  {id:'aect',name:'ECT suite',spec:'ect',unlock:'aect',after:'tcenter',kind:'endo',b:'a',bay:{cx:466,ty:Y_A+1364,area:'a_ld'},staff:'crna',team:'nora'},
+  {id:'abronch',name:'Bronchoscopy',spec:'bronch',unlock:'abronch',after:'tcenter',kind:'endo',b:'a',bay:{cx:627,ty:Y_A+1364,area:'a_ld',chip:[627,Y_A+1378]},staff:'res',team:'nora'},
   // Level I Trauma Center: big ORs behind the resus hall (bay rooms, 276 wide)
   {id:'xor1',name:'Trauma OR 1',spec:'trauma',unlock:'tcenter',kind:'or',b:'x',bay:{cx:-422,ty:5452,area:'xor1',w:276},staff:'res',team:'tca'},
   {id:'xhyb',name:'Hybrid OR (RAPTOR)',spec:'raptor',unlock:'xhyb',kind:'or',b:'x',bay:{cx:-134,ty:5452,area:'xhyb',w:276},staff:'fel',team:'tca'},
@@ -2045,7 +2045,7 @@ function chip(x,y,s,bg,sz){
 }
 function drawRoomFloor(r){
   const d=r.d,ty=d.ty;if(!visible(d.x0,ty-30,d.x1-d.x0,260))return;
-  if(!roomOpen(r)){if(d.after&&!has(d.after))return;if(r.closed){if(d.id==='trauma'){txt('Old Trauma OR',d.cx,ty+100,11,'rgba(90,90,100,.6)',800);txt('moved to the Level I Trauma Center ↓',d.cx,ty+116,7,'rgba(90,90,100,.5)',800);}return;}
+  if(!roomOpen(r)){if(d.after)return;if(r.closed){if(d.id==='trauma'){txt('Old Trauma OR',d.cx,ty+100,11,'rgba(90,90,100,.6)',800);txt('moved to the Level I Trauma Center ↓',d.cx,ty+116,7,'rgba(90,90,100,.5)',800);}return;}
     fillRR(d.cx-20,ty+70,40,80,8,'rgba(255,255,255,.55)');ctx.strokeStyle='rgba(150,160,175,.8)';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;rr(d.cx-20,ty+70,40,80,8);ctx.stroke();ctx.setLineDash([]);
     txt(d.name,d.cx,ty+176,d.after?11:15,'rgba(70,82,105,.75)',800);txt('Not open yet',d.cx,ty+192,d.after?9:11,'rgba(70,82,105,.6)',700);return;
   }
@@ -2268,7 +2268,7 @@ function roomFurniture(r){
   add(ty+72,()=>machine(r));
   if(k!=='cardiac'&&k!=='hybrid')add(ty+64,()=>ivpole(d.cx+26,ty+64));
   if(k==='endo')add(ty+90,()=>d.id==='aect'?ectMachine(d.cx+44,ty+70):endoTower(d.cx+44,ty+70));
-  if(d.id==='astroke')add(ty+150,()=>{fillRR(d.cx+150,ty+30,70,120,5,'#1e293b');for(let i=0;i<3;i++){fillRR(d.cx+156,ty+36+i*36,58,30,2,'#0f172a');ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(d.cx+185,ty+54+i*36,10,0,6.283);ctx.stroke();ctx.beginPath();ctx.moveTo(d.cx+178,ty+50+i*36);ctx.lineTo(d.cx+190,ty+58+i*36);ctx.lineTo(d.cx+194,ty+52+i*36);ctx.stroke();}txt('BIPLANE · CT PERFUSION',d.cx+185,ty+160,4.2,'#475569',800);fillRR(d.cx+100,ty+150,30,22,3,'#e2e8f0');fillRR(d.cx+104,ty+153,22,7,2,'#7c3aed');txt('tPA',d.cx+115,ty+180,4.5,'#5b21b6',800);});
+  if(d.id==='astroke')add(ty+150,()=>{fillRR(d.cx+92,ty+24,60,108,5,'#1e293b');for(let i=0;i<3;i++){fillRR(d.cx+96,ty+28+i*34,52,30,2,'#0f172a');ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.arc(d.cx+122,ty+43+i*34,9,0,6.283);ctx.stroke();ctx.beginPath();ctx.moveTo(d.cx+116,ty+40+i*34);ctx.lineTo(d.cx+126,ty+47+i*34);ctx.lineTo(d.cx+130,ty+41+i*34);ctx.stroke();}txt('BIPLANE · CT PERFUSION',d.cx+122,ty+140,4,'#475569',800);fillRR(d.cx-140,ty+120,30,22,3,'#e2e8f0');fillRR(d.cx-136,ty+123,22,7,2,'#7c3aed');txt('tPA',d.cx-125,ty+150,4.5,'#5b21b6',800);});
   if(d.id==='abronch')add(ty+180,()=>{fillRR(d.cx-66,ty+150,20,30,3,'#e2e8f0');fillRR(d.cx-64,ty+152,16,10,2,'#1b2230');txt('EBUS',d.cx-56,ty+186,4.2,'#475569',800);});
   if(k==='eye'||k==='neuro')add(ty+80,()=>microscope(d.cx+34,ty+62));
   if(k==='cardiac')add(ty+92,()=>pump(d.cx+44,ty+72,r.st==='case'));
@@ -3320,7 +3320,7 @@ function drawPage(){if(!ipage||!visible(ipage.x-40,ipage.y-60,80,90))return;padD
   if(has('iairway'))add(ipage.y+4,()=>person(ipage.x+16,ipage.y+2,{body:'#24396b',cap:'#ef4444',pat:'stars',skin:SKINS[3],seed:899,s:0.8}));}
 function oldLD(){const a=AREA.a_ld;if(!visible(a.x,a.y,a.w,a.h))return;a.floor=has('wresus')?'resus':'ld';
   if(has('aect')||has('abronch')){a.floor='or2';if(has('aect')&&has('abronch')){ctx.fillStyle='rgba(125,211,252,.5)';ctx.fillRect(538,a.y+20,4,a.h-20);}}
-  else if(has('tcenter')){a.floor='ld';txt('Old L&D and resus · renovation coming',a.x+a.w/2,a.y+100,11,'rgba(90,90,100,.55)',800);txt('Trauma moved to the Level I Trauma Center ↓',a.x+a.w/2,a.y+116,8,'rgba(90,90,100,.45)',800);}
+  else if(has('tcenter')){a.floor='ld';txt('Old L&D · renovation coming',a.x+a.w/2,a.y+a.h/2-8,12,'rgba(90,90,100,.6)',800);txt('Next: ECT suite and bronchoscopy suite',a.x+a.w/2,a.y+a.h/2+10,8,'rgba(90,90,100,.5)',800);}
   else if(has('wresus'))txt('Resus bays 3–4',a.x+a.w/2,a.y+16,13,'rgba(180,70,20,.65)',800);
   else{txt('Old L&D · renovation coming',a.x+a.w/2,a.y+100,11,'rgba(90,90,100,.55)',800);txt('L&D moved to the Women\'s Health Center',a.x+a.w/2,a.y+116,8,'rgba(90,90,100,.45)',800);}}
 function decorBloodBank(){
@@ -3615,10 +3615,10 @@ function decorAcademic(){
   if(visible(ad.x,ad.y,ad.w,ad.h))eduWing(y);
   const rs=AREA.a_resus;
   if(visible(rs.x,rs.y,rs.w,rs.h)){
-    rs.floor=has('astroke')?'or2':'resus';if(!has('astroke'))txt(has('tcenter')?'Old resus bay · renovation coming':'Trauma resus bay',546,rs.y+16,13,has('resus')&&!has('tcenter')?'rgba(180,70,20,.65)':'rgba(90,90,100,.5)',800);
+    rs.floor=has('astroke')?'or2':'resus';if(!has('astroke')){if(has('tcenter')){txt('Old resus bay · renovation coming',546,rs.y+rs.h/2-8,12,'rgba(90,90,100,.6)',800);txt('Next: Neuro-IR stroke suite',546,rs.y+rs.h/2+10,8,'rgba(90,90,100,.5)',800);}else txt('Trauma resus bay',546,rs.y+16,13,has('resus')?'rgba(180,70,20,.65)':'rgba(90,90,100,.5)',800);}
     if(!has('resus'))SPOT_POS.resus.forEach(p=>{ctx.strokeStyle='rgba(120,120,130,.4)';ctx.lineWidth=2;ctx.setLineDash([6,5]);rr(p[0]-26,p[1]-40,52,80,6);ctx.stroke();ctx.setLineDash([]);});
     else if(has('astroke')){}
-    else if(has('tcenter')){txt('Moved to the Level I Trauma Center ↓',546,rs.y+100,10,'rgba(90,90,100,.55)',800);}
+    else if(has('tcenter')){}
     else resusDecor(rs);
   }
   if(!has('wbirth'))laborBeds('labor_a','Academic L&D',470,y+1568,has('acsec'));else oldLD();
