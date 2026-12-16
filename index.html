@@ -2465,16 +2465,18 @@ function decorTrauma(){
     bayRooms();
     // Trauma Command, with a glass counter that faces the step-down ward
     add(5300,()=>{ctx.fillStyle='rgba(125,211,252,.75)';ctx.fillRect(-112,4860,12,280);ctx.fillStyle='rgba(255,255,255,.7)';for(let k=0;k<4;k++)ctx.fillRect(-109,4872+k*68,2,40);});
-    add(5110,()=>{shadow(-8,5112,86,8);fillRR(-88,4884,160,226,26,'#7c2d12');fillRR(-82,4890,148,214,22,'#9a3412');
-      fillRR(-72,4896,128,42,4,'#1b2230');txt('TRAUMA BOARD',-8,4903,5,'#fde68a',800);
-      XBAYS.forEach((p,k)=>{const sp=spots.find(q=>q.k==='resus'&&q.x===p[0]&&q.y===p[1]),st=sp?(sp.st==='need'?'#ef4444':(sp.st==='arriving'||sp.act)?'#f59e0b':'#22c55e'):'#334155';fillRR(-66+(k%3)*40,4910+Math.floor(k/3)*13,36,10,2,st);txt('B'+(k+1),-48+(k%3)*40,4915+Math.floor(k/3)*13,4.6,'#fff',800);});
-      fillRR(-76,4950,30,44,3,'#e2e8f0');fillRR(-74,4953,26,36,2,'rgba(186,230,253,.8)');for(let r=0;r<3;r++)for(let c=0;c<2;c++)fillRR(-71+c*12,4956+r*11,9,8,1.5,r===2?'#fde68a':'#b91c1c');txt('BLOOD',-61,4999,4.2,'#fee2e2',800);
-      fillRR(-40,4952,36,24,3,'#1b2230');ctx.strokeStyle='#4ade80';ctx.lineWidth=1;[1,-1].forEach(sg=>{ctx.beginPath();for(let k=0;k<16;k++)ctx.lineTo(-37+k*2,4964-sg*Math.sin(Math.min(1,k/10)*1.57)*7);ctx.stroke();});txt('RAPID TEG',-22,4982,4.2,'#fed7aa',800);
-      fillRR(4,4950,22,30,3,'#3b6fb6');txt('AIRWAY',15,4986,3.8,'#fed7aa',800);fillRR(30,4950,22,30,3,'#f9ca24');txt('DIFFICULT',41,4986,3.6,'#fed7aa',800);
-      fillRR(-40,4996,40,12,3,'#334155');circ(-34,5002,2.5,Math.sin(gameT*5)>0?'#22c55e':'#14532d');txt('EMS RADIO',-16,5002,3.8,'#e2e8f0',800);
-      fillRR(6,4996,20,12,3,'#dc2626');txt('CRIC',16,5002,4,'#fff',800);fillRR(30,4996,22,12,3,'#e2e8f0');txt('PAGER',41,5002,3.8,'#7c2d12',800);
-      txt('TRAUMA COMMAND',-8,5094,7,'#fed7aa',800);});
-    [[-50,5050,'#ea580c'],[30,5050,'#7c3aed']].forEach((q,i)=>add(q[1]+8,()=>person(q[0],q[1],{body:'#ffffff',cap:q[2],pat:null,skin:SKINS[(i*3+2)%6],seed:1400+i,s:0.78})));
+    // Trauma Command: a U-shaped nurses' station under the big trauma board, nurses seated inside, blood and airway gear at hand
+    add(4940,()=>{fillRR(-4,4930,4,14,1,'#64748b');fillRR(-80,4884,152,50,5,'#1b2230');txt('TRAUMA BOARD',-4,4891,5.5,'#fde68a',800);
+      XBAYS.forEach((p,k)=>{const sp=spots.find(q=>q.k==='resus'&&q.x===p[0]&&q.y===p[1]),st=sp?(sp.st==='need'?'#ef4444':(sp.st==='arriving'||sp.act)?'#f59e0b':'#22c55e'):'#334155';fillRR(-74+(k%3)*48,4899+Math.floor(k/3)*15,44,12,2,st);txt('BAY '+(k+1),-52+(k%3)*48,4905+Math.floor(k/3)*15,4.6,'#fff',800);});});
+    add(4980,()=>{shadow(-8,5096,86,6);fillRR(-88,4950,160,140,18,'#b98a5c');fillRR(-88,4946,160,136,18,'#d9a874');fillRR(-70,4964,124,126,10,'#fdebd3');
+      [-58,-22,14,44].forEach(x=>{fillRR(x-9,4944,18,12,2,'#1b2230');fillRR(x-7,4946,14,8,1,'#38bdf8');});
+      fillRR(-86,4990,14,12,3,'#334155');circ(-82,4996,2,Math.sin(gameT*5)>0?'#22c55e':'#14532d');txt('RADIO',-79,5008,3.6,'#7c2d12',800);
+      fillRR(58,4990,12,10,2,'#dc2626');txt('CRIC',64,5008,3.6,'#7c2d12',800);fillRR(58,5030,12,10,2,'#e2e8f0');txt('PAGER',64,5046,3.4,'#7c2d12',800);});
+    [[-50,5016,'#ea580c'],[-8,5004,'#0ea5e9'],[34,5016,'#7c3aed']].forEach((q,i)=>add(q[1]+40,()=>{fillRR(q[0]-8,q[1]+4,16,10,4,'#475569');person(q[0],q[1],{body:'#7dd3fc',cap:q[2],pat:null,skin:SKINS[(i*3+2)%6],seed:1400+i,s:0.76});}));
+    // beside the station: blood fridge and rapid TEG on one side, airway carts on the other
+    add(5130,()=>{fillRR(-86,5098,30,40,3,'#e2e8f0');fillRR(-84,5101,26,32,2,'rgba(186,230,253,.85)');for(let r=0;r<3;r++)for(let c=0;c<2;c++)fillRR(-81+c*12,5104+r*10,9,7,1.5,r===2?'#fde68a':'#b91c1c');txt('BLOOD',-71,5144,4,'#991b1b',800);
+      fillRR(-50,5106,34,24,3,'#1b2230');ctx.strokeStyle='#4ade80';ctx.lineWidth=1;[1,-1].forEach(sg=>{ctx.beginPath();for(let k=0;k<15;k++)ctx.lineTo(-47+k*2,5118-sg*Math.sin(Math.min(1,k/10)*1.57)*7);ctx.stroke();});txt('RAPID TEG',-33,5138,4,'#334155',800);
+      fillRR(2,5104,22,30,3,'#3b6fb6');txt('AIRWAY',13,5142,3.8,'#3b6fb6',800);fillRR(30,5104,22,30,3,'#f9ca24');txt('DIFFICULT',41,5142,3.6,'#a16207',800);});
   }
   // ---- north wing: decon, block room, procedure room
   {const a=A.x_decon;if(visible(a.x,a.y,a.w,a.h)){xLab(a,'Decon','rgba(161,98,7,.85)');
