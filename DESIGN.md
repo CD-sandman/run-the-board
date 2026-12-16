@@ -418,3 +418,9 @@ A headless-browser auto-player follows the hint arrow and plays the whole game a
 - `astroke`: the old resus bay (a_resus) becomes a Neuro-IR stroke suite (spec `stroke`, fellow, team `neuro`, ICU pref Neuro ICU). Stroke codes skip pre-op and arrive by helicopter or ambulance (bringPatient).
 - `aect` + `abronch`: the old L&D (a_ld) splits into an ECT suite (CRNA) and a bronchoscopy/EBUS suite (resident), run by a new NORA attending (team `nora`).
 - Rooms flagged `after:'tcenter'` are hidden until the trauma center is open. Total upgrades 226.
+- 2026-12-16: four bays. Imaging must never go through a bay: bay 3's space is now an imaging hallway (area `x_img`) with a wide door onto the resus hall; CT and X-ray open off it, with a CT control desk. MRI opens off OR corridor 1.
+
+## Simulation Center (live 2026-12-16)
+- Zone `q` at x SX=7000 across town (inSim; zoneOf 'q'), BLD.q with noBoard; shuttle stop VAN_Q in the front plaza; map pin q with routes to m/l/e. Bought on the main campus street (`simc`, pos [980,-92]).
+- Inside as sketched: control room in the middle with one-way mirrors into the Sim OR, airway lab, sim trauma bay and sim labor room; ring hallway; labs, debrief rooms, mock orals, actor rooms, VR/wet lab, classroom on the outside. Outside: game-controller shape (grips hold the mannequin workshop and the course hall; D-pad and A/B/X/Y in the plaza, marquee, sim ambulance).
+- Scenario pad in the control room (only while you're there): 25% faster inductions and emergences for 2 min (3 with debrief rooms). Courses (qclass) pay every ~20 s anywhere. Drill upgrades, one effect each: qmh PACU stays -15%, qair trauma airways faster, qus blocks faster, qlabor hemorrhage calls faster, qtrauma more bay patients to the OR, qoral resident/fellow cases -10%, qactor pre-op clearance faster, qvr courses +30%. Walkable areas q_* exist for the bot. Total upgrades 237.
